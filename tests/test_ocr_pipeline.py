@@ -1,0 +1,55 @@
+"""Tests for DPI-scaled bubble OCR crop preparation and variant selection."""
+from __future__ import annotations
+
+import numpy as np
+
+from core.config import Config
+from core.ocr import OcrEngine
+
+
+def test_tag_crop_is_upscaled_to_dpi_scaled_minimum_height():
+    engine = OcrEngine.__new__(OcrEngine)
+    engine.cfg = Config(dpi=150, ocr_min_crop_height_px=80.0)
+    crop = np.full((20, 70), 255, dtype=np.uint8)
+
+    variants, factor = engine.prepare_tag_crop(crop)
+
+    assert factor == 2.0
+    assert variants[0][0] == "upscaled_raw"
+    assert variants[0][1].shape == (40, 140)
+    assert variants[1][0] == "upscaled_otsu"
+    assert variants[1][1].shape == (40, 140)
+
+
+def test_read_tag_accepts_first_variant_that_parses(monkeypatch):
+    engine = OcrEngine.__new__(OcrEngine)
+    engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
+    seen = []
+
+    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False):
+        seen.append((crop.shape, psm))
+        if len(seen) == 1:
+            return "not-a-tag", 0.5
+        return "PT1001", 0.8
+
+    monkeypatch.setattr(engine, "read", fake_read)
+    text, confidence, parsed, variant = engine.read_tag(
+        np.full((24, 80), 255, dtype=np.uint8), psm=8
+    )
+
+    assert text == "PT1001"
+    assert confidence == 0.8
+    assert parsed["tag"] == "PT1001"
+    assert variant == "upscaled_otsu"
+    assert seen == [((80, 267), 8), ((80, 267), 8)]
+
+
+def test_read_tag_does_not_upscale_above_minimum():
+    engine = OcrEngine.__new__(OcrEngine)
+    engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
+    crop = np.full((100, 120), 255, dtype=np.uint8)
+
+    variants, factor = engine.prepare_tag_crop(crop)
+
+    assert factor == 1.0
+    assert variants[0][1].shape == crop.shape
