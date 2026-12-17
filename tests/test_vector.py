@@ -46,3 +46,24 @@ def test_run_uses_vector_source_and_raster_falls_back_to_ocr(tmp_path):
     run(raster_pdf, str(raster_out), dpi=400, ocr_mode="tesseract")
     raster_summary = json.loads((raster_out / "summary.json").read_text(encoding="utf-8"))
     assert raster_summary["source"] == "ocr"
+
+
+def _make_split_vector_pdf(path):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    # Real P&ID exports may store the alpha prefix and loop number as
+    # separate native spans on adjacent baselines.
+    page.insert_text((80, 120), "PT", fontsize=12)
+    page.insert_text((80, 132), "1001", fontsize=12)
+    for index, value in enumerate(("PUMP", "DISCHARGE", "PRESSURE", "SHEET", "01")):
+        page.insert_text((240, 120 + index * 35), value, fontsize=12)
+    doc.save(str(path))
+    doc.close()
+    return str(path)
+
+
+def test_vector_text_joins_nearby_split_tag_spans(tmp_path):
+    result = extract_vector_text(_make_split_vector_pdf(tmp_path / "split.pdf"), dpi=300)
+    assert result is not None
+    assert any(item["tag"] == "PT-1001" for item in result["tags"])
+    assert not any(item["text"] in {"PT", "1001"} for item in result["free_text"])
