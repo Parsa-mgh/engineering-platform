@@ -53,5 +53,16 @@ export default function ExtractPage() {
             <td>{String(tag.unit ?? "—")}</td><td>{String(tag.loop ?? "—")}</td><td>{String(tag.page ?? "—")}</td>
           </tr>)}</tbody></table></div>}
     </section>}
+    {result && <section className="panel overflow-hidden">
+      <div className="border-b border-line px-5 py-4">
+        <h2 className="font-bold">Other text</h2>
+        <p className="mt-1 text-sm text-muted">متن‌های خارج از حباب ابزار دقیق</p>
+      </div>
+      {!result.free_text?.length ? <p className="p-5 text-sm text-muted">متن دیگری شناسایی نشد.</p> :
+        <div className="table-wrap"><table className="data-table"><thead><tr><th>Text</th><th>Kind</th></tr></thead>
+          <tbody>{result.free_text.map((item, index) => <tr key={`${item.text}-${index}`}>
+            <td className="font-medium text-ink">{item.text}</td><td>{item.kind.replaceAll("_", " ")}</td>
+          </tr>)}</tbody></table></div>}
+    </section>}
   </div>;
 }
