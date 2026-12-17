@@ -41,7 +41,7 @@ def detect_text_regions(img: np.ndarray, cfg: Config = DEFAULT) -> list[dict]:
     """Find text-like horizontal regions and merge adjacent glyph components."""
     gray = _gray_image(img)
     _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
-    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
     min_h = scaled(cfg, cfg.text_height_min_px)
     max_h = scaled(cfg, cfg.text_height_max_px)
