@@ -84,7 +84,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
              dpi: int = 300, ocr_mode: str = "auto", psm: int | None = None,
              window_w_factor: float | None = None,
              window_h_factor: float | None = None,
-             upscale_factor: float = 1.0) -> dict:
+             upscale_factor: float = 1.0, compare_psm: bool = False) -> dict:
     pages = load_page_images(pdf_path, dpi)
     selected = next((item for item in pages if item[0] == page_number), None)
     if selected is None:
@@ -144,7 +144,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             engine.read_tag(crop) if path == "ocr" else ("", 0.0, None, "")
         )
         variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
-        if path == "ocr":
+        if path == "ocr" and compare_psm:
             for candidate_psm in (7, 8, 10):
                 _candidate_text, _candidate_conf, candidate_parsed, _candidate_variant = (
                     engine.read_tag(crop, psm=candidate_psm)
@@ -278,7 +278,12 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"{row['index']:02d}. bubble_bbox={row['bubble_bbox']} "
             f"window_bbox={row['window_bbox']} size={row['window_size']} "
             f"window_center_offset={row['window_center_offset']} "
+            f"radius={row['radius']}px raw_crop={row['raw_crop_size']}px "
+            f"raw_tesseract_input={row['raw_tesseract_input_size']}px "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
+            f"pipeline={row['pipeline_ocr']!r} variant={row['pipeline_variant']} "
+            f"upscale={row['pipeline_upscale_factor']} "
+            f"pipeline_input={row['pipeline_tesseract_input_size']}px "
             f"class={row['whitelist_class']} regex_pass={row['regex_pass']}"
         )
     if dt650_context:
@@ -296,7 +301,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"Whitelist classification (actual OCR passes): {whitelist_counts}",
         f"Raw OCR regex failures: {result['raw_regex_failures']}",
         f"Whitelist OCR regex failures: {result['whitelist_regex_failures']}",
-        f"PSM valid-tag comparison (same crops, upscaled raw + Otsu): {psm_valid_counts}",
+        f"PSM valid-tag comparison (same crops, upscaled raw + Otsu): {psm_valid_counts if compare_psm else 'not requested'}",
         f"Regex failures among non-empty selected strings: {len(failures)}",
         f"Three failure examples: {failures[:3]!r}",
     ]
@@ -322,9 +327,12 @@ def main(argv=None):
     parser.add_argument("--window-w-factor", type=float)
     parser.add_argument("--window-h-factor", type=float)
     parser.add_argument("--upscale-factor", type=float, default=1.0)
+    parser.add_argument("--compare-psm", action="store_true",
+                        help="Compare PSM 7/8/10 on identical DPI-upscaled raw/Otsu crops")
     args = parser.parse_args(argv)
     diagnose(args.pdf, args.page, args.out, args.dpi, args.ocr, args.psm,
-             args.window_w_factor, args.window_h_factor, args.upscale_factor)
+             args.window_w_factor, args.window_h_factor, args.upscale_factor,
+             args.compare_psm)
 
 
 if __name__ == "__main__":
