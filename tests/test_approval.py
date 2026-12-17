@@ -31,6 +31,7 @@ def test_revision_creation_does_not_notify(tmp_path, monkeypatch):
 
 def test_approval_notifies_and_rejection_does_not(tmp_path, monkeypatch):
     store.init_db(tmp_path / "approval.db")
+    monkeypatch.setenv("PID_SECRET_KEY","approval-test-secret")
     calls=[]
     monkeypatch.setattr(main, "notify_all", lambda *a, **k: calls.append(a))
     with TestClient(main.app) as client:

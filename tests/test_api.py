@@ -1,12 +1,13 @@
 import io
 import os
+import uuid
 from fastapi.testclient import TestClient
 from api.main import app
 from core.template import build_default_template
 
 os.environ.setdefault("PID_SECRET_KEY","legacy-api-test-secret")
 client=TestClient(app)
-_auth=client.post("/api/auth/register",json={"email":"legacy-tests@example.com","password":"legacy-password"}).json()
+_auth=client.post("/api/auth/register",json={"email":"legacy-" + str(uuid.uuid4()) + "@example.com","password":"legacy-password"}).json()
 HEADERS={"X-API-Key":_auth["api_key"]}
 XLSX_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
