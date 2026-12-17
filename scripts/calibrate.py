@@ -42,7 +42,33 @@ def _line_duty(bw, line):
     return float(np.mean(samples)) if samples else 0.0
 
 
-def calibrate(pdf_path: str, dpi: int = 300, out_dir: str = "out/calib") -> dict:
+def _truth_metrics(report: dict, truth: dict) -> dict:
+    """Compare parsed bubble tags with a truth JSON containing expected_tags."""
+    expected = truth.get("expected_tags") if isinstance(truth, dict) else None
+    if not isinstance(expected, list) or not all(isinstance(tag, str) for tag in expected):
+        raise ValueError("truth JSON must contain an expected_tags array of strings")
+    expected_set = {tag.strip().upper() for tag in expected if tag.strip()}
+    predicted_set = {
+        row["parsed_tag"].strip().upper()
+        for row in report.get("bubbles", {}).get("items", [])
+        if isinstance(row.get("parsed_tag"), str) and row["parsed_tag"].strip()
+    }
+    matched = sorted(expected_set & predicted_set)
+    missed = sorted(expected_set - predicted_set)
+    extra = sorted(predicted_set - expected_set)
+    precision = len(matched) / len(predicted_set) if predicted_set else (1.0 if not expected_set else 0.0)
+    recall = len(matched) / len(expected_set) if expected_set else (1.0 if not predicted_set else 0.0)
+    return {
+        "expected": len(expected_set), "predicted": len(predicted_set),
+        "matched": matched, "missed": missed, "extra": extra,
+        "precision": precision, "recall": recall,
+    }
+
+
+def calibrate(
+    pdf_path: str, dpi: int = 300, out_dir: str = "out/calib",
+    truth_path: str | None = None,
+) -> dict:
     pages = load_page_images(pdf_path, dpi)
     if not pages:
         raise ValueError(f"No pages found in PDF: {pdf_path}")
@@ -105,6 +131,9 @@ def calibrate(pdf_path: str, dpi: int = 300, out_dir: str = "out/calib") -> dict
     }
     if confidences:
         report["ocr_mean_confidence"] = float(np.mean(confidences))
+    if truth_path:
+        truth = json.loads(Path(truth_path).read_text(encoding="utf-8"))
+        report["truth"] = _truth_metrics(report, truth)
 
     destination = Path(out_dir)
     destination.mkdir(parents=True, exist_ok=True)
@@ -131,6 +160,19 @@ def calibrate(pdf_path: str, dpi: int = 300, out_dir: str = "out/calib") -> dict
               for item in line_stats["duty_cycle_histogram"])
     if confidences:
         md += ["", f"- OCR mean confidence: {report['ocr_mean_confidence']:.3f}"]
+    if "truth" in report:
+        metrics = report["truth"]
+        md += [
+            "", "## Ground-truth accuracy",
+            f"- Matched: {len(metrics['matched'])}",
+            f"- Missed: {len(metrics['missed'])}",
+            f"- Extra: {len(metrics['extra'])}",
+            f"- Precision: {metrics['precision']:.3f}",
+            f"- Recall: {metrics['recall']:.3f}",
+            f"- Matched tags: {', '.join(metrics['matched']) or 'None'}",
+            f"- Missed tags: {', '.join(metrics['missed']) or 'None'}",
+            f"- Extra tags: {', '.join(metrics['extra']) or 'None'}",
+        ]
     (destination / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     overlay = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
@@ -151,8 +193,9 @@ def main(argv=None):
     parser.add_argument("pdf")
     parser.add_argument("--dpi", type=int, default=300)
     parser.add_argument("--out", default="out/calib")
+    parser.add_argument("--truth", help="JSON file with an expected_tags array")
     args = parser.parse_args(argv)
-    report = calibrate(args.pdf, args.dpi, args.out)
+    report = calibrate(args.pdf, args.dpi, args.out, args.truth)
     print(f"Calibration report written to {args.out}")
     print(f"Pages: {report['page_count']} | bubbles: {report['bubbles']['detected']} | "
           f"parsed tags: {report['bubbles']['parsed_tags']}")
