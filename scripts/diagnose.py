@@ -165,6 +165,34 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         row for row in rows if row["selected_raw_text"]
     ]
     failures = [row["selected_raw_text"] for row in text_rows if not row["regex_pass"]]
+    dt650_context = []
+    if vector is not None:
+        for tag in vector["tags"]:
+            if tag["tag"] != "DT650":
+                continue
+            tx, ty = tag["cx"], tag["cy"]
+            nearest = sorted(
+                spans,
+                key=lambda span: (
+                    ((span["bbox"][0] + span["bbox"][2]) / 2 - tx) ** 2
+                    + ((span["bbox"][1] + span["bbox"][3]) / 2 - ty) ** 2
+                ),
+            )[:8]
+            dt650_context.append({
+                "tag_bbox": [round(v, 2) for v in tag["bbox"]],
+                "nearest_spans": [
+                    {
+                        "text": span["text"], "bbox": span["bbox"],
+                        "center_distance": round(
+                            (((span["bbox"][0] + span["bbox"][2]) / 2 - tx) ** 2
+                             + ((span["bbox"][1] + span["bbox"][3]) / 2 - ty) ** 2) ** 0.5,
+                            2,
+                        ),
+                    }
+                    for span in nearest
+                ],
+            })
+
     result = {
         "pdf": pdf_path, "page": page_no, "dpi": dpi, "is_raster": is_raster,
         "deskew_degrees": round(angle, 3), "chosen_path": path,
@@ -178,6 +206,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "bubble_bbox": row["bubble_bbox"],
         } for row in rows[:30]],
         "first_10_bubble_windows": rows[:10],
+        "dt650_context": dt650_context,
         "bubble_count": len(bubbles),
         "bubble_count_with_any_text": len(text_rows),
         "bubble_count_failed_regex": len(failures),
@@ -214,6 +243,15 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"class={row['whitelist_class']} regex_pass={row['regex_pass']}"
         )
+    if dt650_context:
+        lines += ["", "DT650 UNIT-ADJACENCY CONTEXT:"]
+        for item in dt650_context:
+            lines.append(f"tag_bbox={item['tag_bbox']}")
+            lines.extend(
+                f"  span={span['text']!r} bbox={span['bbox']} "
+                f"center_distance={span['center_distance']}"
+                for span in item["nearest_spans"]
+            )
     lines += [
         "", f"Bubbles detected: {len(bubbles)}",
         f"Bubbles whose OCR window returned any text: {len(text_rows)}",
