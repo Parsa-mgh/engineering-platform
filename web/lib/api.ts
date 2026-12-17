@@ -122,3 +122,13 @@ export async function postDeliverable(oldFile: File, newFile: File, templateFile
   }
   return response.blob();
 }
+
+export function createProjectRevision(projectId: string, newFile: File, rev: string): Promise<RevisionCreated & { compared_to: string }> {
+  const form = new FormData();
+  form.append("new_pdf", newFile);
+  form.append("rev", rev);
+  return request<RevisionCreated & { compared_to: string }>(
+    "/api/projects/" + encodeURIComponent(projectId) + "/revisions",
+    { method: "POST", body: form },
+  );
+}
