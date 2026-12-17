@@ -70,6 +70,12 @@ jobs:
           make_pid("samples/generated/basic.pdf", tags, revision="A")
           make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
           PY
+          if [ -f samples/realistic_diagrams_page1.pdf ]; then
+            python scripts/diagnose.py samples/realistic_diagrams_page1.pdf --page 1 --dpi 300 --out out/diag-ibiblio
+          else
+            echo "DIAGNOSE SKIPPED: ibiblio sample unavailable"
+          fi
+          python scripts/diagnose.py samples/generated/basic.pdf --page 1 --dpi 400 --out out/diag-basic
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
           python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/truth.json --out docs/calibration/basic
           python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/truth.json --out docs/calibration/hard
