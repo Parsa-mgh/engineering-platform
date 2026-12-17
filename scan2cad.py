@@ -41,6 +41,7 @@ from core.lines import classify_lines
 from core.dxf_writer import build_dxf as build_core_dxf
 from core.diff import diff_tags, diff_summary
 from core.overlay import render_overlay
+from core.notify import load_config_from_env, notify_all
 
 # ----------------------------------------------------------------------------
 # 1) تنظیمات و الگوها
@@ -527,8 +528,28 @@ def main(argv=None):
         parser.add_argument("--out", default="out")
         parser.add_argument("--dpi", type=int, default=300)
         parser.add_argument("--ocr", default="auto", choices=["auto", "tesseract", "rapid"])
+        parser.add_argument("--notify", action="store_true", help="Send revision notifications")
+        parser.add_argument("--project", default="P&ID")
+        parser.add_argument("--revision", default="Unknown")
+        parser.add_argument("--dry-run", action="store_true",
+                            help="Force notification dry-run; never send")
         args = parser.parse_args(argv)
-        run_diff(args.old_pdf, args.new_pdf, args.out, args.dpi, args.ocr)
+        report = run_diff(args.old_pdf, args.new_pdf, args.out, args.dpi, args.ocr)
+        if args.notify:
+            cfg = load_config_from_env()
+            if args.dry_run:
+                cfg.dry_run = True
+            attachments = []
+            for filename in ("diff_report.xlsx", "overlay_p1.png"):
+                path = os.path.join(args.out, filename)
+                if os.path.isfile(path):
+                    attachments.append(path)
+            results = notify_all(
+                cfg, report["summary"], report, args.project, args.revision,
+                attachments=attachments,
+            )
+            for channel, sent in results.items():
+                print(f"Notification {channel}: {'OK' if sent else 'SKIPPED/FAILED'}")
         return
 
     parser = argparse.ArgumentParser(description="Scan2CAD P&ID Engine")
