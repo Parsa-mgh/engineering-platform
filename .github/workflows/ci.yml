@@ -69,7 +69,7 @@ jobs:
           image.close()
           PYIMG
             python scripts/calibrate.py samples/pid_commons.pdf --dpi 300 --out docs/calibration/wikimedia
-            python scripts/diagnose.py samples/pid_commons.pdf --page 1 --dpi 300 --out out/diag-wikimedia
+            python scripts/diagnose.py samples/pid_commons.pdf --page 1 --dpi 300 --compare-psm --out out/diag-wikimedia
           else
             echo "CC BY-SA 3.0 image unavailable in runner; synthetic baselines remain enabled"
           fi
@@ -90,7 +90,7 @@ jobs:
           python scripts/diagnose.py samples/generated/basic.pdf --page 1 --dpi 400 --out out/diag-basic
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
           python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/truth.json --out docs/calibration/basic
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --out out/diag-hard
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --compare-psm --out out/diag-hard
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 8 --out out/diag-hard-psm8
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 10 --out out/diag-hard-psm10
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --window-h-factor 2.4 --out out/diag-hard-tall
