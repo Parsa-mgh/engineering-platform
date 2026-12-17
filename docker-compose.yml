@@ -10,8 +10,11 @@ services:
       - .env
     environment:
       TMPDIR: /data/tmp
+      PID_DB_PATH: /app/data/pid.db
+      PID_SECRET_KEY: ${PID_SECRET_KEY:?set PID_SECRET_KEY}
     volumes:
       - ./data:/data
+      - pid_data:/app/data
     restart: unless-stopped
 
   web:
@@ -29,3 +32,6 @@ services:
       NEXT_PUBLIC_API_BASE: http://api:8000
       API_INTERNAL_URL: http://api:8000
     restart: unless-stopped
+
+volumes:
+  pid_data:
