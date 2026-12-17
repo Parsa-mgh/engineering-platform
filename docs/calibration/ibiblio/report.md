@@ -6,19 +6,19 @@
 - Page type: vector
 
 ## Bubbles
-- Detected: 236
+- Detected: 83
 - Tag source: vector
 - Vector spans: 442
 - With OCR text: 0
-- Parsed tags: 119
+- Parsed tags: 33
 
 ### Unparsed strings
 - None
 
 ## Free text
-- Total: 206
-- Dropped inside bubbles: 26
-- note: 206
+- Total: 378
+- Dropped inside bubbles: 16
+- note: 378
 - line_number: 0
 - pipe_size: 0
 - piping_class: 0
