@@ -21,7 +21,15 @@
 | `hough_blur_sigma` | 1.2 | sigma بلور پیش از Hough |
 | `ocr_window_w_factor / ocr_window_h_factor` | 4.0 / 1.2 | عرض و ارتفاع کامل crop برحسب شعاع |
 | `ocr_psm` | 7 | حالت segmentation در Tesseract |
-| `ocr_whitelist` | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/` | نویسه‌های مجاز OCR |
+| `ocr_whitelist` | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/ ` | نویسه‌های مجاز OCR تگ‌های حبابی |
+| `text_aspect_min / text_aspect_max` | 1.5 / 12.0 | نسبت عرض به ارتفاع ناحیهٔ متن آزاد |
+| `text_height_min_px / text_height_max_px` | 8 / 40 | بازهٔ ارتفاع اجزای متنی، مقیاس‌شونده با DPI |
+| `text_area_min_px / text_area_max_ratio` | 6 / 0.5 | حداقل مساحت جزء و حداکثر نسبت پوشش ناحیه |
+| `text_merge_gap_factor` | 1.5 | حداکثر فاصلهٔ افقی اجزای یک baseline برحسب ارتفاع |
+| `text_baseline_tolerance_factor` | 0.5 | تلورانس اختلاف baseline |
+| `text_ocr_padding_factor` | 0.15 | حاشیهٔ crop نسبت به ابعاد ناحیه |
+| `text_ocr_psm` | 7 | حالت OCR متن آزاد |
+| `text_ocr_whitelist` | شامل حروف، ارقام، `-_/.\"' ` و فاصله | نویسه‌های مجاز OCR متن آزاد |
 
 مقادیر پیکسلی متناسب با `dpi / 300` مقیاس می‌شوند. تابع `scaled(cfg, value)` این تبدیل را انجام می‌دهد.
 
@@ -34,7 +42,7 @@ python scan2cad.py input.pdf --dpi 400 --min-line-len 18 \
   --dash-duty-min 0.12 --dash-duty-max 0.80 --dash-min-runs 4 \
   --bubble-r-min 13 --bubble-r-max 48 --hough-min-dist 30 \
   --hough-param2 28 --ocr-window-w-factor 4.2 --ocr-window-h-factor 1.3 \
-  --ocr-psm 7 --ocr-whitelist 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/ '
+  --ocr-psm 7 --ocr-whitelist 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/'
 ```
 
 برای دستور مقایسهٔ نسخه‌ها نیز همین overrideها قابل استفاده‌اند:
@@ -61,7 +69,7 @@ custom = Config(dpi=400, hough_param2=28, ocr_psm=7)
 
 به دلیل frozen بودن dataclass، تغییر مستقیم فیلدها مجاز نیست؛ از `dataclasses.replace` یا ساخت نمونهٔ جدید استفاده کنید.
 
-## روش کالیبراسیون
+## دسته‌بندی متن آزاد\n\nمتن‌های خارج از مرکز حباب‌ها در لایهٔ DXF به نام `ANNOTATIONS` ذخیره می‌شوند و در API با کلید `free_text` برمی‌گردند. مقدار `kind` یکی از این چهار حالت است:\n\n- `line_number`: شماره‌خط مانند `100-P-1201-A1B`\n- `pipe_size`: سایز لوله مانند `2\"`، `3/4\"`، `DN50` یا `6 IN`\n- `piping_class`: کلاس پایپینگ مانند `A1B`، `150#` یا `CL300`\n- `note`: سایر متن‌ها\n\n## روش کالیبراسیون
 
 1. یک نقشهٔ واقعی و نماینده انتخاب کنید و DPI پردازش را ثابت نگه دارید.
 2. شعاع و پارامترهای Hough را برای پوشش حباب‌های واقعی و کمینه‌کردن تشخیص کاذب تنظیم کنید.
