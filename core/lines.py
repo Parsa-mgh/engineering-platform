@@ -8,6 +8,7 @@ import numpy as np
 BASE_DPI = 300.0
 
 def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
+    """Detect sufficiently long line segments and merge collinear ones."""
     scale = dpi / BASE_DPI
     min_len = int(35 * scale)
     lsd = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD)
@@ -23,7 +24,8 @@ def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
     return merge_collinear(result, tol=4 * scale)
 
 
-def merge_collinear(lines, tol=4.0):
+def merge_collinear(lines: List[Tuple[int, int, int, int]], tol: float = 4.0) -> List[Tuple[int, int, int, int]]:
+    """Merge nearby, similarly oriented line segments."""
     """ادغام خطوط هم‌راستا برای جلوگیری از انفجار موجودیت‌های DXF."""
     merged = []
     used = [False] * len(lines)
@@ -49,7 +51,8 @@ def merge_collinear(lines, tol=4.0):
     return merged
 
 
-def _collinear(a, b, tol):
+def _collinear(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int], tol: float) -> bool:
+    """Return whether two segments are aligned and close enough to merge."""
     ax1, ay1, ax2, ay2 = a
     bx1, by1, bx2, by2 = b
     ang_a = math.atan2(ay2 - ay1, ax2 - ax1) % math.pi
@@ -66,7 +69,8 @@ def _collinear(a, b, tol):
     return _gap_along(a, b) < tol * 12
 
 
-def _gap_along(a, b):
+def _gap_along(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> float:
+    """Measure the longitudinal gap between two segments."""
     ax1, ay1, ax2, ay2 = a
     bx1, by1, bx2, by2 = b
     ux, uy = ax2 - ax1, ay2 - ay1
