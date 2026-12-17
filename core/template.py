@@ -43,19 +43,18 @@ def fill_template(
                     if isinstance(cell, MergedCell) or not isinstance(cell.value, str):
                         continue
                     if "{{TAG_ROWS}}" in cell.value:
-                        tag_marker = cell
+                        if tag_marker is None:
+                            tag_marker = cell
                         cell.value = cell.value.replace("{{TAG_ROWS}}", "")
                         # The special marker owns the entire cell.
                         if not cell.value.strip():
                             cell.value = None
-                        break
+                        continue
                     def replace(match):
                         key = match.group(1)
                         return str(context[key]) if key in context else match.group(0)
                     cell.value = _PLACEHOLDER_RE.sub(replace, cell.value)
-                if tag_marker is not None:
-                    break
-
+            
             if tag_marker is not None:
                 if rows:
                     columns = list(rows[0].keys())
