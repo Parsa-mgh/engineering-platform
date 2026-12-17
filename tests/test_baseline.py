@@ -37,17 +37,13 @@ def _pdf_file(name: str, content: bytes):
 
 def test_baseline_upload_approves_without_notification(baseline_client, monkeypatch):
     client, headers, project_id, storage_dir = baseline_client
-    notify = pytest.MonkeyPatch()
-    notify.setattr(main, "notify_all", lambda *args, **kwargs: pytest.fail("baseline must not notify"))
-    try:
-        response = client.post(
-            f"/api/projects/{project_id}/baseline",
-            data={"rev": "A"},
-            files={"pdf": _pdf_file("baseline.pdf", b"%PDF-1.7\\nbaseline")},
-            headers=headers,
-        )
-    finally:
-        notify.undo()
+    monkeypatch.setattr(main, "notify_all", lambda *args, **kwargs: pytest.fail("baseline must not notify"))
+    response = client.post(
+        f"/api/projects/{project_id}/baseline",
+        data={"rev": "A"},
+        files={"pdf": _pdf_file("baseline.pdf", b"%PDF-1.7\\nbaseline")},
+        headers=headers,
+    )
 
     assert response.status_code in (200, 201), response.text
     result = response.json()
