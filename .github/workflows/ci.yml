@@ -11,9 +11,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: python -m pip install numpy opencv-python-headless ezdxf pymupdf pandas openpyxl pytest
+        run: python -m pip install numpy opencv-python-headless ezdxf pymupdf pandas openpyxl pytest fastapi "uvicorn[standard]" python-multipart httpx
       - name: Check core imports
-        run: python -c "import core.isa, core.ocr, core.lines, core.dxf_writer, core.loader, core.preprocess, core.bubbles"
+        run: python -c "import core.isa, core.ocr, core.lines, core.dxf_writer, core.loader, core.preprocess, core.bubbles, core.template, api.main"
       - name: Check CLI
         run: python scan2cad.py --help
       - name: Run tests
