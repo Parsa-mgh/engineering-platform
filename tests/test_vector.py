@@ -67,3 +67,20 @@ def test_vector_text_joins_nearby_split_tag_spans(tmp_path):
     assert result is not None
     assert any(item["tag"] == "PT-1001" for item in result["tags"])
     assert not any(item["text"] in {"PT", "1001"} for item in result["free_text"])
+
+
+def test_split_vector_tag_must_be_inside_a_bubble_when_boxes_are_supplied(tmp_path):
+    pdf = _make_split_vector_pdf(tmp_path / "split_with_bubble.pdf")
+    unfiltered = extract_vector_text(pdf, dpi=300)
+    candidate = next(item for item in unfiltered["tags"] if item["tag"] == "PT-1001")
+
+    inside = extract_vector_text(
+        pdf, dpi=300,
+        bubble_boxes=[(candidate["cx"], candidate["cy"], candidate["size"] * 3)],
+    )
+    outside = extract_vector_text(
+        pdf, dpi=300,
+        bubble_boxes=[(candidate["cx"] + 500, candidate["cy"] + 500, candidate["size"] * 3)],
+    )
+    assert any(item["tag"] == "PT-1001" for item in inside["tags"])
+    assert not any(item["tag"] == "PT-1001" for item in outside["tags"])
