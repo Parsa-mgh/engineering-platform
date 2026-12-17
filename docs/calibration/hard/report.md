@@ -9,44 +9,59 @@
 - Detected: 53
 - Tag source: ocr
 - Vector spans: 0
-- With OCR text: 34
-- Parsed tags: 0
+- With OCR text: 47
+- Parsed tags: 1
+- OCR crop target height (300-DPI reference): 80px
+- OCR PSM: 7
+- OCR variants: upscaled raw, then Otsu-binarized upscaled (first valid tag wins)
 
 ### Unparsed strings
 - `-2008`
 - `N`
-- `7`
+- `J/`
+- `-220`
 - `V7`
+- `2`
+- `0`
 - `-0-00`
+- `X72`
 - `7`
 - `C`
-- `F`
-- `N`
+- `9008`
+- `7`
 - `L`
 - `94208`
 - `-0`
+- `4`
+- `A`
 - `XN`
-- `N`
+- `NN`
 - `-_`
-- `N`
-- `N`
-- `05`
-- `11`
-- `X`
+- `V`
+- `_2`
+- `NN`
+- `USJ`
+- `IW`
+- `IN`
 - `I`
+- `MT`
+- `U`
 - `J`
 - `7N`
-- `NN`
-- `L`
-- `201`
-- `V`
+- `ON`
+- `-3`
+- `Y`
 - `P`
+- `XK`
 - `/`
-- `L_`
+- `XK`
+- `LL`
+- `T`
 - `1`
+- `4`
 - `/`
 - `-`
-- `1`
+- `UO`
 
 ## Free text
 - Total: 1
@@ -79,9 +94,9 @@
 ## Ground-truth accuracy
 - Matched: 0
 - Missed: 6
-- Extra: 0
+- Extra: 1
 - Precision: 0.000
 - Recall: 0.000
 - Matched tags: None
 - Missed tags: FCV-120, FT-2005, LSHH-401, PDT-900, PT-1001, TT-3002
-- Extra tags: None
+- Extra tags: ZU01

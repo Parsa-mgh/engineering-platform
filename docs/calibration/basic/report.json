@@ -16,7 +16,17 @@
         ],
         "radius": 59,
         "raw_text": "PDT-900",
-        "parsed_tag": "PDT-900"
+        "parsed_tag": "PDT-900",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -25,7 +35,17 @@
         ],
         "radius": 52,
         "raw_text": "-FT-2005-",
-        "parsed_tag": "FT-2005"
+        "parsed_tag": "FT-2005",
+        "crop_size": [
+          208,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          383,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -34,7 +54,17 @@
         ],
         "radius": 52,
         "raw_text": "PT-1001",
-        "parsed_tag": "PT-1001"
+        "parsed_tag": "PT-1001",
+        "crop_size": [
+          208,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          383,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -43,7 +73,17 @@
         ],
         "radius": 59,
         "raw_text": "FCV-120-",
-        "parsed_tag": "FCV-120"
+        "parsed_tag": "FCV-120",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -52,7 +92,17 @@
         ],
         "radius": 53,
         "raw_text": "TT-3002",
-        "parsed_tag": "TT-3002"
+        "parsed_tag": "TT-3002",
+        "crop_size": [
+          212,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          390,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -61,7 +111,17 @@
         ],
         "radius": 59,
         "raw_text": "LSHH-401",
-        "parsed_tag": "LSHH-401"
+        "parsed_tag": "LSHH-401",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       }
     ]
   },
@@ -78,7 +138,17 @@
         ],
         "radius": 59,
         "raw_text": "PDT-900",
-        "parsed_tag": "PDT-900"
+        "parsed_tag": "PDT-900",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -87,7 +157,17 @@
         ],
         "radius": 52,
         "raw_text": "-FT-2005-",
-        "parsed_tag": "FT-2005"
+        "parsed_tag": "FT-2005",
+        "crop_size": [
+          208,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          383,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -96,7 +176,17 @@
         ],
         "radius": 52,
         "raw_text": "PT-1001",
-        "parsed_tag": "PT-1001"
+        "parsed_tag": "PT-1001",
+        "crop_size": [
+          208,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          383,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -105,7 +195,17 @@
         ],
         "radius": 59,
         "raw_text": "FCV-120-",
-        "parsed_tag": "FCV-120"
+        "parsed_tag": "FCV-120",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -114,7 +214,17 @@
         ],
         "radius": 53,
         "raw_text": "TT-3002",
-        "parsed_tag": "TT-3002"
+        "parsed_tag": "TT-3002",
+        "crop_size": [
+          212,
+          62
+        ],
+        "upscale_factor": 1.726,
+        "ocr_input_size": [
+          390,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -123,7 +233,17 @@
         ],
         "radius": 59,
         "raw_text": "LSHH-401",
-        "parsed_tag": "LSHH-401"
+        "parsed_tag": "LSHH-401",
+        "crop_size": [
+          236,
+          70
+        ],
+        "upscale_factor": 1.529,
+        "ocr_input_size": [
+          385,
+          131
+        ],
+        "ocr_variant": "upscaled_raw"
       }
     ]
   },

@@ -11,6 +11,9 @@
 - Vector spans: 442
 - With OCR text: 0
 - Parsed tags: 31
+- OCR crop target height (300-DPI reference): 80px
+- OCR PSM: 7
+- OCR variants: upscaled raw, then Otsu-binarized upscaled (first valid tag wins)
 
 ### Unparsed strings
 - None
