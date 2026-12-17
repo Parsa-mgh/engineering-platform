@@ -1,4 +1,4 @@
-import type { ExtractResult, Health, ProjectCreated, Revision, RevisionChange, RevisionCreated, TagDiff } from "./types";
+import type { ExtractResult, Health, PendingRevision, ProjectCreated, Revision, RevisionChange, RevisionCreated, TagDiff } from "./types";
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 function authHeaders(headers?: HeadersInit): Headers {
@@ -85,6 +85,10 @@ export function createRevision(oldFile: File, newFile: File, projectId: string, 
 export function getProjectRevisions(projectId: string): Promise<Revision[]> {
   return request<Revision[]>("/api/projects/" + encodeURIComponent(projectId) + "/revisions", { cache: "no-store" });
 }
+export function getPendingRevisions(): Promise<PendingRevision[]> {
+  return request<PendingRevision[]>("/api/revisions/pending", { cache: "no-store" });
+}
+
 export function getRevisionChanges(revisionId: string): Promise<RevisionChange[]> {
   return request<RevisionChange[]>("/api/revisions/" + encodeURIComponent(revisionId) + "/changes", { cache: "no-store" });
 }
