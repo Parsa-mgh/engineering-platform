@@ -32,7 +32,7 @@ class OcrEngine:
         if self.backend is None:
             raise RuntimeError("هیچ موتور OCR فعالی پیدا نشد. tesseract یا rapidocr را نصب کن.")
 
-    def read(self, crop: np.ndarray) -> Tuple[str, float]:
+    def read(self, crop: np.ndarray, psm: Optional[int] = None, whitelist: Optional[str] = None, preserve_spaces: bool = False) -> Tuple[str, float]:
         """Return recognized text and a backend confidence estimate."""
         if crop.size == 0:
             return "", 0.0
@@ -40,14 +40,17 @@ class OcrEngine:
                                   cv2.BORDER_CONSTANT, value=255)
         if self.backend == "tesseract":
             import pytesseract
-            config = f"--psm {self.cfg.ocr_psm} -c tessedit_char_whitelist={self.cfg.ocr_whitelist}"
+            selected_psm = self.cfg.ocr_psm if psm is None else psm
+            selected_whitelist = self.cfg.ocr_whitelist if whitelist is None else whitelist
+            config = f"--psm {selected_psm} -c tessedit_char_whitelist={selected_whitelist}"
             txt = pytesseract.image_to_string(crop, config=config).strip()
-            return txt.replace(" ", ""), 0.75 if txt else 0.0
+            return (txt if preserve_spaces else txt.replace(" ", "")), 0.75 if txt else 0.0
         res, _ = self._rapid(crop)
         if not res:
             return "", 0.0
         best = max(res, key=lambda r: r[2])
-        return best[1].replace(" ", "").upper(), float(best[2])
+        recognized = best[1].upper()
+        return (recognized if preserve_spaces else recognized.replace(" ", "")), float(best[2])
 
 
 def parse_tag(raw: str) -> Optional[dict]:
