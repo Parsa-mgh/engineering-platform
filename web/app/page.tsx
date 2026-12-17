@@ -1,6 +1,6 @@
 "use client";
 import { ChangeEvent, DragEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { getHealth, postDiff, postTemplate } from "@/lib/api";
+import { getDefaultTemplate, getHealth, postDiff, postTemplate } from "@/lib/api";
 import type { Health, Tag, TagDiff } from "@/lib/types";
 type Slot = "old" | "new";
 function isPdf(file: File) { return file.name.toLowerCase().endsWith(".pdf"); }
@@ -42,6 +42,7 @@ export default function DashboardPage() {
   const [result, setResult] = useState<TagDiff | null>(null);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingDefault, setDownloadingDefault] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => { getHealth().then(setHealth).catch((err: Error) => setHealthError(err.message)); }, []);
 
@@ -73,6 +74,19 @@ export default function DashboardPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "دانلود فایل اکسل ناموفق بود."); }
     finally { setDownloading(false); }
   }, [result, templateFile, exportRows]);
+
+  const downloadBlob = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+  };
+
+  const downloadDefaultExcel = useCallback(async () => {
+    setDownloadingDefault(true); setError("");
+    try { downloadBlob(await getDefaultTemplate(), "pid_template.xlsx"); }
+    catch (err) { setError(err instanceof Error ? err.message : "دریافت قالب پیش‌فرض ناموفق بود."); }
+    finally { setDownloadingDefault(false); }
+  }, []);
 
   const setSlotFile = (slot: Slot, file: File | null) => slot === "old" ? setOldFile(file) : setNewFile(file);
 
@@ -118,17 +132,26 @@ export default function DashboardPage() {
               <td>{Object.entries(item.changes).map(([field, values]) => <div key={field}><span className="font-semibold">{field}:</span> {String(values[0])} <span className="text-accent">→</span> {String(values[1])}</div>)}</td>
             </tr>)}</tbody></table></div>}
       </div>
-      <div className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0"><h2 className="font-bold">Export comparison to Excel</h2>
-          <p className="mt-1 text-sm text-muted">یک فایل قالب Excel دارای marker به نام TAG_ROWS انتخاب کنید.</p>
-          <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="mt-3 block max-w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold file:text-ink"
-            onChange={(event) => { const f = event.target.files?.[0] ?? null; setTemplateFile(f && f.name.toLowerCase().endsWith(".xlsx") ? f : null); }} />
-          {templateFile && <p className="mt-1 text-xs text-accent">{templateFile.name}</p>}
+      <div className="panel space-y-5 p-5">
+        <div><h2 className="font-bold">Export comparison to Excel</h2>
+          <p className="mt-1 text-sm text-muted">قالب پیش‌فرض سامانه را دریافت کنید یا فایل قالب اختصاصی خودتان را تکمیل کنید.</p></div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 flex-1"><h3 className="text-sm font-semibold">Your own template</h3>
+            <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              className="mt-3 block max-w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-semibold file:text-ink"
+              onChange={(event) => { const f = event.target.files?.[0] ?? null; setTemplateFile(f && f.name.toLowerCase().endsWith(".xlsx") ? f : null); }} />
+            {templateFile && <p className="mt-1 text-xs text-accent">{templateFile.name}</p>}
+          </div>
+          <button className="primary-button shrink-0" disabled={!templateFile || downloading} onClick={downloadExcel}>
+            {downloading ? <><span className="spinner mr-2" />Preparing…</> : "Download with my template"}
+          </button>
         </div>
-        <button className="primary-button shrink-0" disabled={!templateFile || downloading} onClick={downloadExcel}>
-          {downloading ? <><span className="spinner mr-2" />Preparing…</> : "Download Excel"}
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <div><h3 className="text-sm font-semibold">Default Excel template</h3><p className="mt-1 text-xs text-muted">قالب آماده شامل Cover و Instruments</p></div>
+          <button className="secondary-button" disabled={downloadingDefault} onClick={downloadDefaultExcel}>
+            {downloadingDefault ? <><span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-accent" />Downloading…</> : "Download default Excel"}
+          </button>
+        </div>
       </div>
     </section>}
   </div>;
