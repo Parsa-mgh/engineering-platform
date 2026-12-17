@@ -38,3 +38,9 @@ web/out/
 
 # Offline Docker bundle
 dist/
+
+# SQLite revision store
+data/
+*.db
+*.sqlite
+*.sqlite3

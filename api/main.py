@@ -1,132 +1,178 @@
 """FastAPI endpoints wrapping the Scan2CAD core pipeline."""
 from __future__ import annotations
-
-import json
-import os
-import shutil
-import tempfile
+import json, os, shutil, tempfile
 from typing import Any
-
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 from starlette.background import BackgroundTask
-
+from core import store
+from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
 PDF_CONTENT_TYPE = "application/pdf"
 XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-
 app = FastAPI(title="Scan2CAD API", version="0.1.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],
+    allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
+@app.on_event("startup")
+def startup():
+    store.init_db()
 
-async def _store_upload(upload: UploadFile, extension: str, content_type: str,
-                        signature: bytes) -> bytes:
+class ProjectCreate(BaseModel):
+    name: str
+
+async def _store_upload(upload: UploadFile, extension: str, content_type: str, signature: bytes) -> bytes:
     filename = upload.filename or ""
     if not filename.lower().endswith(extension):
         raise HTTPException(status_code=400, detail=f"Expected a {extension} file")
     if (upload.content_type or "").split(";", 1)[0].strip().lower() != content_type:
         raise HTTPException(status_code=400, detail=f"Expected content type {content_type}")
     data = await upload.read(MAX_FILE_SIZE + 1)
-    if len(data) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail="File exceeds 50 MB limit")
-    if not data.startswith(signature):
-        raise HTTPException(status_code=400, detail="File content does not match its type")
+    if len(data) > MAX_FILE_SIZE: raise HTTPException(status_code=413, detail="File exceeds 50 MB limit")
+    if not data.startswith(signature): raise HTTPException(status_code=400, detail="File content does not match its type")
     return data
 
+def _change_rows(report: dict) -> list[dict]:
+    rows=[]
+    for kind in ("added","removed"):
+        for record in report.get(kind, []):
+            tag=str(record.get("tag",record.get("text","")))
+            for field,value in record.items():
+                rows.append({"tag":tag,"change_type":kind,"field":str(field),
+                    "old_value":value if kind=="removed" else None,
+                    "new_value":value if kind=="added" else None})
+    for record in report.get("modified", []):
+        for field,values in record.get("changes", {}).items():
+            before,after = values if isinstance(values,(list,tuple)) and len(values)==2 else (None,values)
+            rows.append({"tag":str(record.get("tag","")),"change_type":"modified",
+                         "field":str(field),"old_value":before,"new_value":after})
+    return rows
+
+def _decode(value):
+    if value is None: return None
+    try: return json.loads(value)
+    except (TypeError,json.JSONDecodeError): return value
+
+def _notification_payload(revision_id: str):
+    rows=store.get_changes(revision_id)
+    grouped={}
+    counts={"added":set(),"removed":set(),"modified":set()}
+    for row in rows:
+        kind,tag=row["change_type"],row["tag"]
+        if kind not in counts: continue
+        counts[kind].add(tag)
+        entry=grouped.setdefault(kind+":"+tag,{"tag":tag,"changes":{}})
+        if kind=="modified":
+            entry["changes"][row["field"]]=[_decode(row["old_value"]),_decode(row["new_value"])]
+        elif row["field"]!="tag":
+            entry[row["field"]]=_decode(row["old_value"] if kind=="removed" else row["new_value"])
+    diff={kind:[v for k,v in grouped.items() if k.startswith(kind+":")] for kind in counts}
+    summary={"added":len(counts["added"]),"removed":len(counts["removed"]),
+             "modified":len(counts["modified"]),"total_changes":sum(len(v) for v in counts.values())}
+    return summary,diff
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": "0.1.0"}
+    return {"status":"ok","version":"0.1.0"}
 
+@app.post("/api/projects")
+def create_project(payload: ProjectCreate):
+    name=payload.name.strip()
+    if not name: raise HTTPException(status_code=400,detail="Project name is required")
+    return {"project_id":store.create_project(name)}
+
+@app.get("/api/projects/{project_id}/revisions")
+def project_revisions(project_id: str):
+    return store.list_revisions(project_id)
+
+@app.post("/api/revisions")
+async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=File(...),
+                          project_id: str=Form(...), rev: str=Form(...)):
+    old_data=await _store_upload(old_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
+    new_data=await _store_upload(new_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
+    if not rev.strip(): raise HTTPException(status_code=400,detail="Revision is required")
+    with tempfile.TemporaryDirectory(prefix="scan2cad_revision_") as temp_dir:
+        old_path=os.path.join(temp_dir,"old.pdf"); new_path=os.path.join(temp_dir,"new.pdf")
+        output_dir=os.path.join(temp_dir,"output")
+        with open(old_path,"wb") as target: target.write(old_data)
+        with open(new_path,"wb") as target: target.write(new_data)
+        from scan2cad import run_diff
+        report=run_diff(old_path,new_path,output_dir)
+        revision_id=store.add_revision(project_id,rev.strip(),store.sha256_file(new_path),_change_rows(report))
+    return {"revision_id":revision_id,"summary":report["summary"],"status":"pending"}
+
+@app.post("/api/revisions/{revision_id}/approve")
+def approve_revision(revision_id: str):
+    revisions=store.list_revisions_for_revision(revision_id)
+    if not revisions: raise HTTPException(status_code=404,detail="Revision not found")
+    revision=revisions[0]
+    if not store.set_status(revision_id,"approved"):
+        raise HTTPException(status_code=404,detail="Revision not found")
+    summary,diff_report=_notification_payload(revision_id)
+    notify_all(load_config_from_env(),summary,diff_report,revision["project_name"],revision["rev"])
+    return {"revision_id":revision_id,"status":"approved"}
+
+@app.post("/api/revisions/{revision_id}/reject")
+def reject_revision(revision_id: str):
+    if not store.set_status(revision_id,"rejected"):
+        raise HTTPException(status_code=404,detail="Revision not found")
+    return {"revision_id":revision_id,"status":"rejected"}
+
+@app.get("/api/revisions/{revision_id}/changes")
+def revision_changes(revision_id: str):
+    return store.get_changes(revision_id)
 
 @app.post("/api/extract")
-async def extract(file: UploadFile = File(...)):
-    data = await _store_upload(file, ".pdf", PDF_CONTENT_TYPE, b"%PDF-")
+async def extract(file: UploadFile=File(...)):
+    data=await _store_upload(file,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     with tempfile.TemporaryDirectory(prefix="scan2cad_api_extract_") as temp_dir:
-        pdf_path = os.path.join(temp_dir, "input.pdf")
-        output_dir = os.path.join(temp_dir, "output")
-        with open(pdf_path, "wb") as target:
-            target.write(data)
+        pdf_path=os.path.join(temp_dir,"input.pdf"); output_dir=os.path.join(temp_dir,"output")
+        with open(pdf_path,"wb") as target: target.write(data)
         from scan2cad import run
-        page_data, records = run(pdf_path, output_dir)
-        tags = [record.__dict__ if hasattr(record, "__dict__") else dict(record)
-                for record in records]
-        free_text = [item for page in page_data for item in page.get("free_text", [])]
-        return {"tags": tags, "tag_count": len(tags), "free_text": free_text}
-
+        page_data,records=run(pdf_path,output_dir)
+        tags=[record.__dict__ if hasattr(record,"__dict__") else dict(record) for record in records]
+        free_text=[item for page in page_data for item in page.get("free_text",[])]
+        return {"tags":tags,"tag_count":len(tags),"free_text":free_text}
 
 @app.post("/api/diff")
-async def diff(old_pdf: UploadFile = File(...), new_pdf: UploadFile = File(...)):
-    old_data = await _store_upload(old_pdf, ".pdf", PDF_CONTENT_TYPE, b"%PDF-")
-    new_data = await _store_upload(new_pdf, ".pdf", PDF_CONTENT_TYPE, b"%PDF-")
+async def diff(old_pdf: UploadFile=File(...),new_pdf: UploadFile=File(...)):
+    old_data=await _store_upload(old_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
+    new_data=await _store_upload(new_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     with tempfile.TemporaryDirectory(prefix="scan2cad_api_diff_") as temp_dir:
-        old_path = os.path.join(temp_dir, "old.pdf")
-        new_path = os.path.join(temp_dir, "new.pdf")
-        output_dir = os.path.join(temp_dir, "output")
-        with open(old_path, "wb") as target:
-            target.write(old_data)
-        with open(new_path, "wb") as target:
-            target.write(new_data)
+        old_path=os.path.join(temp_dir,"old.pdf"); new_path=os.path.join(temp_dir,"new.pdf")
+        output_dir=os.path.join(temp_dir,"output")
+        with open(old_path,"wb") as target: target.write(old_data)
+        with open(new_path,"wb") as target: target.write(new_data)
         from scan2cad import run_diff
-        return run_diff(old_path, new_path, output_dir)
-
+        return run_diff(old_path,new_path,output_dir)
 
 @app.post("/api/template")
-async def template(
-    template_file: UploadFile = File(..., alias="template.xlsx"),
-    context: str = Form("{}"),
-):
-    data = await _store_upload(
-        template_file, ".xlsx", XLSX_CONTENT_TYPE, b"PK"
-    )
+async def template(template_file: UploadFile=File(...,alias="template.xlsx"),context: str=Form("{}")):
+    data=await _store_upload(template_file,".xlsx",XLSX_CONTENT_TYPE,b"PK")
+    try: context_data: Any=json.loads(context)
+    except (TypeError,json.JSONDecodeError): raise HTTPException(status_code=400,detail="context must be valid JSON")
+    if not isinstance(context_data,dict): raise HTTPException(status_code=400,detail="context must be a JSON object")
+    temp_dir=tempfile.mkdtemp(prefix="scan2cad_api_template_")
+    template_path=os.path.join(temp_dir,"customer_template.xlsx"); output_path=os.path.join(temp_dir,"filled_template.xlsx")
     try:
-        context_data: Any = json.loads(context)
-    except (TypeError, json.JSONDecodeError):
-        raise HTTPException(status_code=400, detail="context must be valid JSON")
-    if not isinstance(context_data, dict):
-        raise HTTPException(status_code=400, detail="context must be a JSON object")
-
-    temp_dir = tempfile.mkdtemp(prefix="scan2cad_api_template_")
-    template_path = os.path.join(temp_dir, "customer_template.xlsx")
-    output_path = os.path.join(temp_dir, "filled_template.xlsx")
-    try:
-        with open(template_path, "wb") as target:
-            target.write(data)
-        rows = context_data.pop("ROWS", context_data.pop("rows", None))
-        fill_template(template_path, output_path, context_data, rows=rows)
+        with open(template_path,"wb") as target: target.write(data)
+        rows=context_data.pop("ROWS",context_data.pop("rows",None))
+        fill_template(template_path,output_path,context_data,rows=rows)
     except Exception:
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        raise
-    return FileResponse(
-        output_path,
-        media_type=XLSX_CONTENT_TYPE,
-        filename="filled_template.xlsx",
-        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
-    )
-
+        shutil.rmtree(temp_dir,ignore_errors=True); raise
+    return FileResponse(output_path,media_type=XLSX_CONTENT_TYPE,filename="filled_template.xlsx",
+        background=BackgroundTask(shutil.rmtree,temp_dir,ignore_errors=True))
 
 @app.get("/api/template/default")
 def default_template():
-    """Generate and return the standard customer workbook."""
-    temp_dir = tempfile.mkdtemp(prefix="scan2cad_api_default_template_")
-    output_path = os.path.join(temp_dir, "pid_template.xlsx")
-    try:
-        build_default_template(output_path)
+    temp_dir=tempfile.mkdtemp(prefix="scan2cad_api_default_template_")
+    output_path=os.path.join(temp_dir,"pid_template.xlsx")
+    try: build_default_template(output_path)
     except Exception:
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        raise
-    return FileResponse(
-        output_path,
-        media_type=XLSX_CONTENT_TYPE,
-        filename="pid_template.xlsx",
-        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
-    )
+        shutil.rmtree(temp_dir,ignore_errors=True); raise
+    return FileResponse(output_path,media_type=XLSX_CONTENT_TYPE,filename="pid_template.xlsx",
+        background=BackgroundTask(shutil.rmtree,temp_dir,ignore_errors=True))
