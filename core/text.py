@@ -45,7 +45,7 @@ def detect_text_regions(img: np.ndarray, cfg: Config = DEFAULT) -> list[dict]:
 
     min_h = scaled(cfg, cfg.text_height_min_px)
     max_h = scaled(cfg, cfg.text_height_max_px)
-    min_area = scaled(cfg, cfg.text_area_min_px) ** 2
+    min_area = scaled(cfg, cfg.text_area_min_px)
     components = []
     for contour in contours:
         x, y, w, h = cv2.boundingRect(contour)
@@ -53,7 +53,7 @@ def detect_text_regions(img: np.ndarray, cfg: Config = DEFAULT) -> list[dict]:
         if min_h <= h <= max_h and area >= min_area:
             components.append({"x1": x, "y1": y, "x2": x + w, "y2": y + h, "area": area})
 
-    components.sort(key=lambda item: (item["y1"], item["x1"]))
+    components.sort(key=lambda item: (item["x1"], item["y1"]))
     groups: list[dict] = []
     for component in components:
         placed = False
