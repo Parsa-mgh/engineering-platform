@@ -84,3 +84,28 @@ def test_split_vector_tag_must_be_inside_a_bubble_when_boxes_are_supplied(tmp_pa
     )
     assert any(item["tag"] == "PT-1001" for item in inside["tags"])
     assert not any(item["tag"] == "PT-1001" for item in outside["tags"])
+
+
+def _make_temperature_context_pdf(path, include_unit):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((80, 120), "DT650", fontsize=12)
+    if include_unit:
+        page.insert_text((124, 120), "oF", fontsize=12)
+    for index, value in enumerate(("DESIGN", "CONDITION", "PRESSURE", "SHEET", "01")):
+        page.insert_text((240, 120 + index * 35), value, fontsize=12)
+    doc.save(str(path))
+    doc.close()
+    return str(path)
+
+
+def test_vector_parser_rejects_temperature_unit_adjacent_dt650(tmp_path):
+    with_unit = extract_vector_text(
+        _make_temperature_context_pdf(tmp_path / "dt650_of.pdf", True), dpi=300
+    )
+    without_unit = extract_vector_text(
+        _make_temperature_context_pdf(tmp_path / "dt650_only.pdf", False), dpi=300
+    )
+    assert with_unit is not None and without_unit is not None
+    assert not any(item["tag"] == "DT650" for item in with_unit["tags"])
+    assert any(item["tag"] == "DT650" for item in without_unit["tags"])
