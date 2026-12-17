@@ -96,14 +96,16 @@ def project_belongs_to(project_id, owner_id):
         ).fetchone() is not None
 
 
-def add_revision(project_id, rev, pdf_sha256, changes, compared_to=None):
+def add_revision(project_id, rev, pdf_sha256, changes, compared_to=None, status="pending"):
+    if status not in _STATUSES:
+        raise ValueError("Invalid revision status")
     init_db()
     revision_id = str(uuid.uuid4())
     with _connect() as db:
         db.execute(
             """INSERT INTO revisions(id,project_id,rev,pdf_sha256,status,created_at,compared_to)
                VALUES(?,?,?,?,?,?,?)""",
-            (revision_id, project_id, rev, pdf_sha256, "pending", _now(), compared_to),
+            (revision_id, project_id, rev, pdf_sha256, status, _now(), compared_to),
         )
         db.executemany(
             """INSERT INTO changes(revision_id,tag,change_type,field,old_value,new_value)
