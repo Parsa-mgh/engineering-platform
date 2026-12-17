@@ -38,12 +38,12 @@ jobs:
           import fitz
           source = fitz.open("samples/realistic_diagrams.pdf")
           first_page = fitz.open()
-          first_page.insert_pdf(source, from_page=0, to_page=0)
-          first_page.save("samples/realistic_diagrams_page1.pdf")
+          first_page.insert_pdf(source, from_page=1, to_page=1)
+          first_page.save("samples/realistic_diagrams_pid_page.pdf")
           first_page.close()
           source.close()
           PYIB
-            python scripts/calibrate.py samples/realistic_diagrams_page1.pdf --dpi 300 --out docs/calibration/ibiblio
+            python scripts/calibrate.py samples/realistic_diagrams_pid_page.pdf --dpi 300 --out docs/calibration/ibiblio
           else
             echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
           fi
@@ -70,8 +70,8 @@ jobs:
           make_pid("samples/generated/basic.pdf", tags, revision="A")
           make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
           PY
-          if [ -f samples/realistic_diagrams_page1.pdf ]; then
-            python scripts/diagnose.py samples/realistic_diagrams_page1.pdf --page 1 --dpi 300 --out out/diag-ibiblio
+          if [ -f samples/realistic_diagrams_pid_page.pdf ]; then
+            python scripts/diagnose.py samples/realistic_diagrams_pid_page.pdf --page 1 --dpi 300 --out out/diag-ibiblio
           else
             echo "DIAGNOSE SKIPPED: ibiblio sample unavailable"
           fi
