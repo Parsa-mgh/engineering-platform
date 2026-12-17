@@ -88,6 +88,27 @@ export function getProjectRevisions(projectId: string): Promise<Revision[]> {
 export function getRevisionChanges(revisionId: string): Promise<RevisionChange[]> {
   return request<RevisionChange[]>("/api/revisions/" + encodeURIComponent(revisionId) + "/changes", { cache: "no-store" });
 }
+
+export async function getRevisionOverlay(revisionId: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(apiUrl("/api/revisions/" + encodeURIComponent(revisionId) + "/overlay"), {
+      headers: authHeaders(), cache: "no-store",
+    });
+  } catch {
+    throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید.");
+  }
+  if (!response.ok) {
+    let message = `دریافت تصویر overlay ناموفق بود (HTTP ${response.status})`;
+    try {
+      const body = await response.json();
+      if (typeof body.detail === "string") message = body.detail;
+    } catch { /* Keep HTTP status message. */ }
+    throw new ApiError(message, response.status);
+  }
+  return response.blob();
+}
+
 export function postRevisionStatus(revisionId: string, action: "approve" | "reject"): Promise<{ revision_id: string; status: string }> {
   return request<{ revision_id: string; status: string }>("/api/revisions/" + encodeURIComponent(revisionId) + "/" + action, { method: "POST" });
 }
