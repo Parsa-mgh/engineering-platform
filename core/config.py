@@ -42,7 +42,7 @@ class Config:
     text_area_min_px: float = 6.0
     text_area_max_ratio: float = 0.95
     text_merge_gap_factor: float = 1.5
-    text_baseline_tolerance_factor: float = 0.5
+    text_baseline_tolerance_factor: float = 0.75
     text_ocr_padding_factor: float = 0.15
     text_ocr_psm: int = 7
     text_ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.\"' "
