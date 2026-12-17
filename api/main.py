@@ -153,7 +153,49 @@ async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=Fil
         from scan2cad import run_diff
         report=run_diff(old_path,new_path,output_dir)
         revision_id=store.add_revision(project_id,rev.strip(),store.sha256_file(new_path),_change_rows(report))
+        storage_dir=os.getenv("PID_STORAGE_DIR","./data/pdfs")
+        store.save_pdf(revision_id,new_path,storage_dir)
     return {"revision_id":revision_id,"summary":report["summary"],"status":"pending"}
+
+
+@app.post("/api/projects/{project_id}/revisions")
+async def create_project_revision(
+    project_id: str,
+    new_pdf: UploadFile = File(...),
+    rev: str = Form(...),
+    user: dict = Depends(require_user),
+):
+    _require_project_owner(project_id,user)
+    previous = store.latest_approved(project_id)
+    if previous is None:
+        raise HTTPException(
+            status_code=409,
+            detail="no approved revision to compare against; use POST /api/revisions",
+        )
+    previous_path = store.get_pdf_path(previous["id"])
+    if not previous_path or not os.path.isfile(previous_path):
+        raise HTTPException(status_code=409, detail="The latest approved revision PDF is unavailable")
+    new_data = await _store_upload(new_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
+    if not rev.strip():
+        raise HTTPException(status_code=400,detail="Revision is required")
+    with tempfile.TemporaryDirectory(prefix="scan2cad_revision_chain_") as temp_dir:
+        new_path = os.path.join(temp_dir,"new.pdf")
+        with open(new_path,"wb") as target:
+            target.write(new_data)
+        from scan2cad import run_diff
+        report = run_diff(previous_path,new_path,os.path.join(temp_dir,"output"))
+        revision_id = store.add_revision(
+            project_id,rev.strip(),store.sha256_file(new_path),_change_rows(report),
+            compared_to=previous["id"],
+        )
+        storage_dir = os.getenv("PID_STORAGE_DIR","./data/pdfs")
+        stored_path = store.save_pdf(revision_id,new_path,storage_dir)
+    return {
+        "revision_id": revision_id,
+        "summary": report["summary"],
+        "status": "pending",
+        "compared_to": previous["rev"],
+    }
 
 @app.post("/api/revisions/{revision_id}/approve")
 def approve_revision(revision_id: str,user: dict = Depends(require_user)):
