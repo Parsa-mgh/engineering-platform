@@ -14,10 +14,13 @@ chmod +x scripts/build_offline.sh
 ./scripts/build_offline.sh
 ```
 
-خروجی `dist/pid-platform-images.tar` شامل imageهای `pid-api` و `pid-web` است. این فایل را به همراه مخزن (حداقل `docker-compose.yml`، پوشه `data/` و فایل تنظیمات `.env`) به سرور air-gapped منتقل کنید. اگر `.env` ندارید، از `.env.example` کپی کنید و مقادیر لازم را وارد کنید. روی سرور مشتری، در ریشه همان مخزن:
+خروجی `dist/pid-platform-images.tar` شامل imageهای `pid-api` و `pid-web` است. این فایل را به همراه مخزن (حداقل `docker-compose.yml`، پوشه `data/` و فایل تنظیمات `.env`) به سرور air-gapped منتقل کنید. اگر `.env` ندارید، از `.env.example` کپی کنید، برای `PID_SECRET_KEY` یک مقدار تصادفی قوی بسازید و مقادیر لازم را وارد کنید. روی سرور مشتری، در ریشه همان مخزن:
 
 ```bash
-cp .env.example .env && mkdir -p data
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+# مقدار تولیدشده را در PID_SECRET_KEY داخل .env قرار دهید.
+mkdir -p data
 docker load -i dist/pid-platform-images.tar
 docker compose up -d
 ```
@@ -32,6 +35,28 @@ Compose از imageهای محلی استفاده می‌کند؛ در سرور �
 
 برای استقرار آفلاین، آدرس API فرانت‌اند هنگام build روی `/api` تنظیم می‌شود و Next.js درخواست‌ها را از طریق شبکه داخلی Compose به سرویس API هدایت می‌کند. در استقرار مستقل می‌توانید `NEXT_PUBLIC_API_BASE` را هنگام build به آدرس API موردنظر تغییر دهید.
 
+## داده‌ها کجا ذخیره می‌شوند
+
+پایگاه داده SQLite با مسیر `PID_DB_PATH=/app/data/pid.db` داخل کانتینر API ذخیره می‌شود. در Docker Compose این مسیر روی volume نام‌دار `pid_data` mount شده است؛ بنابراین حذف و ساخت مجدد کانتینر، به‌تنهایی دیتابیس را حذف نمی‌کند. مسیر `/data` که به `./data` روی میزبان متصل است برای فایل‌های موقت و کاری باقی می‌ماند و محل دیتابیس اصلی نیست.
+
+برای تهیه نسخه پشتیبان از فایل دیتابیس:
+
+```bash
+mkdir -p backups
+docker compose cp api:/app/data/pid.db ./backups/pid.db
+```
+
+برای آرشیو کامل volume، ابتدا نام واقعی volume را با `docker volume ls` پیدا کنید (معمولاً نام پروژه به ابتدای `pid_data` اضافه می‌شود)، سپس نام آن را جایگزین مقدار نمونه کنید:
+
+```bash
+docker run --rm \
+  -v <compose-project>_pid_data:/source:ro \
+  -v "$PWD/backups:/backup" \
+  alpine sh -c 'tar czf /backup/pid_data.tar.gz -C /source .'
+```
+
+اگر volume نام‌دار را حذف کنید یا دیتابیس را بدون volume پایدار اجرا کنید، داده‌های SQLite با حذف کانتینر/فضای ذخیره‌سازی موقت از بین می‌روند. از `docker compose down -v` فقط وقتی استفاده کنید که حذف volume و دیتابیس را عمداً می‌خواهید.
+
 ## بررسی وضعیت و لاگ‌ها
 
 ```bash
@@ -40,4 +65,4 @@ docker compose logs -f api
 docker compose logs -f web
 ```
 
-برای مشاهده لاگ هر دو سرویس از `docker compose logs -f` استفاده کنید. داده‌های موقت و فایل‌های کاری در مسیر bind شده `./data` قرار می‌گیرند.
+برای مشاهده لاگ هر دو سرویس از `docker compose logs -f` استفاده کنید.
