@@ -4,6 +4,8 @@ on: [push, pull_request]
 
 jobs:
   test:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +28,7 @@ jobs:
           PYTHONPATH: .
       - name: Generate calibration baseline reports
         run: |
+          rm -rf docs/calibration/basic docs/calibration/hard docs/calibration/ibiblio docs/calibration/wikimedia
           mkdir -p samples/generated docs/calibration/basic docs/calibration/hard
           mkdir -p docs/calibration/ibiblio docs/calibration/wikimedia
           if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
@@ -68,9 +71,19 @@ jobs:
           make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
           PY
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
-          python scripts/calibrate.py samples/generated/basic.pdf --dpi 200 --truth samples/generated/truth.json --out docs/calibration/basic
+          python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/truth.json --out docs/calibration/basic
           python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/truth.json --out docs/calibration/hard
           find docs/calibration -name overlay.png -delete
+      - name: Commit numeric calibration baselines
+        if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/calibration/*/report.md docs/calibration/*/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(calibration): add measured baselines"
+            git push origin HEAD:main
+          fi
       - name: Upload calibration report artifact
         uses: actions/upload-artifact@v4
         with:
