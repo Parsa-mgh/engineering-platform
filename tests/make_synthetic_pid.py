@@ -54,7 +54,7 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
     for (cx, cy), tag in zip(centers, tags):
         cv2.circle(canvas, (cx, cy), 28, (0, 0, 0), 2, cv2.LINE_AA)
         font = cv2.FONT_HERSHEY_SIMPLEX
-        scale, thickness = 0.65, 1
+        scale, thickness = 0.7, 1
         (text_w, text_h), baseline = cv2.getTextSize(tag, font, scale, thickness)
         # A white text knockout prevents the bubble outline crossing the glyphs.
         text_patch = np.full((text_h + baseline + 2, text_w + 2, 3), 255, dtype=np.uint8)
