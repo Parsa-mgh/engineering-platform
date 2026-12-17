@@ -19,6 +19,9 @@ export interface Revision {
   created_at: string;
   compared_to?: string | null;
   compared_to_rev?: string | null;
+  decided_by?: string | null;
+  decided_at?: string | null;
+  decided_by_email?: string | null;
 }
 export interface RevisionCreated { revision_id: string; summary: DiffSummary; status: "pending"; }
 export interface RevisionChange {
