@@ -139,6 +139,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"PDF: {pdf_path}", f"Page: {page_no} | DPI: {dpi} | raster page: {is_raster}",
         f"Deskew: {angle:.3f} degrees",
         f"Chosen path: {path} | Why: {reason}",
+        f"Tags parsed by current vector extractor: {result['vector_tag_count']}",
         "", "FIRST 30 RAW SPANS (bbox and font size in rendered pixels):",
     ]
     for i, span in enumerate(result["raw_spans"], 1):
