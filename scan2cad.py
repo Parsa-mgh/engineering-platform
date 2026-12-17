@@ -466,10 +466,10 @@ def run_diff(old_pdf: str, new_pdf: str, out_dir: str,
              dpi: int = 300, ocr_mode: str = "auto") -> dict:
     """Run the standard extraction pipeline on two PDFs and write revision reports."""
     os.makedirs(out_dir, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="scan2cad_old_") as old_tmp, \\
-            tempfile.TemporaryDirectory(prefix="scan2cad_new_") as new_tmp:
-        old_pages, old_records = run(old_pdf, old_tmp, dpi, ocr_mode)
-        new_pages, new_records = run(new_pdf, new_tmp, dpi, ocr_mode)
+    with tempfile.TemporaryDirectory(prefix="scan2cad_old_") as old_tmp:
+        with tempfile.TemporaryDirectory(prefix="scan2cad_new_") as new_tmp:
+            old_pages, old_records = run(old_pdf, old_tmp, dpi, ocr_mode)
+            new_pages, new_records = run(new_pdf, new_tmp, dpi, ocr_mode)
 
     old_tags = [asdict(record) for record in old_records]
     new_tags = [asdict(record) for record in new_records]
