@@ -12,6 +12,7 @@ from .text import classify_free_text
 
 _LETTERS_ONLY = re.compile(r"^[A-Z]{2,5}$", re.IGNORECASE)
 _LOOP_ONLY = re.compile(r"^\d{2,5}[A-Z]?$", re.IGNORECASE)
+_TEMPERATURE_UNIT = re.compile(r"^(?:o|°)\s*[FC]$|^deg(?:ree)?s?\s*[FC]$", re.IGNORECASE)
 
 
 def _bbox_gap(first: list[float], second: list[float]) -> float:
