@@ -542,11 +542,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
-
-    ap = argparse.ArgumentParser(description="Scan2CAD P&ID Engine")
-    ap.add_argument("input", help="فایل PDF/TIFF ورودی")
-    ap.add_argument("--out", default="out", help="پوشه خروجی")
-    ap.add_argument("--dpi", type=int, default=300)
-    ap.add_argument("--ocr", default="auto", choices=["auto", "tesseract", "rapid"])
-    a = ap.parse_args()
-    run(a.input, a.out, a.dpi, a.ocr)
