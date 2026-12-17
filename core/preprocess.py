@@ -22,10 +22,19 @@ def deskew(gray: np.ndarray) -> Tuple[np.ndarray, float]:
     return rot, angle
 
 
-def preprocess(img: np.ndarray, dpi: int) -> Tuple[np.ndarray, np.ndarray, float]:
-    """خروجی: (تصویر خاکستری تمیز، ماسک باینری سیاه‌روی‌سفید، زاویه اصلاح‌شده)"""
+def preprocess(
+    img: np.ndarray, dpi: int, deskew_enabled: bool = True
+) -> Tuple[np.ndarray, np.ndarray, float]:
+    """Return grayscale, binary mask, and applied angle.
+
+    Set deskew_enabled=False when coordinates must remain aligned with the
+    original PDF text layer.
+    """
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    gray, angle = deskew(gray)
+    if deskew_enabled:
+        gray, angle = deskew(gray)
+    else:
+        angle = 0.0
     # حذف نویز نمک‌وفلفل
     gray = cv2.medianBlur(gray, 3)
     # باینری‌سازی تطبیقی برای اسکن‌های ناهموار
