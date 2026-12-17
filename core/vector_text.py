@@ -12,6 +12,8 @@ from .text import classify_free_text
 
 _LETTERS_ONLY = re.compile(r"^[A-Z]{2,5}$", re.IGNORECASE)
 _LOOP_ONLY = re.compile(r"^\d{2,5}[A-Z]?$", re.IGNORECASE)
+_UNIT_TOKENS = {"OF", "°F", "PSIG", "PSI", "BAR", "KPA", "MPA", "GPM",
+                "M3/H", "BTU/HR", "MMBTU/HR", "DEGF", "DEGC"}
 
 
 def _bbox_gap(first: list[float], second: list[float]) -> float:
@@ -35,6 +37,20 @@ def _inside_bubble(cx: float, cy: float, font_size: float, bubble_boxes) -> bool
     return False
 
 
+def _has_nearby_unit(spans: list[dict], number_index: int) -> bool:
+    number = spans[number_index]
+    for index, other in enumerate(spans):
+        if index == number_index:
+            continue
+        token = re.sub(r"[^A-Z°/]", "", other["text"].upper())
+        if token not in _UNIT_TOKENS:
+            continue
+        limit = max(number["size"], other["size"], 1.0) * 3.0
+        if _bbox_gap(number["bbox"], other["bbox"]) <= limit:
+            return True
+    return False
+
+
 def _joined_tag_spans(spans: list[dict], bubble_boxes=None) -> tuple[list[dict], set[int]]:
     """Join nearby alphabetic and loop-number spans split by PDF text layout."""
     candidates = []
@@ -43,6 +59,10 @@ def _joined_tag_spans(spans: list[dict], bubble_boxes=None) -> tuple[list[dict],
             continue
         for right_index, right in enumerate(spans):
             if left_index == right_index or not _LOOP_ONLY.fullmatch(right["text"]):
+                continue
+            # A nearby engineering unit (e.g. "oF" or "PSIG") marks a
+            # process condition, not an instrument loop number.
+            if _has_nearby_unit(spans, right_index):
                 continue
             gap = _bbox_gap(left["bbox"], right["bbox"])
             max_size = max(left["size"], right["size"], 1.0)
