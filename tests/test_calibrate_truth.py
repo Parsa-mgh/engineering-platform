@@ -25,7 +25,7 @@ def test_synthetic_drawing_has_full_ground_truth_recall(tmp_path):
 
     report = json.loads((output / "report.json").read_text(encoding="utf-8"))
     metrics = report["truth"]
-    assert metrics["recall"] == 1.0
+    assert metrics["recall"] == 1.0, metrics
     assert metrics["missed"] == []
     assert metrics["matched"] == sorted(tags)
     assert metrics["precision"] == 1.0
