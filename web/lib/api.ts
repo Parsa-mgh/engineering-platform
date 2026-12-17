@@ -132,3 +132,13 @@ export function createProjectRevision(projectId: string, newFile: File, rev: str
     { method: "POST", body: form },
   );
 }
+
+export function createProjectBaseline(projectId: string, file: File, rev: string): Promise<{ revision_id: string; rev: string; status: "approved" }> {
+  const form = new FormData();
+  form.append("pdf", file);
+  form.append("rev", rev);
+  return request<{ revision_id: string; rev: string; status: "approved" }>(
+    "/api/projects/" + encodeURIComponent(projectId) + "/baseline",
+    { method: "POST", body: form },
+  );
+}
