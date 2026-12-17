@@ -36,3 +36,11 @@ def test_template_endpoint_returns_filled_xlsx(tmp_path):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith(XLSX_TYPE)
     assert response.content[:2] == b"PK"
+
+
+def test_default_template_endpoint_returns_xlsx():
+    response = client.get("/api/template/default")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(XLSX_TYPE)
+    assert response.content[:2] == b"PK"
+    assert 'filename="pid_template.xlsx"' in response.headers["content-disposition"]
