@@ -103,14 +103,17 @@ def calibrate(
     classified = classify_lines(bw, detected_lines, dpi, cfg)
     duties = [_line_duty(bw, line) for line in classified]
     histogram, edges = np.histogram(duties, bins=10, range=(0.0, 1.0))
+    duty_histogram = [
+        {"range": [round(float(edges[i]), 2), round(float(edges[i+1]), 2)],
+         "count": int(histogram[i])} for i in range(10)
+    ]
+    peak_bin = max(duty_histogram, key=lambda item: item["count"], default=None)
     line_stats = {
         "total": len(classified),
         "solid": sum(item["kind"] == "solid" for item in classified),
         "dashed": sum(item["kind"] == "dashed" for item in classified),
-        "duty_cycle_histogram": [
-            {"range": [round(float(edges[i]), 2), round(float(edges[i+1]), 2)],
-             "count": int(histogram[i])} for i in range(10)
-        ],
+        "duty_cycle_histogram": duty_histogram,
+        "duty_cycle_peak": peak_bin,
     }
     report = {
         "page_count": len(pages), "analyzed_page": page_no, "dpi": dpi,
@@ -158,6 +161,10 @@ def calibrate(
            "| Duty range | Count |", "|---|---:|"]
     md.extend(f"| {item['range'][0]:.1f}–{item['range'][1]:.1f} | {item['count']} |"
               for item in line_stats["duty_cycle_histogram"])
+    peak = line_stats["duty_cycle_peak"]
+    if peak:
+        md += ["", f"- Duty histogram peak: {peak['range'][0]:.1f}–{peak['range'][1]:.1f} "
+                   f"(count {peak['count']})"]
     if confidences:
         md += ["", f"- OCR mean confidence: {report['ocr_mean_confidence']:.3f}"]
     if "truth" in report:
