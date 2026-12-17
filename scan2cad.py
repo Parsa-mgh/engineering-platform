@@ -28,6 +28,7 @@ from core.ocr import OcrEngine, extract_tags
 from core.overlay import render_overlay
 from core.preprocess import preprocess
 from core.text import extract_free_text
+from core.vector_text import extract_vector_text
 
 
 def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
@@ -37,7 +38,7 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
         from dataclasses import replace
         cfg = replace(cfg, dpi=dpi)
     os.makedirs(out_dir, exist_ok=True)
-    ocr = OcrEngine(ocr_mode, cfg=cfg)
+    ocr = None
     pages = load_page_images(pdf_path, dpi)
     page_data, all_tags, all_free_text = [], [], []
     offset_x = 0.0
@@ -46,16 +47,36 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
         gray, bw, angle = preprocess(img, dpi)
         lines = detect_lines(bw, dpi, cfg)
         classified_lines = classify_lines(bw, lines, dpi, cfg)
-        bubbles = detect_bubbles(bw, cfg)
-        free_text = extract_free_text(gray, ocr, bubbles, cfg)
+        vector = extract_vector_text(pdf_path, page_index=page_no - 1, dpi=dpi)
+        if vector is not None:
+            source = "vector"
+            bubbles = []
+            tags = [
+                TagRecord(
+                    tag=item["tag"], variable=item["variable"],
+                    instrument_type=item["instrument_type"], io_type=item["io_type"],
+                    signal=item["signal"], page=page_no, cx=item["cx"], cy=item["cy"],
+                    radius=item["radius"], confidence=1.0, source="vector",
+                )
+                for item in vector["tags"]
+            ]
+            free_text = vector["free_text"]
+            print(f"[صفحه {page_no}] مسیر متن=vector؛ OCR اجرا نشد.")
+        else:
+            source = "ocr"
+            if ocr is None:
+                ocr = OcrEngine(ocr_mode, cfg=cfg)
+            bubbles = detect_bubbles(bw, cfg)
+            free_text = extract_free_text(gray, ocr, bubbles, cfg)
+            tags = extract_tags(gray, bubbles, ocr, page_no, cfg)
         rects = detect_rects(bw, dpi)
-        tags = extract_tags(gray, bubbles, ocr, page_no, cfg)
 
         page_data.append({
             "page": page_no, "offset": (offset_x, 0.0),
             "lines": classified_lines, "bubbles": bubbles, "rects": rects,
             "tags": [asdict(tag) for tag in tags], "free_text": free_text,
             "is_raster": is_raster, "deskew_deg": round(angle, 2),
+            "source": source,
         })
         all_tags.extend(tags)
         all_free_text.extend(free_text)
@@ -74,6 +95,15 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
     free_text_path = os.path.join(out_dir, "free_text.json")
     with open(free_text_path, "w", encoding="utf-8") as output:
         json.dump(all_free_text, output, ensure_ascii=False, indent=2)
+
+    sources = [{"page": page["page"], "source": page["source"]} for page in page_data]
+    summary = {
+        "source": sources[0]["source"] if len({item["source"] for item in sources}) <= 1 and sources else "mixed",
+        "pages": sources,
+        "multi_page_policy": "all_pages_processed; page field identifies each tag",
+    }
+    with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as output:
+        json.dump(summary, output, ensure_ascii=False, indent=2)
 
     try:
         import pandas as pd

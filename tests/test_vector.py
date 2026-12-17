@@ -1,0 +1,48 @@
+"""Tests for native PDF text-layer extraction and OCR fallback."""
+from __future__ import annotations
+import json
+import fitz
+from scan2cad import run
+from tests.make_synthetic_pid import make_pid
+from core.vector_text import extract_vector_text
+
+
+def _make_vector_pdf(path):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    entries = [
+        ("101-PT-203", (60, 100)), ("PUMP DISCHARGE PRESSURE", (60, 150)),
+        ("LINE 101-P-200", (60, 200)), ("DESIGN PRESSURE 10 BAR", (60, 250)),
+        ("REVISION A", (60, 300)), ("SHEET 01", (60, 350)),
+    ]
+    for text, point in entries:
+        page.insert_text(point, text, fontsize=12)
+    doc.save(str(path))
+    doc.close()
+    return str(path)
+
+
+def test_vector_text_extracts_tags_and_free_text(tmp_path):
+    result = extract_vector_text(_make_vector_pdf(tmp_path / "vector.pdf"), dpi=300)
+    assert result is not None
+    assert any(item["tag"] == "101-PT-203" for item in result["tags"])
+    assert any(item["text"] == "PUMP DISCHARGE PRESSURE" for item in result["free_text"])
+    x0, y0, x1, y1 = result["spans"][0]["bbox"]
+    assert x1 > x0 and y1 > y0
+
+
+def test_run_uses_vector_source_and_raster_falls_back_to_ocr(tmp_path):
+    vector_pdf = _make_vector_pdf(tmp_path / "vector.pdf")
+    vector_out = tmp_path / "vector_out"
+    _pages, tags = run(vector_pdf, str(vector_out), dpi=300, ocr_mode="tesseract")
+    summary = json.loads((vector_out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["source"] == "vector"
+    assert summary["pages"] == [{"page": 1, "source": "vector"}]
+    assert any(tag.tag == "101-PT-203" for tag in tags)
+
+    raster_pdf = make_pid(str(tmp_path / "raster.pdf"),
+        ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"], revision="A")
+    raster_out = tmp_path / "raster_out"
+    run(raster_pdf, str(raster_out), dpi=400, ocr_mode="tesseract")
+    raster_summary = json.loads((raster_out / "summary.json").read_text(encoding="utf-8"))
+    assert raster_summary["source"] == "ocr"
