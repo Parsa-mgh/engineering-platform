@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProject, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
+import { getProjects, getProjectRevisions, getRevisionChanges, getRevisionOverlay, login, register, clearAuthToken, postRevisionStatus, createProject, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
@@ -17,6 +17,8 @@ export default function RevisionsPage() {
   const [advanced,setAdvanced]=useState(false);
   const [rows,setRows]=useState<Revision[]>([]);
   const [changes,setChanges]=useState<Record<string,RevisionChange[]>>({});
+  const [overlayUrls,setOverlayUrls]=useState<Record<string,string>>({});
+  const overlayUrlsRef=useRef<Record<string,string>>({});
   const [expanded,setExpanded]=useState<Record<string,boolean>>({});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
@@ -51,11 +53,23 @@ export default function RevisionsPage() {
     catch(err){setError(err instanceof Error?err.message:"دریافت بازنگری‌ها ناموفق بود.");}
   },[projectId]);
   useEffect(()=>{void loadProjects();},[loadProjects]);
+  useEffect(()=>()=>{Object.values(overlayUrlsRef.current).forEach(url=>URL.revokeObjectURL(url));},[]);
   const toggleChanges=async(id:string)=>{
     const next=!expanded[id]; setExpanded(current=>({...current,[id]:next}));
     if(next && !changes[id]){
       try { const data=await getRevisionChanges(id); setChanges(current=>({...current,[id]:data})); }
       catch(err){setError(err instanceof Error?err.message:"دریافت تغییرات ناموفق بود.");}
+    }
+    if(next && !overlayUrlsRef.current[id]){
+      try {
+        const blob=await getRevisionOverlay(id);
+        const url=URL.createObjectURL(blob);
+        overlayUrlsRef.current[id]=url;
+        setOverlayUrls(current=>({...current,[id]:url}));
+      } catch(err) {
+        if(!(err instanceof ApiError && err.status===404))
+          setError(err instanceof Error?err.message:"دریافت تصویر overlay ناموفق بود.");
+      }
     }
   };
   const uploadNewRevision=async()=>{
@@ -153,12 +167,19 @@ export default function RevisionsPage() {
             <button className="secondary-button" disabled={busy===row.id} onClick={()=>void decide(row.id,"reject")}>Reject</button>
           </>}
         </div>
-        {expanded[row.id] && <div className="overflow-x-auto border-t border-line pt-3">
-          {!changes[row.id]?.length ? <p className="text-sm text-muted">تغییری ثبت نشده است.</p> :
-          <table className="data-table"><thead><tr><th>Tag</th><th>Type</th><th>Field</th><th>Old value</th><th>New value</th></tr></thead>
-            <tbody>{changes[row.id].map(item=><tr key={item.id}><td className="font-semibold">{item.tag}</td>
-              <td>{item.change_type}</td><td>{item.field}</td><td>{item.old_value??"—"}</td><td>{item.new_value??"—"}</td></tr>)}</tbody></table>}
-        </div>}
+        {expanded[row.id] && <>
+          {overlayUrls[row.id] && <div className="border-t border-line pt-3">
+            <h3 className="mb-2 text-sm font-semibold text-ink">Visual overlay</h3>
+            <img src={overlayUrls[row.id]} alt={`Visual overlay for revision ${row.rev}`}
+              className="max-h-[70vh] w-full rounded-lg border border-line bg-white object-contain" />
+          </div>}
+          <div className="overflow-x-auto border-t border-line pt-3">
+            {!changes[row.id]?.length ? <p className="text-sm text-muted">تغییری ثبت نشده است.</p> :
+            <table className="data-table"><thead><tr><th>Tag</th><th>Type</th><th>Field</th><th>Old value</th><th>New value</th></tr></thead>
+              <tbody>{changes[row.id].map(item=><tr key={item.id}><td className="font-semibold">{item.tag}</td>
+                <td>{item.change_type}</td><td>{item.field}</td><td>{item.old_value??"—"}</td><td>{item.new_value??"—"}</td></tr>)}</tbody></table>}
+          </div>
+        </>}
       </article>)}</div>}
   </section>;
 }
