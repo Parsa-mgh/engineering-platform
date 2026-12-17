@@ -7,7 +7,7 @@ import shlex
 import cv2
 import numpy as np
 
-from .config import DEFAULT, Config
+from .config import DEFAULT, Config, scaled
 from .isa import ISA_FIRST, ISA_TYPE, TAG_RE, TagRecord
 
 
@@ -53,6 +53,42 @@ class OcrEngine:
         recognized = best[1].upper()
         return (recognized if preserve_spaces else recognized.replace(" ", "")), float(best[2])
 
+    def prepare_tag_crop(self, crop: np.ndarray) -> tuple[list[tuple[str, np.ndarray]], float]:
+        """Upscale a tag crop to a DPI-scaled minimum height and add Otsu variant."""
+        if crop.size == 0:
+            return [], 1.0
+        target_height = max(1, int(round(scaled(self.cfg, self.cfg.ocr_min_crop_height_px))))
+        factor = max(1.0, target_height / float(crop.shape[0]))
+        if factor > 1.0:
+            enlarged = cv2.resize(
+                crop, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC
+            )
+        else:
+            enlarged = crop
+        variants = [("upscaled_raw", enlarged)]
+        if self.cfg.ocr_try_otsu_variant:
+            gray = enlarged if enlarged.ndim == 2 else cv2.cvtColor(enlarged, cv2.COLOR_BGR2GRAY)
+            _threshold, binary = cv2.threshold(
+                gray, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU
+            )
+            variants.append(("upscaled_otsu", binary))
+        return variants, factor
+
+    def read_tag(
+        self, crop: np.ndarray, psm: Optional[int] = None
+    ) -> tuple[str, float, Optional[dict], str]:
+        """Try raw-upscaled then Otsu-upscaled; stop at the first valid ISA tag."""
+        variants, _factor = self.prepare_tag_crop(crop)
+        best_text, best_confidence, best_variant = "", 0.0, ""
+        for variant_name, variant in variants:
+            text, confidence = self.read(variant, psm=psm)
+            if text and (not best_text or len(text) > len(best_text)):
+                best_text, best_confidence, best_variant = text, confidence, variant_name
+            parsed = parse_tag(text)
+            if parsed is not None:
+                return text, confidence, parsed, variant_name
+        return best_text, best_confidence, None, best_variant
+
 
 def parse_tag(raw: str) -> Optional[dict]:
     """Parse an ISA-style instrument tag into normalized attributes."""
@@ -95,8 +131,7 @@ def extract_tags(
             max(0, y - half_h):min(height, y + half_h),
             max(0, x - half_w):min(width, x + half_w),
         ]
-        txt, confidence = ocr.read(crop)
-        parsed = parse_tag(txt)
+        txt, confidence, parsed, _variant = ocr.read_tag(crop)
         if not parsed:
             continue
         records.append(TagRecord(
