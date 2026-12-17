@@ -50,8 +50,14 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
         classified_lines = classify_lines(bw, lines, dpi, cfg)
         vector = extract_vector_text(pdf_path, page_index=page_no - 1, dpi=dpi)
         if vector is not None:
+            # Vector spans use the original PDF coordinate frame. Detect
+            # bubbles on the unskewed raster so span/bubble association aligns.
+            _raw_gray, raw_bw, _raw_angle = preprocess(img, dpi, deskew_enabled=False)
+            bubbles = detect_bubbles(raw_bw, cfg)
+            vector = extract_vector_text(
+                pdf_path, page_index=page_no - 1, dpi=dpi, bubble_boxes=bubbles
+            )
             source = "vector"
-            bubbles = []
             tags = [
                 TagRecord(
                     tag=item["tag"], variable=item["variable"],
