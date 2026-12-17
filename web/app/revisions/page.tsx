@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProjectRevision, ApiError } from "@/lib/api";
+import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
@@ -48,6 +48,13 @@ export default function RevisionsPage() {
     catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}
     finally{setUploading(false);}
   };
+  const uploadBaseline=async()=>{
+    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
+    setUploading(true); setError("");
+    try { await createProjectBaseline(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }
+    catch(err){setError(err instanceof Error?err.message:"ثبت نقشه مبنا ناموفق بود.");}
+    finally{setUploading(false);}
+  };
   const decide=async(id:string,action:"approve"|"reject")=>{
     setBusy(id);
     try { await postRevisionStatus(id,action); await load(); }
@@ -81,13 +88,21 @@ export default function RevisionsPage() {
     {authenticated && <button className="text-xs text-muted underline" onClick={()=>{clearAuthToken();setAuthenticated(false);setProjects([]);setRows([]);}}>Logout</button>}
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {projectId && authenticated && <div className="panel space-y-3 p-5">
-      <h2 className="font-semibold text-ink">Upload new revision</h2>
-      <p className="text-sm text-muted">فقط PDF جدید را انتخاب کنید؛ مقایسه با آخرین بازنگری تأییدشده انجام می‌شود.</p>
+      {rows.some(row=>row.status==="approved") ? <>
+        <h2 className="font-semibold text-ink">Upload new revision</h2>
+        <p className="text-sm text-muted">فقط PDF جدید را انتخاب کنید؛ مقایسه با آخرین بازنگری تأییدشده انجام می‌شود.</p>
+      </> : <>
+        <h2 className="font-semibold text-ink">Upload baseline drawing</h2>
+        <p className="text-sm text-muted">اولین نقشه پروژه به‌عنوان نسخه مبنای تأییدشده ثبت می‌شود و نیازی به مقایسه ندارد.</p>
+      </>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="rounded-lg border border-line px-3 py-2" value={uploadRev} onChange={event=>setUploadRev(event.target.value)} placeholder="Revision (e.g. C)" />
+        <input className="rounded-lg border border-line px-3 py-2" value={uploadRev} onChange={event=>setUploadRev(event.target.value)} placeholder="Revision (e.g. A)" />
         <input className="rounded-lg border border-line px-3 py-2" type="file" accept="application/pdf,.pdf" onChange={event=>setUploadFile(event.target.files?.[0]??null)} />
       </div>
-      <button className="primary-button" disabled={uploading || !uploadFile || !uploadRev.trim()} onClick={()=>void uploadNewRevision()}>{uploading?"Uploading...":"Upload new revision"}</button>
+      <button className="primary-button" disabled={uploading || !uploadFile || !uploadRev.trim()}
+        onClick={()=>void (rows.some(row=>row.status==="approved") ? uploadNewRevision() : uploadBaseline())}>
+        {uploading?"Uploading...":rows.some(row=>row.status==="approved")?"Upload new revision":"Upload baseline drawing"}
+      </button>
     </div>}
     {!rows.length ? <div className="panel p-6 text-sm text-muted">بازنگری‌ای برای این پروژه پیدا نشد.</div> :
       <div className="space-y-4">{rows.map(row=><article className="panel space-y-4 p-5" key={row.id}>
