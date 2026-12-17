@@ -23,7 +23,19 @@ def _bbox_gap(first: list[float], second: list[float]) -> float:
     return math.hypot(dx, dy)
 
 
-def _joined_tag_spans(spans: list[dict]) -> tuple[list[dict], set[int]]:
+def _inside_bubble(cx: float, cy: float, font_size: float, bubble_boxes) -> bool:
+    if bubble_boxes is None:
+        return True
+    for x, y, radius in bubble_boxes:
+        # Instrument glyphs are much smaller than the surrounding bubble.
+        if radius < max(1.0, font_size) * 2.0:
+            continue
+        if math.hypot(cx - x, cy - y) <= radius:
+            return True
+    return False
+
+
+def _joined_tag_spans(spans: list[dict], bubble_boxes=None) -> tuple[list[dict], set[int]]:
     """Join nearby alphabetic and loop-number spans split by PDF text layout."""
     candidates = []
     for left_index, left in enumerate(spans):
@@ -35,7 +47,12 @@ def _joined_tag_spans(spans: list[dict]) -> tuple[list[dict], set[int]]:
             gap = _bbox_gap(left["bbox"], right["bbox"])
             max_size = max(left["size"], right["size"], 1.0)
             if gap <= max_size * 2.5:
-                candidates.append((gap, left_index, right_index))
+                x0 = min(left["bbox"][0], right["bbox"][0])
+                y0 = min(left["bbox"][1], right["bbox"][1])
+                x1 = max(left["bbox"][2], right["bbox"][2])
+                y1 = max(left["bbox"][3], right["bbox"][3])
+                if _inside_bubble((x0 + x1) / 2, (y0 + y1) / 2, max_size, bubble_boxes):
+                    candidates.append((gap, left_index, right_index))
 
     joined = []
     used: set[int] = set()
@@ -62,7 +79,9 @@ def _joined_tag_spans(spans: list[dict]) -> tuple[list[dict], set[int]]:
     return joined, used
 
 
-def extract_vector_text(pdf_path: str, page_index: int = 0, dpi: int = 300) -> dict | None:
+def extract_vector_text(
+    pdf_path: str, page_index: int = 0, dpi: int = 300, bubble_boxes=None
+) -> dict | None:
     """Return vector spans, parsed tags and free text in raster pixel coordinates.
 
     Some drawing PDFs store an instrument tag's alphabetic prefix and numeric
@@ -95,7 +114,8 @@ def extract_vector_text(pdf_path: str, page_index: int = 0, dpi: int = 300) -> d
     for index, span in enumerate(spans):
         parsed = parse_tag(span["text"])
         x0, y0, x1, y1 = span["bbox"]
-        if parsed:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if parsed and _inside_bubble(cx, cy, span["size"], bubble_boxes):
             tags.append({
                 **parsed, "bbox": span["bbox"], "size": span["size"],
                 "cx": (x0+x1)/2, "cy": (y0+y1)/2,
@@ -103,7 +123,7 @@ def extract_vector_text(pdf_path: str, page_index: int = 0, dpi: int = 300) -> d
             })
             consumed.add(index)
 
-    joined, joined_indices = _joined_tag_spans(spans)
+    joined, joined_indices = _joined_tag_spans(spans, bubble_boxes)
     existing = {item["tag"] for item in tags}
     for item in joined:
         if item["tag"] not in existing:
