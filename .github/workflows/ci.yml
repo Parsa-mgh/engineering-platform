@@ -27,6 +27,31 @@ jobs:
       - name: Generate calibration baseline reports
         run: |
           mkdir -p samples/generated docs/calibration/basic docs/calibration/hard
+          mkdir -p docs/calibration/ibiblio docs/calibration/wikimedia
+          if curl -fL --retry 2 --connect-timeout 10 --max-time 90 \
+            -o samples/realistic_diagrams.pdf \
+            https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
+            python scripts/calibrate.py samples/realistic_diagrams.pdf --dpi 300 --out docs/calibration/ibiblio
+          else
+            echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
+          fi
+          if curl -fL --retry 2 --connect-timeout 10 --max-time 60 \
+            -o samples/pid_commons.jpg \
+            'https://upload.wikimedia.org/wikipedia/commons/f/fc/P%26ID.JPG'; then
+            python - <<'PYIMG'
+          import fitz
+          image = fitz.open("samples/pid_commons.jpg")
+          pdf = fitz.open()
+          page = pdf.new_page(width=297 / 25.4 * 72, height=210 / 25.4 * 72)
+          page.insert_image(page.rect, filename="samples/pid_commons.jpg")
+          pdf.save("samples/pid_commons.pdf")
+          pdf.close()
+          image.close()
+          PYIMG
+            python scripts/calibrate.py samples/pid_commons.pdf --dpi 300 --out docs/calibration/wikimedia
+          else
+            echo "CC BY-SA 3.0 image unavailable in runner; synthetic baselines remain enabled"
+          fi
           python - <<'PY'
           from tests.make_synthetic_pid import make_pid, make_hard_pid
           tags = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
