@@ -87,33 +87,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
     engine = OcrEngine(ocr_mode, cfg=DEFAULT.__class__(dpi=dpi))
 
     bubble_rows = []
-    for x, y, radius in bubbles[:10]:
-        half_w = int(radius * engine.cfg.ocr_window_w_factor / 2)
-        half_h = int(radius * engine.cfg.ocr_window_h_factor / 2)
-        x1, x2 = max(0, x - half_w), min(gray.shape[1], x + half_w)
-        y1, y2 = max(0, y - half_h), min(gray.shape[0], y + half_h)
-        crop = gray[y1:y2, x1:x2]
-        raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm)
-        vector_hits = []
-        for span in spans:
-            sx1, sy1, sx2, sy2 = span["bbox"]
-            cx, cy = (sx1 + sx2) / 2, (sy1 + sy2) / 2
-            if x1 <= cx <= x2 and y1 <= cy <= y2:
-                vector_hits.append(span["text"])
-        selected_text = " ".join(vector_hits).strip() if path == "vector" else raw_ocr
-        parsed = parse_tag(selected_text) if selected_text else None
-        bubble_rows.append({
-            "center": [x, y], "radius": radius,
-            "window": [x1, y1, x2, y2],
-            "raw_ocr": raw_ocr,
-            "vector_text": vector_hits,
-            "selected_raw_text": selected_text,
-            "regex_pass": parsed is not None,
-        })
-
-    # Also inspect all bubbles for text/regex totals, not only the first ten.
     all_rows = []
-    for x, y, radius in bubbles:
+    for index, (x, y, radius) in enumerate(bubbles):
         half_w = int(radius * engine.cfg.ocr_window_w_factor / 2)
         half_h = int(radius * engine.cfg.ocr_window_h_factor / 2)
         x1, x2 = max(0, x - half_w), min(gray.shape[1], x + half_w)
@@ -126,10 +101,20 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             if x1 <= cx <= x2 and y1 <= cy <= y2:
                 vector_hits.append(span["text"])
         selected_text = " ".join(vector_hits).strip() if path == "vector" else raw_ocr
+        parsed = parse_tag(selected_text) if selected_text else None
+        row = {
+            "center": [x, y], "radius": radius,
+            "window": [x1, y1, x2, y2],
+            "raw_ocr": raw_ocr, "vector_text": vector_hits,
+            "selected_raw_text": selected_text,
+            "regex_pass": parsed is not None,
+        }
+        if index < 10:
+            bubble_rows.append(row)
         if selected_text:
             all_rows.append({
                 "center": [x, y], "text": selected_text,
-                "regex_pass": parse_tag(selected_text) is not None,
+                "regex_pass": parsed is not None,
             })
 
     failures = [row["text"] for row in all_rows if not row["regex_pass"]]
