@@ -138,6 +138,36 @@ def project_revisions(project_id: str,user: dict = Depends(require_user)):
     _require_project_owner(project_id,user)
     return store.list_revisions(project_id)
 
+@app.post("/api/projects/{project_id}/baseline")
+async def create_project_baseline(
+    project_id: str,
+    pdf: UploadFile = File(...),
+    rev: str = Form(...),
+    user: dict = Depends(require_user),
+):
+    _require_project_owner(project_id,user)
+    if store.latest_approved(project_id) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="An approved revision already exists; use POST /api/projects/{project_id}/revisions instead.",
+        )
+    pdf_data = await _store_upload(pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
+    revision = rev.strip()
+    if not revision:
+        raise HTTPException(status_code=400,detail="Revision is required")
+    with tempfile.TemporaryDirectory(prefix="scan2cad_baseline_") as temp_dir:
+        pdf_path = os.path.join(temp_dir,"baseline.pdf")
+        with open(pdf_path,"wb") as target:
+            target.write(pdf_data)
+        revision_id = store.add_revision(
+            project_id,revision,store.sha256_file(pdf_path),[],status="approved",
+        )
+        store.save_pdf(
+            revision_id,pdf_path,os.getenv("PID_STORAGE_DIR","./data/pdfs"),
+        )
+    return {"revision_id":revision_id,"rev":revision,"status":"approved"}
+
+
 @app.post("/api/revisions")
 async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=File(...),
                           project_id: str=Form(...), rev: str=Form(...), user: dict = Depends(require_user)):
