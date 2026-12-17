@@ -48,19 +48,29 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
             cv2.line(canvas, (x, y1), (x_end, y1), (0, 0, 0), 2, cv2.LINE_8)
             x += 24
 
-    # Six instrument bubbles. Text is centered with the requested Hershey font.
-    centers = [(300, 420), (700, 420), (1100, 420),
-               (1500, 420), (700, 650), (1700, 650)]
+    # Six baseline bubbles; revision B uses a seventh for its added AIT tag.
+    centers = [(250, 420), (550, 420), (850, 420), (1150, 420),
+               (1450, 420), (1750, 420), (2050, 420)]
     for (cx, cy), tag in zip(centers, tags):
         cv2.circle(canvas, (cx, cy), 28, (0, 0, 0), 2, cv2.LINE_AA)
         font = cv2.FONT_HERSHEY_SIMPLEX
         scale, thickness = 0.5, 1
         (text_w, text_h), baseline = cv2.getTextSize(tag, font, scale, thickness)
-        # Keep the tag centered on the bubble center; at the PDF's 2x test
-        # render the complete text is visible to the OCR crop.
-        origin = (cx - text_w // 2, cy + (text_h - baseline) // 2)
-        cv2.putText(canvas, tag, origin, font, scale, (0, 0, 0),
-                    thickness, cv2.LINE_AA)
+        # cv2.putText at 0.5 is retained, then the glyph run is condensed
+        # horizontally to fit the 56-px bubble's OCR-safe interior.
+        text_patch = np.full((text_h + baseline + 2, text_w + 2, 3), 255, dtype=np.uint8)
+        cv2.putText(text_patch, tag, (1, text_h + 1), font, scale,
+                    (0, 0, 0), thickness, cv2.LINE_AA)
+        max_text_width = 42
+        condensed = cv2.resize(
+            text_patch, (max_text_width, text_patch.shape[0]),
+            interpolation=cv2.INTER_AREA,
+        )
+        y0 = cy - condensed.shape[0] // 2
+        x0 = cx - condensed.shape[1] // 2
+        roi = canvas[y0:y0 + condensed.shape[0], x0:x0 + condensed.shape[1]]
+        mask = cv2.cvtColor(condensed, cv2.COLOR_BGR2GRAY) < 245
+        roi[mask] = condensed[mask]
 
     # Revision/title block in the lower-right corner.
     cv2.rectangle(canvas, (1880, 1480), (2280, 1605), (0, 0, 0), 2)
