@@ -94,6 +94,8 @@ jobs:
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 8 --out out/diag-hard-psm8
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 10 --out out/diag-hard-psm10
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --window-h-factor 2.4 --out out/diag-hard-tall
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --upscale-factor 2 --out out/diag-hard-upscale2
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --upscale-factor 3 --out out/diag-hard-upscale3
           python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/hard_150dpi_truth.json --out docs/calibration/hard
           find docs/calibration -name overlay.png -delete
       - name: Commit numeric calibration baselines
