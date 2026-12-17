@@ -36,9 +36,22 @@ def test_synthetic_drawing_has_full_ground_truth_recall(tmp_path):
 
 
 
-def test_hard_synthetic_fixture_writes_its_own_ground_truth(tmp_path):
+def test_hard_synthetic_fixture_writes_and_uses_its_own_ground_truth(tmp_path):
     tags = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
     pdf = make_hard_pid(str(tmp_path / "hard_150dpi.pdf"), tags)
     truth = tmp_path / "hard_150dpi_truth.json"
     assert truth.exists()
     assert json.loads(truth.read_text(encoding="utf-8")) == {"expected_tags": tags}
+
+    output = tmp_path / "hard-calibration"
+    subprocess.run(
+        [
+            sys.executable, "scripts/calibrate.py", str(pdf), "--dpi", "150",
+            "--out", str(output), "--truth", str(truth),
+        ],
+        check=True, capture_output=True, text=True, timeout=120,
+    )
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["truth"]["expected"] == len(tags)
+    assert report["truth"]["recall"] == 0.0
+    assert report["truth"]["missed"] == sorted(tags)
