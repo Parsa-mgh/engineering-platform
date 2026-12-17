@@ -24,7 +24,7 @@
 | `ocr_whitelist` | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/ ` | نویسه‌های مجاز OCR تگ‌های حبابی |
 | `text_aspect_min / text_aspect_max` | 1.5 / 12.0 | نسبت عرض به ارتفاع ناحیهٔ متن آزاد |
 | `text_height_min_px / text_height_max_px` | 8 / 40 | بازهٔ ارتفاع اجزای متنی، مقیاس‌شونده با DPI |
-| `text_area_min_px / text_area_max_ratio` | 6 / 0.5 | حداقل مساحت جزء و حداکثر نسبت پوشش ناحیه |
+| `text_area_min_px / text_area_max_ratio` | 6 / 0.95 | حداقل مساحت جزء و حداکثر نسبت پوشش ناحیه |
 | `text_merge_gap_factor` | 1.5 | حداکثر فاصلهٔ افقی اجزای یک baseline برحسب ارتفاع |
 | `text_baseline_tolerance_factor` | 0.5 | تلورانس اختلاف baseline |
 | `text_ocr_padding_factor` | 0.15 | حاشیهٔ crop نسبت به ابعاد ناحیه |
