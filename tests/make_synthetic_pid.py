@@ -10,8 +10,8 @@ import numpy as np
 
 def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
     """Create one A4-landscape, 200-DPI scanned-style P&ID PDF page."""
-    if len(tags) != 6:
-        raise ValueError("The synthetic drawing requires exactly six instrument tags")
+    if len(tags) not in (6, 7):
+        raise ValueError("Expected six baseline tags or seven tags for revision B")
 
     dpi = 200
     width = round(297 / 25.4 * dpi)
