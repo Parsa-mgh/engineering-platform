@@ -79,8 +79,15 @@ def calibrate(
     page_no, image, is_raster = pages[0]
     gray, bw, _angle = preprocess(image, dpi)
     cfg = replace(DEFAULT, dpi=dpi)
-    bubbles = detect_bubbles(bw, cfg)
     vector = extract_vector_text(pdf_path, page_index=page_no - 1, dpi=dpi)
+    if vector is not None:
+        _raw_gray, raw_bw, _raw_angle = preprocess(image, dpi, deskew_enabled=False)
+        bubbles = detect_bubbles(raw_bw, cfg)
+        vector = extract_vector_text(
+            pdf_path, page_index=page_no - 1, dpi=dpi, bubble_boxes=bubbles
+        )
+    else:
+        bubbles = detect_bubbles(bw, cfg)
     bubble_rows, tag_rows, confidences = [], [], []
     if vector is not None:
         tag_source = "vector"
