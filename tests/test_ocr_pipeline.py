@@ -41,7 +41,7 @@ def test_read_tag_accepts_first_variant_that_parses(monkeypatch):
     assert confidence == 0.8
     assert parsed["tag"] == "PT1001"
     assert variant == "upscaled_otsu"
-    assert seen == [((80, 267), 8), ((80, 267), 8)]
+    assert seen == [((80, 267), 8), ((80, 267), 8), ((24, 80), 8)]
 
 
 def test_read_tag_does_not_upscale_above_minimum():
