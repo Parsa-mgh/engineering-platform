@@ -37,10 +37,14 @@ jobs:
             python - <<'PYIB'
           import fitz
           source = fitz.open("samples/realistic_diagrams.pdf")
-          first_page = fitz.open()
-          first_page.insert_pdf(source, from_page=1, to_page=1)
-          first_page.save("samples/realistic_diagrams_pid_page.pdf")
-          first_page.close()
+          cover = fitz.open()
+          cover.insert_pdf(source, from_page=0, to_page=0)
+          cover.save("samples/realistic_diagrams_cover.pdf")
+          cover.close()
+          pid_page = fitz.open()
+          pid_page.insert_pdf(source, from_page=1, to_page=1)
+          pid_page.save("samples/realistic_diagrams_pid_page.pdf")
+          pid_page.close()
           source.close()
           PYIB
             python scripts/calibrate.py samples/realistic_diagrams_pid_page.pdf --dpi 300 --out docs/calibration/ibiblio
@@ -71,6 +75,9 @@ jobs:
           make_pid("samples/generated/basic.pdf", tags, revision="A")
           make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
           PY
+          if [ -f samples/realistic_diagrams_cover.pdf ]; then
+            python scripts/diagnose.py samples/realistic_diagrams_cover.pdf --page 1 --dpi 300 --out out/diag-ibiblio-cover
+          fi
           if [ -f samples/realistic_diagrams_pid_page.pdf ]; then
             python scripts/diagnose.py samples/realistic_diagrams_pid_page.pdf --page 1 --dpi 300 --out out/diag-ibiblio
           else
