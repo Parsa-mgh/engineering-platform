@@ -4,6 +4,9 @@ on: [push, pull_request]
 
 jobs:
   test:
+    concurrency:
+      group: calibration-baseline-main
+      cancel-in-progress: false
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -96,7 +99,18 @@ jobs:
           git add docs/calibration/*/report.md docs/calibration/*/report.json
           if ! git diff --cached --quiet; then
             git commit -m "docs(calibration): add measured baselines"
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Could not publish calibration reports after 5 attempts"
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Upload calibration report artifact
         uses: actions/upload-artifact@v4
