@@ -34,6 +34,19 @@ class Config:
     ocr_psm: int = 7
     ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/"
 
+    # Free-text region detection and OCR.
+    text_aspect_min: float = 1.5
+    text_aspect_max: float = 12.0
+    text_height_min_px: float = 8.0
+    text_height_max_px: float = 40.0
+    text_area_min_px: float = 12.0
+    text_area_max_ratio: float = 0.5
+    text_merge_gap_factor: float = 1.5
+    text_baseline_tolerance_factor: float = 0.5
+    text_ocr_padding_factor: float = 0.15
+    text_ocr_psm: int = 7
+    text_ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.\"' "
+
 
 DEFAULT = Config()
 
