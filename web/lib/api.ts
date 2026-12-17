@@ -1,13 +1,27 @@
 import type { ExtractResult, Health, ProjectCreated, Revision, RevisionChange, RevisionCreated, TagDiff } from "./types";
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
+function authHeaders(headers?: HeadersInit): Headers {
+  const result = new Headers(headers);
+  if (typeof window !== "undefined") {
+    const token = window.localStorage.getItem("pid_auth_token");
+    if (token) result.set("Authorization", "Bearer " + token);
+  }
+  return result;
+}
+export function saveAuthToken(token: string): void {
+  if (typeof window !== "undefined") window.localStorage.setItem("pid_auth_token", token);
+}
+export function clearAuthToken(): void {
+  if (typeof window !== "undefined") window.localStorage.removeItem("pid_auth_token");
+}
 function apiUrl(path: string) {
   return API_BASE === "/api" ? path : `${API_BASE}${path}`;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
-  try { response = await fetch(apiUrl(path), init); }
+  try { response = await fetch(apiUrl(path), { ...init, headers: authHeaders(init?.headers) }); }
   catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
   if (!response.ok) {
     let message = `درخواست ناموفق بود (HTTP ${response.status})`;
@@ -32,7 +46,7 @@ export function postExtract(file: File): Promise<ExtractResult> {
 export async function postTemplate(templateFile: File, context: Record<string, unknown>): Promise<Blob> {
   const form = new FormData(); form.append("template.xlsx", templateFile); form.append("context", JSON.stringify(context));
   let response: Response;
-  try { response = await fetch(apiUrl("/api/template"), { method: "POST", body: form }); }
+  try { response = await fetch(apiUrl("/api/template"), { method: "POST", body: form, headers: authHeaders() }); }
   catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
   if (!response.ok) {
     let message = `ساخت فایل اکسل ناموفق بود (HTTP ${response.status})`;
@@ -45,7 +59,7 @@ export async function postTemplate(templateFile: File, context: Record<string, u
 
 export async function getDefaultTemplate(): Promise<Blob> {
   let response: Response;
-  try { response = await fetch(apiUrl("/api/template/default")); }
+  try { response = await fetch(apiUrl("/api/template/default"), { headers: authHeaders() }); }
   catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
   if (!response.ok) {
     let message = `دریافت قالب پیش‌فرض ناموفق بود (HTTP ${response.status})`;
@@ -80,4 +94,12 @@ export function postRevisionStatus(revisionId: string, action: "approve" | "reje
 export interface Project { project_id: string; name: string; created_at: string; revision_count: number; }
 export function getProjects(): Promise<Project[]> {
   return request<Project[]>("/api/projects", { cache: "no-store" });
+}
+
+export async function login(email: string, password: string): Promise<{ token: string }> {
+  const result = await request<{ token: string }>("/api/auth/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email,password}) });
+  saveAuthToken(result.token); return result;
+}
+export function register(email: string, password: string): Promise<{user_id:string;api_key:string}> {
+  return request<{user_id:string;api_key:string}>("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email,password}) });
 }

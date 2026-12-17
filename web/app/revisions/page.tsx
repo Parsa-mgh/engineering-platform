@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { getProjects, getProjectRevisions, getRevisionChanges, postRevisionStatus } from "@/lib/api";
+import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
@@ -15,10 +15,14 @@ export default function RevisionsPage() {
   const [expanded,setExpanded]=useState<Record<string,boolean>>({});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
+  const [authenticated,setAuthenticated]=useState(false);
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
   const loadProjects=useCallback(async()=>{
-    try { setError(""); setProjects(await getProjects()); }
-    catch(err){setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
+    try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
+    catch(err){setAuthenticated(false);setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
   },[]);
+  const signIn=async(create:boolean)=>{try{setError("");if(create)await register(email,password);await login(email,password);setPassword("");await loadProjects();}catch(err){setError(err instanceof Error?err.message:"ورود ناموفق بود.");}};
   const load=useCallback(async()=>{
     if(!projectId.trim()) return;
     try { setError(""); setRows(await getProjectRevisions(projectId.trim())); }
@@ -42,6 +46,11 @@ export default function RevisionsPage() {
     <div><p className="text-sm font-semibold uppercase tracking-widest text-accent">Revision control</p>
       <h1 className="mt-2 text-3xl font-bold text-ink">Revision approvals</h1>
       <p className="mt-2 text-sm text-muted">یک پروژه را انتخاب کنید تا بازنگری‌های آن نمایش داده شوند.</p></div>
+    {!authenticated && <div className="panel grid gap-3 p-5 sm:grid-cols-2">
+      <input className="rounded-lg border border-line px-3 py-2" type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
+      <input className="rounded-lg border border-line px-3 py-2" type="password" placeholder="Password (8+ characters)" value={password} onChange={e=>setPassword(e.target.value)} />
+      <div className="flex gap-2 sm:col-span-2"><button className="primary-button" onClick={()=>void signIn(false)}>Login</button><button className="secondary-button" onClick={()=>void signIn(true)}>Register &amp; login</button></div>
+    </div>}
     <div className="panel space-y-3 p-5">
       {!projects.length ? <p className="text-sm text-muted">هنوز پروژه‌ای برای این حساب ثبت نشده است.</p> :
         <div className="grid gap-2 sm:grid-cols-2">{projects.map(project=><button key={project.project_id}
@@ -57,6 +66,7 @@ export default function RevisionsPage() {
         <button className="secondary-button" onClick={()=>void load()}>Load revisions</button>
       </div>}
     </div>
+    {authenticated && <button className="text-xs text-muted underline" onClick={()=>{clearAuthToken();setAuthenticated(false);setProjects([]);setRows([]);}}>Logout</button>}
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {!rows.length ? <div className="panel p-6 text-sm text-muted">بازنگری‌ای برای این پروژه پیدا نشد.</div> :
       <div className="space-y-4">{rows.map(row=><article className="panel space-y-4 p-5" key={row.id}>
