@@ -169,6 +169,7 @@ GitHub Actions سه job مستقل اجرا می‌کند:
 - [استقرار، Docker و پشتیبان‌گیری](docs/deploy.md)
 - [اعلان‌ها](docs/notifications.md)
 - [گردش‌کار revision و تأیید](docs/workflow.md)
+- [محدودیت‌های فعلی سامانه](docs/limitations.md)
 
 فهرست دسته‌بندی‌شده مستندات: [docs/README.md](docs/README.md).
 
