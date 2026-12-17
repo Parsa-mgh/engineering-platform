@@ -122,6 +122,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
     engine = OcrEngine(ocr_mode, cfg=cfg)
 
     rows = []
+    psm_valid_counts = {7: 0, 8: 0, 10: 0}
     whitelist_counts = {
         "empty": 0, "pass": 0, "whitelist_only": 0, "regex": 0,
     }
@@ -136,8 +137,20 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 crop, None, fx=upscale_factor, fy=upscale_factor,
                 interpolation=cv2.INTER_CUBIC,
             )
+        raw_crop_size = [int(crop.shape[1]), int(crop.shape[0])]
         raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
         whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
+        pipeline_text, _pipeline_conf, pipeline_parsed, pipeline_variant = (
+            engine.read_tag(crop) if path == "ocr" else ("", 0.0, None, "")
+        )
+        variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
+        if path == "ocr":
+            for candidate_psm in (7, 8, 10):
+                _candidate_text, _candidate_conf, candidate_parsed, _candidate_variant = (
+                    engine.read_tag(crop, psm=candidate_psm)
+                )
+                if candidate_parsed is not None:
+                    psm_valid_counts[candidate_psm] += 1
         vector_hits = []
         for span in spans:
             sx1, sy1, sx2, sy2 = span["bbox"]
@@ -155,6 +168,19 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "bubble_bbox": [x-radius, y-radius, x+radius, y+radius],
             "window_bbox": [x1, y1, x2, y2],
             "window_size": [x2-x1, y2-y1],
+            "raw_crop_size": raw_crop_size,
+            "raw_tesseract_input_size": [raw_crop_size[0] + 24, raw_crop_size[1] + 24],
+            "pipeline_upscale_factor": round(pipeline_scale, 3),
+            "pipeline_upscaled_size": (
+                [int(variants[0][1].shape[1]), int(variants[0][1].shape[0])] if variants else []
+            ),
+            "pipeline_tesseract_input_size": (
+                [int(variants[0][1].shape[1]) + 24, int(variants[0][1].shape[0]) + 24]
+                if variants else []
+            ),
+            "pipeline_variant": pipeline_variant,
+            "pipeline_ocr": pipeline_text,
+            "pipeline_regex_pass": pipeline_parsed is not None,
             "window_center_offset": [round((x1+x2)/2-x, 2), round((y1+y2)/2-y, 2)],
             "raw_ocr": raw_ocr, "whitelist_ocr": whitelist_ocr,
             "whitelist_class": category,
@@ -208,6 +234,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "bubble_bbox": row["bubble_bbox"],
         } for row in rows[:30]],
         "first_10_bubble_windows": rows[:10],
+        "first_20_bubble_windows": rows[:20],
+        "psm_valid_tag_counts": psm_valid_counts,
         "dt650_context": dt650_context,
         "bubble_count": len(bubbles),
         "bubble_count_with_any_text": len(text_rows),
@@ -244,8 +272,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"bubble_bbox={row['bubble_bbox']}"
         for i, row in enumerate(result["bubbles"], 1)
     )
-    lines += ["", "FIRST 10 OCR WINDOWS (raw OCR before whitelist/regex):"]
-    for row in rows[:10]:
+    lines += ["", "FIRST 20 OCR WINDOWS (raw OCR before whitelist/regex):"]
+    for row in rows[:20]:
         lines.append(
             f"{row['index']:02d}. bubble_bbox={row['bubble_bbox']} "
             f"window_bbox={row['window_bbox']} size={row['window_size']} "
@@ -268,6 +296,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"Whitelist classification (actual OCR passes): {whitelist_counts}",
         f"Raw OCR regex failures: {result['raw_regex_failures']}",
         f"Whitelist OCR regex failures: {result['whitelist_regex_failures']}",
+        f"PSM valid-tag comparison (same crops, upscaled raw + Otsu): {psm_valid_counts}",
         f"Regex failures among non-empty selected strings: {len(failures)}",
         f"Three failure examples: {failures[:3]!r}",
     ]
