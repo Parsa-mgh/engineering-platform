@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, ApiError } from "@/lib/api";
+import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProjectRevision, ApiError } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
@@ -19,7 +19,7 @@ export default function RevisionsPage() {
   const [error,setError]=useState("");
   const [authenticated,setAuthenticated]=useState(false);
   const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
+  const [password,setPassword]=useState("");\n  const [uploadFile,setUploadFile]=useState<File|null>(null);\n  const [uploadRev,setUploadRev]=useState("");\n  const [uploading,setUploading]=useState(false);
   const loadProjects=useCallback(async()=>{
     try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
     catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
@@ -38,7 +38,7 @@ export default function RevisionsPage() {
       catch(err){setError(err instanceof Error?err.message:"دریافت تغییرات ناموفق بود.");}
     }
   };
-  const decide=async(id:string,action:"approve"|"reject")=>{
+  const uploadNewRevision=async()=>{\n    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;\n    setUploading(true); setError("");\n    try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }\n    catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}\n    finally{setUploading(false);}\n  };\n  const decide=async(id:string,action:"approve"|"reject")=>{
     setBusy(id);
     try { await postRevisionStatus(id,action); await load(); }
     catch(err){setError(err instanceof Error?err.message:"ثبت تصمیم ناموفق بود.");}
@@ -75,7 +75,7 @@ export default function RevisionsPage() {
         <div className="flex flex-wrap items-start justify-between gap-3"><div>
           <h2 className="font-bold text-ink">{row.project_name} · Rev {row.rev}</h2>
           <p className="mt-1 break-all text-xs text-muted">{row.id}</p>
-          <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>
+          <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>\n          {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
         </div><span className={"rounded-full px-3 py-1 text-xs font-bold "+(statusStyle[row.status]||statusStyle.pending)}>{row.status}</span></div>
         <p className="break-all text-xs text-muted">PDF SHA-256: {row.pdf_sha256}</p>
         <div className="flex flex-wrap gap-2">
