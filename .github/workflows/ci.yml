@@ -47,6 +47,7 @@ jobs:
           else
             echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
           fi
+          pytest -q tests/test_real_sample.py
           if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
             -o samples/pid_commons.jpg \
             'https://upload.wikimedia.org/wikipedia/commons/f/fc/P%26ID.JPG'; then
