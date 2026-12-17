@@ -91,6 +91,9 @@ jobs:
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
           python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/truth.json --out docs/calibration/basic
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --out out/diag-hard
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 8 --out out/diag-hard-psm8
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 10 --out out/diag-hard-psm10
+          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --window-h-factor 2.4 --out out/diag-hard-tall
           python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/hard_150dpi_truth.json --out docs/calibration/hard
           find docs/calibration -name overlay.png -delete
       - name: Commit numeric calibration baselines
