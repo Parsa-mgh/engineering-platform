@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
 import cv2
 import fitz
@@ -158,4 +159,8 @@ def make_hard_pid(path: str, tags: list[str] | None = None) -> str:
     page.insert_image(page.rect, stream=encoded.tobytes())
     doc.save(str(out), deflate=True)
     doc.close()
+    truth_path = out.with_name(f"{out.stem}_truth.json")
+    truth_path.write_text(
+        json.dumps({"expected_tags": tags}, indent=2), encoding="utf-8"
+    )
     return str(out)
