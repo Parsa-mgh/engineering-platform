@@ -113,10 +113,9 @@ def test_approval_notification_still_fires_once_with_unchanged_message(pending_c
     args, kwargs = calls[0]
     assert kwargs == {}
     _, summary, diff, project, revision = args[:5]
-    assert notify.build_message(summary, diff, project, revision) == (
-        f"[P&ID] {project} rev {revision} - 1 added / 0 removed / 0 modified",
-        notify.build_message(summary, diff, project, revision)[1],
-    )
+    subject, body = notify.build_message(summary, diff, project, revision)
+    assert subject == f"[P&ID] {project} rev {revision} - 1 added / 0 removed / 0 modified"
+    assert "Summary: 1 added, 0 removed, 0 modified" in body
 
 
 def test_pending_queue_is_owner_scoped_and_includes_change_counts(pending_context):
