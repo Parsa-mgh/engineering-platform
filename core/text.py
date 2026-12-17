@@ -80,8 +80,14 @@ def detect_text_regions(img: np.ndarray, cfg: Config = DEFAULT) -> list[dict]:
     regions = []
     for group in groups:
         x1, y1, x2, y2 = group["x1"], group["y1"], group["x2"], group["y2"]
-        width, height = x2 - x1, y2 - y1
-        if height < min_h or height > max_h or height <= 0:
+        width, raw_height = x2 - x1, y2 - y1
+        if raw_height <= 0:
+            continue
+        vertical_pad = int(raw_height * cfg.text_ocr_padding_factor)
+        y1 = max(0, y1 - vertical_pad)
+        y2 = min(gray.shape[0], y2 + vertical_pad)
+        height = y2 - y1
+        if height < min_h or height > max_h:
             continue
         aspect = width / height
         occupancy = group["area"] / max(1, width * height)
