@@ -3,2240 +3,1218 @@
   "analyzed_page": 1,
   "dpi": 300,
   "raster_vs_vector": "vector",
-  "bubbles": {
-    "detected": 236,
-    "with_ocr_text": 97,
-    "parsed_tags": 0,
-    "unparsed_texts": [
-      "2AET",
-      "_FO",
-      "AFB",
-      "3",
-      "V4",
-      "7",
-      "1OP",
-      "OA",
-      "1",
-      "KM",
-      "_",
-      "OO",
-      "UT",
-      "-",
-      "LT",
-      "BR",
-      "K",
-      "3",
-      "1",
-      "SES",
-      "-",
-      "TS",
-      "H-",
-      "C",
-      "B",
-      "-",
-      "PS",
-      "SS",
-      "TUY4",
-      "3",
-      "4",
-      "E71",
-      "A",
-      "LR",
-      "-",
-      "TT",
-      "101",
-      "ALI",
-      "AITP",
-      "7",
-      "L",
-      "HT",
-      "TAL",
-      "WE",
-      "HHT",
-      "H",
-      "L",
-      "Y",
-      "3",
-      "1S",
-      "1OO",
-      "T",
-      "V",
-      "O",
-      "WO",
-      "VY",
-      "184",
-      "M2",
-      "RO",
-      "O",
-      "L",
-      "0F",
-      "O-",
-      "__",
-      "1O",
-      "HH",
-      "SSS",
-      "8",
-      "UL",
-      "H",
-      "S",
-      "1",
-      "LL",
-      "UT",
-      "3",
-      "MD",
-      "FAY",
-      "NM",
-      "W",
-      "C2H",
-      "I",
-      "OF",
-      "L",
-      "T",
-      "Y",
-      "G",
-      "1",
-      "R",
-      "3",
-      "2",
-      "_",
-      "WO",
-      "B",
-      "T",
-      "4",
-      "R-",
-      "IES"
-    ],
+  "tag_source": "vector",
+  "vector": {
+    "span_count": 442,
+    "parsed_tags": 119
+  },
+  "tags": {
+    "source": "vector",
+    "parsed": 119,
     "items": [
       {
         "center": [
-          1065,
-          1251
+          1869.14,
+          419.37
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.77,
+        "raw_text": "DT650",
+        "parsed_tag": "DT650",
+        "source": "vector"
       },
       {
         "center": [
-          2097,
-          947
+          2063.4,
+          411.04
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.77,
+        "raw_text": "DT650",
+        "parsed_tag": "DT650",
+        "source": "vector"
       },
       {
         "center": [
-          688,
-          1307
+          1263.05,
+          755.45
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.62,
+        "raw_text": "FT-31",
+        "parsed_tag": "FT-31",
+        "source": "vector"
       },
       {
         "center": [
-          1934,
-          743
+          1898.51,
+          930.43
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-34",
+        "parsed_tag": "FT-34",
+        "source": "vector"
       },
       {
         "center": [
-          2015,
-          881
+          1943.27,
+          819.33
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.63,
+        "raw_text": "LG-32",
+        "parsed_tag": "LG-32",
+        "source": "vector"
       },
       {
         "center": [
-          1223,
-          1652
+          877.03,
+          1241.52
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.63,
+        "raw_text": "LG-39",
+        "parsed_tag": "LG-39",
+        "source": "vector"
       },
       {
         "center": [
-          697,
-          1623
+          1088.13,
+          1235.96
         ],
-        "radius": 40,
-        "raw_text": "2AET",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "LT-38A",
+        "parsed_tag": "LT-38A",
+        "source": "vector"
       },
       {
         "center": [
-          673,
-          1243
+          853.94,
+          1224.85
         ],
-        "radius": 35,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.75,
+        "raw_text": "LSH-58",
+        "parsed_tag": "LSH-58",
+        "source": "vector"
       },
       {
         "center": [
-          875,
-          1275
+          832.54,
+          1258.18
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.18,
+        "raw_text": "LSL-57",
+        "parsed_tag": "LSL-57",
+        "source": "vector"
       },
       {
         "center": [
-          1421,
-          1597
+          1184.63,
+          1130.07
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-37",
+        "parsed_tag": "FT-37",
+        "source": "vector"
       },
       {
         "center": [
-          1657,
-          559
+          1184.63,
+          991.54
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-35",
+        "parsed_tag": "FT-35",
+        "source": "vector"
       },
       {
         "center": [
-          1339,
-          1057
+          1351.46,
+          963.76
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FY-35",
+        "parsed_tag": "FY-35",
+        "source": "vector"
       },
       {
         "center": [
-          1913,
-          788
+          1376.45,
+          996.4
         ],
-        "radius": 35,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FV-35",
+        "parsed_tag": "FV-35",
+        "source": "vector"
       },
       {
         "center": [
-          841,
-          1256
+          796.1,
+          916.55
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-40",
+        "parsed_tag": "FT-40",
+        "source": "vector"
       },
       {
         "center": [
-          1954,
-          895
+          1088.35,
+          980.43
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.49,
+        "raw_text": "AT-36",
+        "parsed_tag": "AT-36",
+        "source": "vector"
       },
       {
         "center": [
-          1871,
-          743
+          462.41,
+          1058.2
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-41",
+        "parsed_tag": "FT-41",
+        "source": "vector"
       },
       {
         "center": [
-          1895,
-          1559
+          476.54,
+          1119.31
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.44,
+        "raw_text": "AIT-42",
+        "parsed_tag": "AIT-42",
+        "source": "vector"
       },
       {
         "center": [
-          403,
-          1163
+          2038.82,
+          935.3
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FV-34",
+        "parsed_tag": "FV-34",
+        "source": "vector"
       },
       {
         "center": [
-          1207,
-          1627
+          1939.49,
+          528.39
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PV-33A",
+        "parsed_tag": "PV-33A",
+        "source": "vector"
       },
       {
         "center": [
-          1367,
-          1555
+          1129.74,
+          767.26
         ],
-        "radius": 36,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.62,
+        "raw_text": "FV-31",
+        "parsed_tag": "FV-31",
+        "source": "vector"
       },
       {
         "center": [
-          1265,
-          1441
+          578.14,
+          1063.06
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FV-41",
+        "parsed_tag": "FV-41",
+        "source": "vector"
       },
       {
         "center": [
-          2014,
-          943
+          1483.65,
+          1307.48
         ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FV-37",
+        "parsed_tag": "FV-37",
+        "source": "vector"
       },
       {
         "center": [
-          2098,
-          671
+          1994.75,
+          487.24
         ],
-        "radius": 34,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PV-33B",
+        "parsed_tag": "PV-33B",
+        "source": "vector"
       },
       {
         "center": [
-          1093,
-          803
+          1293.3,
+          1196.89
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-132",
+        "parsed_tag": "PG-132",
+        "source": "vector"
       },
       {
         "center": [
-          1019,
-          811
+          2081.78,
+          502.41
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-135",
+        "parsed_tag": "PG-135",
+        "source": "vector"
       },
       {
         "center": [
-          685,
-          1371
+          710.08,
+          982.97
         ],
-        "radius": 38,
-        "raw_text": "_FO",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-136",
+        "parsed_tag": "PG-136",
+        "source": "vector"
       },
       {
         "center": [
-          640,
-          1589
+          1604.1,
+          580.47
         ],
-        "radius": 36,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 7.14,
+        "raw_text": "PSH-66",
+        "parsed_tag": "PSH-66",
+        "source": "vector"
       },
       {
         "center": [
-          1040,
-          1235
+          1984.47,
+          656.85
         ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-67",
+        "parsed_tag": "FT-67",
+        "source": "vector"
       },
       {
         "center": [
-          1903,
-          1621
+          1304.52,
+          502.37
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "PT-68",
+        "parsed_tag": "PT-68",
+        "source": "vector"
       },
       {
         "center": [
-          493,
-          1657
+          2059.64,
+          769.0
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "PT-69",
+        "parsed_tag": "PT-69",
+        "source": "vector"
       },
       {
         "center": [
-          1855,
-          788
+          1138.12,
+          1208.19
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "LT-38B",
+        "parsed_tag": "LT-38B",
+        "source": "vector"
       },
       {
         "center": [
-          1130,
-          1228
+          1187.91,
+          1208.19
         ],
-        "radius": 38,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.6,
+        "raw_text": "LT-38C",
+        "parsed_tag": "LT-38C",
+        "source": "vector"
       },
       {
         "center": [
-          1739,
-          793
+          1820.86,
+          918.63
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-134",
+        "parsed_tag": "PG-134",
+        "source": "vector"
       },
       {
         "center": [
-          927,
-          747
+          1942.93,
+          751.98
         ],
-        "radius": 43,
-        "raw_text": "AFB",
-        "parsed_tag": null
+        "radius": 5.4,
+        "raw_text": "LIC-30",
+        "parsed_tag": "LIC-30",
+        "source": "vector"
       },
       {
         "center": [
-          695,
-          1555
+          1976.01,
+          818.64
         ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.05,
+        "raw_text": "LT-30",
+        "parsed_tag": "LT-30",
+        "source": "vector"
       },
       {
         "center": [
-          737,
-          1339
+          2021.24,
+          896.41
         ],
-        "radius": 38,
-        "raw_text": "3",
-        "parsed_tag": null
+        "radius": 4.63,
+        "raw_text": "FC-34",
+        "parsed_tag": "FC-34",
+        "source": "vector"
       },
       {
         "center": [
-          622,
-          1400
+          1876.51,
+          646.44
         ],
-        "radius": 13,
-        "raw_text": "V4",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-109",
+        "parsed_tag": "PG-109",
+        "source": "vector"
       },
       {
         "center": [
-          641,
-          1622
+          2087.91,
+          757.54
         ],
-        "radius": 35,
-        "raw_text": "7",
-        "parsed_tag": null
+        "radius": 4.32,
+        "raw_text": "TT-69",
+        "parsed_tag": "TT-69",
+        "source": "vector"
       },
       {
         "center": [
-          1207,
-          1585
+          2031.82,
+          757.54
         ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-69",
+        "parsed_tag": "FT-69",
+        "source": "vector"
       },
       {
         "center": [
-          771,
-          1150
+          1366.75,
+          1557.46
         ],
-        "radius": 26,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-113",
+        "parsed_tag": "PG-113",
+        "source": "vector"
       },
       {
         "center": [
-          925,
-          1351
+          637.73,
+          1557.46
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-124",
+        "parsed_tag": "PG-124",
+        "source": "vector"
       },
       {
         "center": [
-          1051,
-          1307
+          484.73,
+          1557.46
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-123",
+        "parsed_tag": "PG-123",
+        "source": "vector"
       },
       {
         "center": [
-          1369,
-          1594
+          1214.14,
+          1557.46
         ],
-        "radius": 38,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-119",
+        "parsed_tag": "PG-119",
+        "source": "vector"
       },
       {
         "center": [
-          1849,
-          1535
+          1847.35,
+          1557.46
         ],
-        "radius": 38,
-        "raw_text": "1OP",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-118",
+        "parsed_tag": "PG-118",
+        "source": "vector"
       },
       {
         "center": [
-          1885,
-          443
+          1694.33,
+          1557.46
         ],
-        "radius": 35,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-116",
+        "parsed_tag": "PG-116",
+        "source": "vector"
       },
       {
         "center": [
-          1705,
-          1627
+          635.27,
+          1368.59
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.39,
+        "raw_text": "TT-59",
+        "parsed_tag": "TT-59",
+        "source": "vector"
       },
       {
         "center": [
-          1117,
-          1261
+          448.77,
+          1368.59
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-106",
+        "parsed_tag": "PG-106",
+        "source": "vector"
       },
       {
         "center": [
-          1063,
-          811
+          1174.24,
+          754.76
         ],
-        "radius": 36,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.83,
+        "raw_text": "FC-31",
+        "parsed_tag": "FC-31",
+        "source": "vector"
       },
       {
         "center": [
-          485,
-          1597
+          710.08,
+          1046.4
         ],
-        "radius": 34,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-130",
+        "parsed_tag": "PG-130",
+        "source": "vector"
       },
       {
         "center": [
-          1435,
-          1298
+          1087.67,
+          1046.4
         ],
-        "radius": 28,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-131",
+        "parsed_tag": "PG-131",
+        "source": "vector"
       },
       {
         "center": [
-          2009,
-          721
+          1879.64,
+          507.56
         ],
-        "radius": 26,
-        "raw_text": "OA",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PY-33B",
+        "parsed_tag": "PY-33B",
+        "source": "vector"
       },
       {
         "center": [
-          587,
-          1207
+          1343.33,
+          490.9
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.32,
+        "raw_text": "TT-68",
+        "parsed_tag": "TT-68",
+        "source": "vector"
       },
       {
         "center": [
-          1310,
-          1045
+          1598.54,
+          1218.6
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-133",
+        "parsed_tag": "PG-133",
+        "source": "vector"
       },
       {
         "center": [
-          1843,
-          1573
+          1276.63,
+          1379.7
         ],
-        "radius": 34,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-140",
+        "parsed_tag": "PG-140",
+        "source": "vector"
       },
       {
         "center": [
-          979,
-          739
+          1755.71,
+          1379.7
         ],
-        "radius": 31,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-141",
+        "parsed_tag": "PG-141",
+        "source": "vector"
       },
       {
         "center": [
-          1883,
-          785
+          1504.26,
+          1140.83
         ],
-        "radius": 28,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-137",
+        "parsed_tag": "PG-137",
+        "source": "vector"
       },
       {
         "center": [
-          985,
-          1345
+          821.06,
+          1140.83
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-138",
+        "parsed_tag": "PG-138",
+        "source": "vector"
       },
       {
         "center": [
-          1783,
-          1627
+          560.74,
+          1015.85
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.75,
+        "raw_text": "FFC-41",
+        "parsed_tag": "FFC-41",
+        "source": "vector"
       },
       {
         "center": [
-          661,
-          1195
+          2027.59,
+          513.12
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-110",
+        "parsed_tag": "PG-110",
+        "source": "vector"
       },
       {
         "center": [
-          1019,
-          1259
+          1710.1,
+          546.45
         ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.82,
+        "raw_text": "PR-33",
+        "parsed_tag": "PR-33",
+        "source": "vector"
       },
       {
         "center": [
-          434,
-          1651
+          1743.69,
+          507.56
         ],
-        "radius": 13,
-        "raw_text": "1",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PY-33A",
+        "parsed_tag": "PY-33A",
+        "source": "vector"
       },
       {
         "center": [
-          731,
-          1306
+          1256.98,
+          490.9
         ],
-        "radius": 12,
-        "raw_text": "KM",
-        "parsed_tag": null
+        "radius": 4.24,
+        "raw_text": "FT-68",
+        "parsed_tag": "FT-68",
+        "source": "vector"
       },
       {
         "center": [
-          1747,
-          1625
+          549.57,
+          1449.13
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-60",
+        "parsed_tag": "PSL-60",
+        "source": "vector"
       },
       {
         "center": [
-          1789,
-          719
+          1277.48,
+          1449.13
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-62",
+        "parsed_tag": "PSL-62",
+        "source": "vector"
       },
       {
         "center": [
-          439,
-          1160
+          1757.66,
+          1449.13
         ],
-        "radius": 38,
-        "raw_text": "_",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-64",
+        "parsed_tag": "PSL-64",
+        "source": "vector"
       },
       {
         "center": [
-          1689,
-          1559
+          749.18,
+          1340.81
         ],
-        "radius": 30,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.29,
+        "raw_text": "TT-56",
+        "parsed_tag": "TT-56",
+        "source": "vector"
       },
       {
         "center": [
-          1262,
-          1623
+          1527.69,
+          1651.89
         ],
-        "radius": 22,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-114",
+        "parsed_tag": "PG-114",
+        "source": "vector"
       },
       {
         "center": [
-          1935,
-          679
+          1743.04,
+          579.78
         ],
-        "radius": 39,
-        "raw_text": "OO",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "PT-33",
+        "parsed_tag": "PT-33",
+        "source": "vector"
       },
       {
         "center": [
-          1303,
-          1651
+          543.06,
+          1379.7
         ],
-        "radius": 38,
-        "raw_text": "UT",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-107",
+        "parsed_tag": "PG-107",
+        "source": "vector"
       },
       {
         "center": [
-          499,
-          1139
+          1794.31,
+          732.54
         ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-111",
+        "parsed_tag": "PG-111",
+        "source": "vector"
       },
       {
         "center": [
-          524,
-          1497
+          851.72,
+          1013.07
         ],
-        "radius": 24,
-        "raw_text": "-",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-127",
+        "parsed_tag": "PG-127",
+        "source": "vector"
       },
       {
         "center": [
-          1161,
-          1616
+          1316.76,
+          1610.23
         ],
-        "radius": 13,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-112",
+        "parsed_tag": "PG-112",
+        "source": "vector"
       },
       {
         "center": [
-          1336,
-          1451
+          587.74,
+          1610.23
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-125",
+        "parsed_tag": "PG-125",
+        "source": "vector"
       },
       {
         "center": [
-          607,
-          1369
+          434.75,
+          1610.23
         ],
-        "radius": 40,
-        "raw_text": "LT",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-122",
+        "parsed_tag": "PG-122",
+        "source": "vector"
       },
       {
         "center": [
-          538,
-          1119
+          1162.66,
+          1610.23
         ],
-        "radius": 26,
-        "raw_text": "BR",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-120",
+        "parsed_tag": "PG-120",
+        "source": "vector"
       },
       {
         "center": [
-          1839,
-          502
+          1797.36,
+          1610.23
         ],
-        "radius": 24,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-117",
+        "parsed_tag": "PG-117",
+        "source": "vector"
       },
       {
         "center": [
-          679,
-          1153
+          1644.34,
+          1610.23
         ],
-        "radius": 44,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-115",
+        "parsed_tag": "PG-115",
+        "source": "vector"
       },
       {
         "center": [
-          775,
-          1255
+          635.27,
+          1157.5
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.39,
+        "raw_text": "TT-50",
+        "parsed_tag": "TT-50",
+        "source": "vector"
       },
       {
         "center": [
-          735,
-          1264
+          549.57,
+          1476.91
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-61",
+        "parsed_tag": "PSL-61",
+        "source": "vector"
       },
       {
         "center": [
-          1875,
-          524
+          1277.48,
+          1476.91
         ],
-        "radius": 22,
-        "raw_text": "K",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-63",
+        "parsed_tag": "PSL-63",
+        "source": "vector"
       },
       {
         "center": [
-          1073,
-          779
+          1757.66,
+          1476.91
         ],
-        "radius": 15,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.56,
+        "raw_text": "PSL-65",
+        "parsed_tag": "PSL-65",
+        "source": "vector"
       },
       {
         "center": [
-          1625,
-          562
+          749.18,
+          1126.94
         ],
-        "radius": 12,
-        "raw_text": "3",
-        "parsed_tag": null
+        "radius": 4.29,
+        "raw_text": "TT-53",
+        "parsed_tag": "TT-53",
+        "source": "vector"
       },
       {
         "center": [
-          1735,
-          1419
+          650.23,
+          1690.78
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-121",
+        "parsed_tag": "PG-121",
+        "source": "vector"
       },
       {
         "center": [
-          1267,
-          490
+          749.18,
+          1218.6
         ],
-        "radius": 31,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.29,
+        "raw_text": "TT-54",
+        "parsed_tag": "TT-54",
+        "source": "vector"
       },
       {
         "center": [
-          1394,
-          1303
+          635.27,
+          1218.6
         ],
-        "radius": 27,
-        "raw_text": "1",
-        "parsed_tag": null
+        "radius": 4.39,
+        "raw_text": "TT-51",
+        "parsed_tag": "TT-51",
+        "source": "vector"
       },
       {
         "center": [
-          1863,
-          901
+          1676.55,
+          579.78
         ],
-        "radius": 13,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PG-108",
+        "parsed_tag": "PG-108",
+        "source": "vector"
       },
       {
         "center": [
-          1075,
-          1063
+          749.18,
+          1279.71
         ],
-        "radius": 34,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.29,
+        "raw_text": "TT-55",
+        "parsed_tag": "TT-55",
+        "source": "vector"
       },
       {
         "center": [
-          2038,
-          680
+          1131.97,
+          1418.58
         ],
-        "radius": 34,
-        "raw_text": "SES",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "PG-139",
+        "parsed_tag": "PG-139",
+        "source": "vector"
       },
       {
         "center": [
-          437,
-          1621
+          635.27,
+          1279.71
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.39,
+        "raw_text": "TT-52",
+        "parsed_tag": "TT-52",
+        "source": "vector"
       },
       {
         "center": [
-          1849,
-          403
+          698.95,
+          1390.78
         ],
-        "radius": 31,
-        "raw_text": "-",
-        "parsed_tag": null
+        "radius": 4.34,
+        "raw_text": "HC-142",
+        "parsed_tag": "HC-142",
+        "source": "vector"
       },
       {
         "center": [
-          1017,
-          773
+          1426.44,
+          1390.78
         ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.34,
+        "raw_text": "HC-143",
+        "parsed_tag": "HC-143",
+        "source": "vector"
       },
       {
         "center": [
-          526,
-          1090
+          1907.04,
+          1390.78
         ],
-        "radius": 23,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.34,
+        "raw_text": "HC-144",
+        "parsed_tag": "HC-144",
+        "source": "vector"
       },
       {
         "center": [
-          1951,
-          935
+          1809.93,
+          508.26
         ],
-        "radius": 23,
-        "raw_text": "TS",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "PIC-33",
+        "parsed_tag": "PIC-33",
+        "source": "vector"
       },
       {
         "center": [
-          1457,
-          1323
+          2137.32,
+          819.33
         ],
-        "radius": 22,
-        "raw_text": "H-",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "FIR-69",
+        "parsed_tag": "FIR-69",
+        "source": "vector"
       },
       {
         "center": [
-          245,
-          237
+          602.28,
+          1369.28
         ],
-        "radius": 16,
-        "raw_text": "C",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-59",
+        "parsed_tag": "TIR-59",
+        "source": "vector"
       },
       {
         "center": [
-          839,
-          1213
+          1259.86,
+          963.76
         ],
-        "radius": 36,
-        "raw_text": "B",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "FIC-35",
+        "parsed_tag": "FIC-35",
+        "source": "vector"
       },
       {
         "center": [
-          1267,
-          1661
+          1984.71,
+          613.8
         ],
-        "radius": 32,
-        "raw_text": "-",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "FIR-67",
+        "parsed_tag": "FIR-67",
+        "source": "vector"
       },
       {
         "center": [
-          560,
-          1493
+          1476.68,
+          536.03
         ],
-        "radius": 24,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "FIQ-68",
+        "parsed_tag": "FIQ-68",
+        "source": "vector"
       },
       {
         "center": [
-          1241,
-          1463
+          1604.1,
+          530.47
         ],
-        "radius": 18,
-        "raw_text": "PS",
-        "parsed_tag": null
+        "radius": 7.14,
+        "raw_text": "PAH-66",
+        "parsed_tag": "PAH-66",
+        "source": "vector"
       },
       {
         "center": [
-          1553,
-          566
+          782.38,
+          1341.51
         ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-56",
+        "parsed_tag": "TIR-56",
+        "source": "vector"
       },
       {
         "center": [
-          2086,
-          895
+          814.76,
+          1324.84
         ],
-        "radius": 36,
-        "raw_text": "SS",
-        "parsed_tag": null
+        "radius": 6.18,
+        "raw_text": "LAL-57",
+        "parsed_tag": "LAL-57",
+        "source": "vector"
       },
       {
         "center": [
-          374,
-          1171
+          815.34,
+          1185.96
         ],
-        "radius": 36,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 6.75,
+        "raw_text": "LAH-58",
+        "parsed_tag": "LAH-58",
+        "source": "vector"
       },
       {
         "center": [
-          1898,
-          835
+          476.93,
+          836.0
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.82,
+        "raw_text": "AIC-42",
+        "parsed_tag": "AIC-42",
+        "source": "vector"
       },
       {
         "center": [
-          650,
-          1261
+          1088.23,
+          935.99
         ],
-        "radius": 31,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "AIC-36",
+        "parsed_tag": "AIC-36",
+        "source": "vector"
       },
       {
         "center": [
-          694,
-          1652
+          602.28,
+          1158.19
         ],
-        "radius": 28,
-        "raw_text": "TUY4",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-50",
+        "parsed_tag": "TIR-50",
+        "source": "vector"
       },
       {
         "center": [
-          1643,
-          1615
+          782.38,
+          1219.3
         ],
-        "radius": 26,
-        "raw_text": "3",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-54",
+        "parsed_tag": "TIR-54",
+        "source": "vector"
       },
       {
         "center": [
-          731,
-          901
+          602.28,
+          1219.3
         ],
-        "radius": 13,
-        "raw_text": "4",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-51",
+        "parsed_tag": "TIR-51",
+        "source": "vector"
       },
       {
         "center": [
-          787,
-          897
+          782.38,
+          1280.4
         ],
-        "radius": 13,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-55",
+        "parsed_tag": "TIR-55",
+        "source": "vector"
       },
       {
         "center": [
-          1711,
-          1357
+          602.28,
+          1280.4
         ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-52",
+        "parsed_tag": "TIR-52",
+        "source": "vector"
       },
       {
         "center": [
-          1207,
-          1121
+          782.38,
+          1127.64
         ],
-        "radius": 42,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "TIR-53",
+        "parsed_tag": "TIR-53",
+        "source": "vector"
       },
       {
         "center": [
-          395,
-          1299
+          1268.07,
+          1280.4
         ],
-        "radius": 36,
-        "raw_text": "E71",
-        "parsed_tag": null
+        "radius": 5.4,
+        "raw_text": "LIC-38",
+        "parsed_tag": "LIC-38",
+        "source": "vector"
       },
       {
         "center": [
-          461,
-          1081
+          1320.81,
+          1280.4
         ],
-        "radius": 34,
-        "raw_text": "A",
-        "parsed_tag": null
+        "radius": 5.59,
+        "raw_text": "FIC-37",
+        "parsed_tag": "FIC-37",
+        "source": "vector"
       },
       {
         "center": [
-          1129,
-          1123
+          1343.13,
+          535.34
         ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FY-68",
+        "parsed_tag": "FY-68",
+        "source": "vector"
       },
       {
         "center": [
-          1346,
-          1012
+          2087.7,
+          818.64
         ],
-        "radius": 26,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FY-69",
+        "parsed_tag": "FY-69",
+        "source": "vector"
       },
       {
         "center": [
-          1045,
-          778
+          1215.39,
+          1279.71
         ],
-        "radius": 17,
-        "raw_text": "LR",
-        "parsed_tag": null
+        "radius": 4.25,
+        "raw_text": "LY-38",
+        "parsed_tag": "LY-38",
+        "source": "vector"
       },
       {
         "center": [
-          449,
-          1681
+          2087.7,
+          896.41
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 4.44,
+        "raw_text": "FY-34",
+        "parsed_tag": "FY-34",
+        "source": "vector"
       },
       {
         "center": [
-          689,
-          1465
+          560.02,
+          835.31
         ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.6,
+        "raw_text": "FY-40C",
+        "parsed_tag": "FY-40C",
+        "source": "vector"
       },
       {
         "center": [
-          1435,
-          1645
+          824.19,
+          874.19
         ],
-        "radius": 38,
-        "raw_text": "",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "FY-40B",
+        "parsed_tag": "FY-40B",
+        "source": "vector"
       },
       {
         "center": [
-          1696,
-          1520
+          767.39,
+          874.19
         ],
-        "radius": 18,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1120,
-          123
-        ],
-        "radius": 13,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1481,
-          1131
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1747,
-          1575
-        ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1019,
-          1204
-        ],
-        "radius": 22,
-        "raw_text": "-",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1291,
-          1097
-        ],
-        "radius": 35,
-        "raw_text": "TT",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1291,
-          1069
-        ],
-        "radius": 34,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          655,
-          1405
-        ],
-        "radius": 30,
-        "raw_text": "101",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1899,
-          1592
-        ],
-        "radius": 26,
-        "raw_text": "ALI",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1087,
-          1229
-        ],
-        "radius": 20,
-        "raw_text": "AITP",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1381,
-          1247
-        ],
-        "radius": 43,
-        "raw_text": "7",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1811,
-          633
-        ],
-        "radius": 24,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1897,
-          1393
-        ],
-        "radius": 23,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1984,
-          891
-        ],
-        "radius": 19,
-        "raw_text": "L",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1219,
-          755
-        ],
-        "radius": 12,
-        "raw_text": "HT",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1489,
-          1279
-        ],
-        "radius": 34,
-        "raw_text": "TAL",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1987,
-          461
-        ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          532,
-          1655
-        ],
-        "radius": 20,
-        "raw_text": "WE",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1987,
-          928
-        ],
-        "radius": 19,
-        "raw_text": "HHT",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1924,
-          449
-        ],
-        "radius": 18,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          435,
-          1409
-        ],
-        "radius": 11,
-        "raw_text": "H",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1375,
-          1121
-        ],
-        "radius": 43,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1267,
-          1591
-        ],
-        "radius": 40,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2128,
-          949
-        ],
-        "radius": 39,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1927,
-          1549
-        ],
-        "radius": 23,
-        "raw_text": "L",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1693,
-          559
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          611,
-          1251
-        ],
-        "radius": 30,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          785,
-          940
-        ],
-        "radius": 28,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          887,
-          740
-        ],
-        "radius": 26,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          435,
-          1096
-        ],
-        "radius": 13,
-        "raw_text": "Y",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1161,
-          1135
-        ],
-        "radius": 12,
-        "raw_text": "3",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1904,
-          751
-        ],
-        "radius": 23,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1214,
-          1547
-        ],
-        "radius": 19,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          299,
-          239
-        ],
-        "radius": 12,
-        "raw_text": "1S",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          813,
-          1281
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          357,
-          237
-        ],
-        "radius": 11,
-        "raw_text": "1OO",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1203,
-          493
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          844,
-          739
-        ],
-        "radius": 24,
-        "raw_text": "T",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1721,
-          1444
-        ],
-        "radius": 18,
-        "raw_text": "V",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1739,
-          1358
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1155,
-          997
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1957,
-          722
-        ],
-        "radius": 27,
-        "raw_text": "O",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1897,
-          1433
-        ],
-        "radius": 24,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1291,
-          1457
-        ],
-        "radius": 23,
-        "raw_text": "WO",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          775,
-          1339
-        ],
-        "radius": 23,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1337,
-          980
-        ],
-        "radius": 20,
-        "raw_text": "VY",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          897,
-          1255
-        ],
-        "radius": 19,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1927,
-          1579
-        ],
-        "radius": 19,
-        "raw_text": "184",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          614,
-          1187
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2045,
-          719
-        ],
-        "radius": 12,
-        "raw_text": "M2",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2101,
-          719
-        ],
-        "radius": 43,
-        "raw_text": "RO",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2089,
-          1007
-        ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          613,
-          1595
-        ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1915,
-          421
-        ],
-        "radius": 16,
-        "raw_text": "O",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          509,
-          1471
-        ],
-        "radius": 14,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          734,
-          1367
-        ],
-        "radius": 13,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1166,
-          1214
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1747,
-          659
-        ],
-        "radius": 27,
-        "raw_text": "L",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1420,
-          1447
-        ],
-        "radius": 23,
-        "raw_text": "0F",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1847,
-          1507
-        ],
-        "radius": 17,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1945,
-          419
-        ],
-        "radius": 14,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          797,
-          1162
-        ],
-        "radius": 13,
-        "raw_text": "O-",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          607,
-          283
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2119,
-          1247
-        ],
-        "radius": 38,
-        "raw_text": "__",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          731,
-          1153
-        ],
-        "radius": 19,
-        "raw_text": "1O",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1420,
-          1325
-        ],
-        "radius": 18,
-        "raw_text": "HH",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          595,
-          449
-        ],
-        "radius": 17,
-        "raw_text": "SSS",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          650,
-          1721
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1054,
-          988
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1750,
-          709
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1831,
-          811
-        ],
-        "radius": 38,
-        "raw_text": "8",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          619,
-          1321
-        ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1181,
-          1261
-        ],
-        "radius": 26,
-        "raw_text": "UL",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          379,
-          1211
-        ],
-        "radius": 24,
-        "raw_text": "H",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1021,
-          1307
-        ],
-        "radius": 23,
-        "raw_text": "S",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1417,
-          1417
-        ],
-        "radius": 23,
-        "raw_text": "1",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          487,
-          1627
-        ],
-        "radius": 19,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          519,
-          1529
-        ],
-        "radius": 18,
-        "raw_text": "LL",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1393,
-          1615
-        ],
-        "radius": 15,
-        "raw_text": "UT",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2025,
-          465
-        ],
-        "radius": 13,
-        "raw_text": "3",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1269,
-          1478
-        ],
-        "radius": 12,
-        "raw_text": "MD",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          587,
-          1313
-        ],
-        "radius": 12,
-        "raw_text": "FAY",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          586,
-          1642
-        ],
-        "radius": 12,
-        "raw_text": "NM",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1750,
-          1453
-        ],
-        "radius": 12,
-        "raw_text": "W",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1792,
-          1585
-        ],
-        "radius": 12,
-        "raw_text": "C2H",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          517,
-          1441
-        ],
-        "radius": 17,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          553,
-          599
-        ],
-        "radius": 15,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1346,
-          1575
-        ],
-        "radius": 14,
-        "raw_text": "I",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          795,
-          1210
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2089,
-          488
-        ],
-        "radius": 32,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1046,
-          1067
-        ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          650,
-          1313
-        ],
-        "radius": 23,
-        "raw_text": "OF",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          689,
-          1495
-        ],
-        "radius": 23,
-        "raw_text": "L",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          635,
-          289
-        ],
-        "radius": 21,
-        "raw_text": "T",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1682,
-          1607
-        ],
-        "radius": 19,
-        "raw_text": "Y",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          757,
-          939
-        ],
-        "radius": 17,
-        "raw_text": "G",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          932,
-          715
-        ],
-        "radius": 16,
-        "raw_text": "1",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          380,
-          303
-        ],
-        "radius": 15,
-        "raw_text": "R",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1270,
-          1196
-        ],
-        "radius": 13,
-        "raw_text": "3",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1055,
-          943
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          677,
-          1011
-        ],
-        "radius": 11,
-        "raw_text": "2",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1407,
-          1363
-        ],
-        "radius": 19,
-        "raw_text": "_",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1894,
-          719
-        ],
-        "radius": 15,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          2049,
-          781
-        ],
-        "radius": 14,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          709,
-          283
-        ],
-        "radius": 13,
-        "raw_text": "WO",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1579,
-          1204
-        ],
-        "radius": 12,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1937,
-          625
-        ],
-        "radius": 12,
-        "raw_text": "B",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1688,
-          485
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          680,
-          1075
-        ],
-        "radius": 11,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1655,
-          526
-        ],
-        "radius": 11,
-        "raw_text": "T",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          853,
-          1081
-        ],
-        "radius": 27,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1844,
-          1467
-        ],
-        "radius": 19,
-        "raw_text": "4",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          491,
-          565
-        ],
-        "radius": 18,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          490,
-          1108
-        ],
-        "radius": 17,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1847,
-          535
-        ],
-        "radius": 15,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          863,
-          1231
-        ],
-        "radius": 12,
-        "raw_text": "R-",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          565,
-          1405
-        ],
-        "radius": 20,
-        "raw_text": "",
-        "parsed_tag": null
-      },
-      {
-        "center": [
-          1181,
-          127
-        ],
-        "radius": 12,
-        "raw_text": "IES",
-        "parsed_tag": null
+        "radius": 5.79,
+        "raw_text": "FY-40A",
+        "parsed_tag": "FY-40A",
+        "source": "vector"
       }
     ]
   },
+  "bubbles": {
+    "detected": 236,
+    "with_ocr_text": 0,
+    "parsed_tags": 119,
+    "unparsed_texts": [],
+    "items": []
+  },
   "free_text": {
-    "count": 11,
+    "count": 206,
     "count_per_kind": {
-      "note": 11,
+      "note": 206,
       "line_number": 0,
       "pipe_size": 0,
       "piping_class": 0
@@ -2244,114 +1222,2270 @@
     "dropped_inside_bubble": 26,
     "regions": [
       {
-        "text": "Q",
+        "text": "Questions",
         "kind": "note",
         "bbox": [
-          1102,
-          108,
-          1303,
-          147
-        ]
+          1172.9250590006511,
+          100.9287198384603,
+          1377.023188273112,
+          142.4397150675456
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "SS",
+        "text": "Question",
         "kind": "note",
         "bbox": [
-          870,
-          263,
-          922,
-          284
-        ]
+          300.0,
+          173.3335018157959,
+          461.64480845133465,
+          214.84451293945315
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "S 7",
+        "text": "1",
         "kind": "note",
         "bbox": [
-          2023,
-          421,
-          2120,
-          437
-        ]
-      },
-      {
-        "text": "-",
-        "kind": "note",
-        "bbox": [
-          1188,
-          450,
-          1204,
-          460
-        ]
-      },
-      {
-        "text": "-",
-        "kind": "note",
-        "bbox": [
-          1879,
-          489,
-          1894,
-          497
-        ]
+          475.5178769429525,
+          173.3335018157959,
+          496.2733904520671,
+          214.84451293945315
+        ],
+        "size": 41.51099920272827
       },
       {
         "text": "A",
         "kind": "note",
         "bbox": [
-          1129,
-          743,
-          1143,
-          752
-        ]
+          383.02415211995446,
+          234.5028877258301,
+          419.09720102945965,
+          276.0138829549154
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "GF",
+        "text": "generic",
         "kind": "note",
         "bbox": [
-          719,
-          888,
-          801,
-          913
-        ]
+          435.0160916646322,
+          234.5028877258301,
+          583.2370122273763,
+          276.0138829549154
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "-",
+        "text": "distillation",
         "kind": "note",
         "bbox": [
-          819,
-          959,
-          834,
-          967
-        ]
+          599.1809844970703,
+          234.5028877258301,
+          821.5209960937501,
+          276.0138829549154
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "_ -__",
+        "text": "process",
         "kind": "note",
         "bbox": [
-          632,
-          1100,
-          874,
-          1121
-        ]
+          837.4107360839845,
+          234.5028877258301,
+          989.5221710205079,
+          276.0138829549154
+        ],
+        "size": 41.51099920272827
       },
       {
-        "text": "-",
+        "text": "C-5",
         "kind": "note",
         "bbox": [
-          478,
-          1422,
-          499,
-          1436
-        ]
+          954.6166737874349,
+          1022.877057393392,
+          965.803082784017,
+          1032.4178059895835
+        ],
+        "size": 6.943749884764354
       },
       {
-        "text": "O",
+        "text": "RO",
         "kind": "note",
         "bbox": [
-          573,
-          1504,
-          599,
-          1518
-        ]
+          623.6708323160808,
+          1585.3188832600913,
+          634.0864817301433,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "RO",
+        "kind": "note",
+        "bbox": [
+          470.6458409627279,
+          1585.3188832600913,
+          481.0614903767904,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "M",
+        "kind": "note",
+        "bbox": [
+          534.7916920979818,
+          1606.1522165934246,
+          540.5758539835613,
+          1615.6929016113284
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          1450.416692097982,
+          1355.7426452636719,
+          1455.4299672444663,
+          1360.5130513509116
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          1911.2958272298179,
+          578.0426661173503,
+          1916.3091023763022,
+          582.8130086263021
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          544.9041366577148,
+          1111.321767171224,
+          549.9175389607748,
+          1116.0921732584636
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          1092.1541849772136,
+          808.576011657715,
+          1097.167460123698,
+          813.3463541666667
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          2005.5833180745444,
+          983.5594813028972,
+          2010.5965932210288,
+          988.329823811849
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "C-5",
+        "kind": "note",
+        "bbox": [
+          1893.062464396159,
+          381.3076655069987,
+          1904.2488098144534,
+          390.8692042032878
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "MAIN FRACTIONATION TOWER",
+        "kind": "note",
+        "bbox": [
+          1851.254145304362,
+          389.64099884033203,
+          1956.1740875244143,
+          399.2025375366211
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "HP cooling water",
+        "kind": "note",
+        "bbox": [
+          2120.805867513021,
+          675.6915410359701,
+          2173.2859293619795,
+          685.2322896321615
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 11324",
+        "kind": "note",
+        "bbox": [
+          2120.7635243733725,
+          685.4131698608398,
+          2157.8150431315107,
+          694.9539184570312
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 11324",
+        "kind": "note",
+        "bbox": [
+          2112.430191040039,
+          553.4811019897461,
+          2149.481964111328,
+          563.0218505859375
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Cooling water",
+        "kind": "note",
+        "bbox": [
+          2112.713368733724,
+          540.9811019897461,
+          2155.1600138346357,
+          550.5218505859375
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "return",
+        "kind": "note",
+        "bbox": [
+          2112.5701904296875,
+          547.2295761108398,
+          2132.6375325520835,
+          556.7703247070312
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1973.354212443034,
+          920.1103846232097,
+          1984.5474243164065,
+          929.6511332194011
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P",
+        "kind": "note",
+        "bbox": [
+          2008.8250478108725,
+          940.9437179565431,
+          2013.4564717610679,
+          950.4844665527345
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Overhead product",
+        "kind": "note",
+        "bbox": [
+          2112.7833048502607,
+          720.1312383015951,
+          2168.3606465657554,
+          729.6719868977865
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 28542",
+        "kind": "note",
+        "bbox": [
+          2112.4285380045576,
+          729.8528671264648,
+          2149.480438232422,
+          739.3936157226562
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Distillate product",
+        "kind": "note",
+        "bbox": [
+          2112.4285380045576,
+          947.8849411010743,
+          2163.749440511068,
+          957.4256896972657
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 28543",
+        "kind": "note",
+        "bbox": [
+          2112.4285380045576,
+          957.6065699259441,
+          2149.480438232422,
+          967.1473185221355
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Bottoms product",
+        "kind": "note",
+        "bbox": [
+          390.5077616373698,
+          1147.865422566732,
+          441.06524785359704,
+          1157.4061075846355
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 28544",
+        "kind": "note",
+        "bbox": [
+          393.1070327758789,
+          1157.5870513916016,
+          430.1589330037435,
+          1167.1277364095054
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P",
+        "kind": "note",
+        "bbox": [
+          1453.2457987467449,
+          1313.1271362304688,
+          1457.8772226969402,
+          1322.6678212483725
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Sidedraw product",
+        "kind": "note",
+        "bbox": [
+          2112.7124786376953,
+          1008.9895248413087,
+          2166.741180419922,
+          1018.5302734375001
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 28545",
+        "kind": "note",
+        "bbox": [
+          2112.4293009440107,
+          1018.7111536661785,
+          2149.481201171875,
+          1028.2519022623699
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          1350.4375457763672,
+          1044.6635564168296,
+          1355.4508209228516,
+          1049.4338989257812
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Lead/Lag",
+        "kind": "note",
+        "bbox": [
+          838.0275090535482,
+          858.5678736368816,
+          852.5052388509115,
+          863.3382161458334
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Lead/Lag",
+        "kind": "note",
+        "bbox": [
+          782.3416392008464,
+          858.5719426472982,
+          796.8193689982097,
+          863.3422851562501
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Dwg. 10957",
+        "kind": "note",
+        "bbox": [
+          379.02666727701825,
+          1085.3689829508464,
+          416.07856750488287,
+          1094.90966796875
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P",
+        "kind": "note",
+        "bbox": [
+          547.7291742960613,
+          1068.7063852945964,
+          552.3606618245443,
+          1078.2470703125
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1417.7666982014975,
+          1292.2938028971355,
+          1428.9599100748699,
+          1301.834487915039
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          512.2583389282227,
+          1047.8729883829753,
+          523.4516779581706,
+          1057.4137369791667
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 10957",
+        "kind": "note",
+        "bbox": [
+          2112.429173787435,
+          1257.577133178711,
+          2149.480946858724,
+          1267.1178181966147
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Condensate return",
+        "kind": "note",
+        "bbox": [
+          2112.71235148112,
+          1247.8555043538413,
+          2170.219930013021,
+          1257.3961893717449
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1937.7708435058596,
+          890.5136744181316,
+          1974.8083750406902,
+          895.2840169270834
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1971.0976918538413,
+          744.6948369344076,
+          2008.135223388672,
+          749.4651794433594
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1487.86252339681,
+          698.8635381062826,
+          1524.9000549316406,
+          703.6338806152344
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1059.5083236694336,
+          745.1271692911785,
+          1070.7015991210938,
+          754.6679178873699
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P",
+        "kind": "note",
+        "bbox": [
+          1094.97922261556,
+          765.9605026245117,
+          1099.6106465657554,
+          775.5012512207031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1366.2457784016929,
+          939.5521163940431,
+          1377.4389902750652,
+          949.0928649902345
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1874.4791666666667,
+          472.93122609456384,
+          1885.6723785400393,
+          482.4719429016114
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "V-13",
+        "kind": "note",
+        "bbox": [
+          1818.179194132487,
+          814.5645777384441,
+          1832.8442891438804,
+          824.1053263346355
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "V-13",
+        "kind": "note",
+        "bbox": [
+          2062.8929138183594,
+          381.3076655069987,
+          2077.558008829753,
+          390.8692042032878
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "OVERHEAD ACCUMULATOR",
+        "kind": "note",
+        "bbox": [
+          2023.7620035807292,
+          389.64099884033203,
+          2119.807815551758,
+          399.2025375366211
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-10",
+        "kind": "note",
+        "bbox": [
+          515.3786977132162,
+          1636.7022196451824,
+          530.0439198811849,
+          1646.2429046630862
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-11",
+        "kind": "note",
+        "bbox": [
+          667.9861704508464,
+          1636.7022196451824,
+          682.6513926188152,
+          1646.2429046630862
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 10957",
+        "kind": "note",
+        "bbox": [
+          379.0311813354492,
+          1729.7492980957034,
+          416.08308156331384,
+          1739.289983113607
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Fractionator feed",
+        "kind": "note",
+        "bbox": [
+          379.0199915568034,
+          1227.0230611165366,
+          431.5078735351563,
+          1236.5637461344402
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 27004",
+        "kind": "note",
+        "bbox": [
+          379.0265083312988,
+          1239.5230611165366,
+          416.07840855916345,
+          1249.0637461344402
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "from charge heater",
+        "kind": "note",
+        "bbox": [
+          379.5213063557943,
+          1233.2730611165366,
+          438.18216323852545,
+          1242.8137461344402
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-5",
+        "kind": "note",
+        "bbox": [
+          737.7000172932943,
+          1186.7497762044272,
+          748.5045115152996,
+          1196.2904612223308
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-6",
+        "kind": "note",
+        "bbox": [
+          737.7000172932943,
+          1247.8547414143882,
+          748.5045115152996,
+          1257.3954264322917
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-7",
+        "kind": "note",
+        "bbox": [
+          737.7000172932943,
+          1308.959706624349,
+          748.5045115152996,
+          1318.5003916422527
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-8",
+        "kind": "note",
+        "bbox": [
+          1842.7542368570964,
+          650.6930669148763,
+          1853.5586039225261,
+          660.2338155110677
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-9",
+        "kind": "note",
+        "bbox": [
+          1451.1671702067058,
+          1222.859827677409,
+          1461.9715372721355,
+          1232.4005126953125
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1909.721374511719,
+          555.8253606160482,
+          1914.5437876383464,
+          560.595703125
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FC",
+        "kind": "note",
+        "bbox": [
+          2005.535125732422,
+          961.3396326700847,
+          2010.1631164550784,
+          966.1099751790365
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1450.3684997558594,
+          1333.5253397623699,
+          1455.190912882487,
+          1338.2957458496094
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FC",
+        "kind": "note",
+        "bbox": [
+          543.3268229166667,
+          1089.104970296224,
+          547.954813639323,
+          1093.8753763834636
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1092.1059926350913,
+          786.3574345906576,
+          1096.9284057617188,
+          791.1277770996094
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          719.8208491007488,
+          1565.4426574707031,
+          724.6432622273763,
+          1570.2130635579429
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          694.547971089681,
+          1475.9269714355469,
+          704.0887196858724,
+          1480.5583953857422
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          694.547971089681,
+          1437.0436350504558,
+          704.0887196858724,
+          1441.6750590006511
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "R",
+        "kind": "note",
+        "bbox": [
+          708.218256632487,
+          1489.4524892171225,
+          715.3738021850586,
+          1493.2125091552734
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          715.9583409627279,
+          1406.17307027181,
+          727.1516799926758,
+          1415.7137552897136
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "I",
+        "kind": "note",
+        "bbox": [
+          592.3791885375977,
+          1467.2771453857422,
+          594.3095525105795,
+          1476.817830403646
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "RO",
+        "kind": "note",
+        "bbox": [
+          1351.1624654134116,
+          1585.3188832600913,
+          1361.578114827474,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "RO",
+        "kind": "note",
+        "bbox": [
+          1198.5582987467449,
+          1585.3188832600913,
+          1208.9739481608074,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "M",
+        "kind": "note",
+        "bbox": [
+          1262.7000172932944,
+          1606.1522165934246,
+          1268.484115600586,
+          1615.6929016113284
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1447.3125457763672,
+          1565.4426574707031,
+          1452.1349589029949,
+          1570.2130635579429
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          1422.2521464029949,
+          1476.1310577392578,
+          1431.7928314208984,
+          1480.7624816894531
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          1422.2521464029949,
+          1437.2477213541667,
+          1431.7928314208984,
+          1441.879145304362
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "R",
+        "kind": "note",
+        "bbox": [
+          1435.9224955240886,
+          1489.6649678548179,
+          1443.0779774983725,
+          1493.4249877929688
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "I",
+        "kind": "note",
+        "bbox": [
+          1319.8749542236328,
+          1467.2771453857422,
+          1321.8053181966147,
+          1476.817830403646
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1443.8707987467449,
+          1406.17307027181,
+          1455.0640106201172,
+          1415.7137552897136
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "RO",
+        "kind": "note",
+        "bbox": [
+          1831.762440999349,
+          1585.3188832600913,
+          1842.1780904134116,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "M",
+        "kind": "note",
+        "bbox": [
+          1742.879104614258,
+          1606.1522165934246,
+          1748.6632029215496,
+          1615.6929016113284
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1927.9083251953127,
+          1565.4426574707031,
+          1932.7307383219402,
+          1570.2130635579429
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          1902.7605692545574,
+          1475.8060455322266,
+          1912.3012542724612,
+          1480.4374694824219
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "S",
+        "kind": "note",
+        "bbox": [
+          1902.7605692545574,
+          1436.9227091471355,
+          1912.3012542724612,
+          1441.5541330973308
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "R",
+        "kind": "note",
+        "bbox": [
+          1916.4307912190757,
+          1489.5732879638672,
+          1923.5862731933596,
+          1493.3333079020183
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "I",
+        "kind": "note",
+        "bbox": [
+          1800.4708607991538,
+          1467.2771453857422,
+          1802.4012247721355,
+          1476.817830403646
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "IAS",
+        "kind": "note",
+        "bbox": [
+          1924.4707743326824,
+          1406.17307027181,
+          1935.663986206055,
+          1415.7137552897136
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "RO",
+        "kind": "note",
+        "bbox": [
+          1679.1542053222659,
+          1585.3188832600913,
+          1689.5698547363284,
+          1594.8595682779949
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 10957",
+        "kind": "note",
+        "bbox": [
+          2112.429173787435,
+          1690.864690144857,
+          2149.480946858724,
+          1700.4053751627605
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Condensate return",
+        "kind": "note",
+        "bbox": [
+          2112.71235148112,
+          1681.143061319987,
+          2170.219930013021,
+          1690.6837463378909
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "LLL = 3’-8\"",
+        "kind": "note",
+        "bbox": [
+          912.7337773640951,
+          1247.8529612223308,
+          946.2721506754558,
+          1257.3936462402344
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "NLL = 5’-4\"",
+        "kind": "note",
+        "bbox": [
+          912.7583185831706,
+          1231.1897277832031,
+          947.4493662516277,
+          1240.730412801107
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "HLL = 7’-2\"",
+        "kind": "note",
+        "bbox": [
+          912.7124786376954,
+          1214.5230611165366,
+          947.4035263061525,
+          1224.0637461344402
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dwg. 62314",
+        "kind": "note",
+        "bbox": [
+          2112.429173787435,
+          464.5978927612305,
+          2149.480946858724,
+          474.138609568278
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "To LP flare",
+        "kind": "note",
+        "bbox": [
+          2112.9011789957685,
+          453.4879684448243,
+          2146.862538655599,
+          463.02868525187176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FO",
+        "kind": "note",
+        "bbox": [
+          1965.4041290283205,
+          455.83448410034185,
+          1970.226542154948,
+          460.60485839843756
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "NC",
+        "kind": "note",
+        "bbox": [
+          1966.979217529297,
+          433.3885510762533,
+          1971.9924926757815,
+          438.158925374349
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "3 to 9 PSI",
+        "kind": "note",
+        "bbox": [
+          1987.9641215006511,
+          496.1072603861491,
+          2003.212356567383,
+          500.8776346842448
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "9 to 15 PSI",
+        "kind": "note",
+        "bbox": [
+          1930.734125773112,
+          537.7706527709961,
+          1947.9127248128257,
+          542.540995279948
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "P-12",
+        "kind": "note",
+        "bbox": [
+          1242.8704579671225,
+          1636.7051442464194,
+          1257.5355529785156,
+          1646.245829264323
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-13",
+        "kind": "note",
+        "bbox": [
+          1395.8946228027344,
+          1636.7051442464194,
+          1410.5597178141277,
+          1646.245829264323
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-14",
+        "kind": "note",
+        "bbox": [
+          1723.4695434570315,
+          1636.7051442464194,
+          1738.1346384684246,
+          1646.245829264323
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-15",
+        "kind": "note",
+        "bbox": [
+          1876.0770161946616,
+          1636.7051442464194,
+          1890.742111206055,
+          1646.245829264323
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-15",
+        "kind": "note",
+        "bbox": [
+          1731.9037119547527,
+          381.3107172648112,
+          1746.568806966146,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-10",
+        "kind": "note",
+        "bbox": [
+          951.3662338256837,
+          381.3107172648112,
+          966.0314559936525,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-11",
+        "kind": "note",
+        "bbox": [
+          1090.3671264648438,
+          381.3107172648112,
+          1105.032221476237,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-12",
+        "kind": "note",
+        "bbox": [
+          1251.3062795003257,
+          381.3107172648112,
+          1265.9713745117188,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-13",
+        "kind": "note",
+        "bbox": [
+          1406.9671630859375,
+          381.3107172648112,
+          1421.6322580973308,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "P-14",
+        "kind": "note",
+        "bbox": [
+          1567.9096221923828,
+          381.3107172648112,
+          1582.5747172037761,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "MAIN OVERHEAD PRODUCT PUMP",
+        "kind": "note",
+        "bbox": [
+          1523.6812591552734,
+          389.64405059814453,
+          1640.9539540608725,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "BACKUP OVERHEAD PRODUCT PUMP",
+        "kind": "note",
+        "bbox": [
+          1679.2327880859377,
+          389.64405059814453,
+          1808.4626515706382,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "MAIN BOTTOMS PRODUCT PUMP",
+        "kind": "note",
+        "bbox": [
+          1204.4395446777344,
+          389.64405059814453,
+          1317.0806884765625,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "BACKUP BOTTOMS PRODUCT PUMP",
+        "kind": "note",
+        "bbox": [
+          1356.9358825683594,
+          389.64405059814453,
+          1481.534194946289,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "MAIN CHARGE FEED PUMP",
+        "kind": "note",
+        "bbox": [
+          915.4699961344402,
+          389.64405059814453,
+          1007.6693216959636,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "BACKUP CHARGE FEED PUMP",
+        "kind": "note",
+        "bbox": [
+          1051.305135091146,
+          389.64405059814453,
+          1155.4611206054688,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-5, E-6, E-7",
+        "kind": "note",
+        "bbox": [
+          482.1324984232585,
+          381.3107172648112,
+          522.2674369812012,
+          390.8722559611003
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FEED HEAT RECOVERY EXCHANGERS",
+        "kind": "note",
+        "bbox": [
+          440.5081748962403,
+          389.64405059814453,
+          571.6828028361003,
+          399.2055892944336
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "H",
+        "kind": "note",
+        "bbox": [
+          1282.0873260498047,
+          1269.1631317138672,
+          1285.8473459879558,
+          1276.3186136881511
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "L",
+        "kind": "note",
+        "bbox": [
+          1282.1052551269531,
+          1283.0514272054038,
+          1285.0007375081382,
+          1290.2069091796875
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "H",
+        "kind": "note",
+        "bbox": [
+          1823.6452738444011,
+          497.01697031656903,
+          1827.4052937825522,
+          504.17248407999676
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "L",
+        "kind": "note",
+        "bbox": [
+          1823.6598968505862,
+          510.9037399291993,
+          1826.555379231771,
+          518.059253692627
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "H",
+        "kind": "note",
+        "bbox": [
+          1956.9507598876955,
+          741.4358139038086,
+          1960.7107798258464,
+          748.5913594563802
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "L",
+        "kind": "note",
+        "bbox": [
+          1956.968688964844,
+          755.3241093953451,
+          1959.8641713460288,
+          762.4796549479167
+        ],
+        "size": 5.207791427771251
+      },
+      {
+        "text": "Note 1",
+        "kind": "note",
+        "bbox": [
+          1790.2249654134116,
+          1489.498011271159,
+          1810.6812795003257,
+          1499.0386962890625
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Note 1",
+        "kind": "note",
+        "bbox": [
+          1309.624989827474,
+          1489.498011271159,
+          1330.0813039143882,
+          1499.0386962890625
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Note 1",
+        "kind": "note",
+        "bbox": [
+          582.1332931518555,
+          1489.498011271159,
+          602.5896072387695,
+          1499.0386962890625
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "NOTES:",
+        "kind": "note",
+        "bbox": [
+          504.1499455769857,
+          517.4076716105144,
+          530.3834915161133,
+          526.9692103068035
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "1. Backup (steam-driven) pumps automatically started by 2oo2 trip",
+        "kind": "note",
+        "bbox": [
+          515.2990341186523,
+          531.2597274780273,
+          719.4456100463867,
+          540.8004760742188
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "logic, where both pressure switches must detect a low-pressure",
+        "kind": "note",
+        "bbox": [
+          520.8117485046387,
+          539.5930608113607,
+          716.0772323608398,
+          549.1338094075521
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "condition in order to start the backup pump.",
+        "kind": "note",
+        "bbox": [
+          521.0705439249675,
+          547.9263941446941,
+          654.612922668457,
+          557.4671427408855
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          490.70272445678717,
+          1009.9462509155275,
+          527.7407646179199,
+          1014.7165934244792
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1201.5318552652996,
+          748.8607406616211,
+          1238.5693868001304,
+          753.631083170573
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1115.5747731526694,
+          748.8607406616211,
+          1152.6123046875,
+          753.631083170573
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          562.6331329345703,
+          1040.498161315918,
+          599.6710459391277,
+          1045.2685038248699
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "M",
+        "kind": "note",
+        "bbox": [
+          1981.8583170572917,
+          681.2437057495117,
+          1987.6424153645835,
+          690.7844543457031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "FOUNDATION Fieldbus",
+        "kind": "note",
+        "bbox": [
+          1988.8708750406902,
+          634.980328877767,
+          2025.908406575521,
+          639.7506713867188
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Modbus RS-485",
+        "kind": "note",
+        "bbox": [
+          1398.9041646321616,
+          529.4385592142742,
+          1424.9534606933594,
+          534.2089335123699
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "RTD",
+        "kind": "note",
+        "bbox": [
+          2085.0930531819663,
+          723.8607406616211,
+          2092.2276814778647,
+          728.631083170573
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "RTD",
+        "kind": "note",
+        "bbox": [
+          1340.518061319987,
+          457.22023646036786,
+          1347.6526896158855,
+          461.99061075846356
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Note 2",
+        "kind": "note",
+        "bbox": [
+          1246.0276285807292,
+          445.1546351114909,
+          1266.4839426676433,
+          454.69535191853845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2. Transit-time ultrasonic flowmeter with pressure and temperature",
+        "kind": "note",
+        "bbox": [
+          515.7693227132162,
+          561.8101119995117,
+          719.9020385742188,
+          571.3508605957031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "compensation for measuring overhead gas flow to flare line.",
+        "kind": "note",
+        "bbox": [
+          524.1238276163738,
+          570.1434453328451,
+          707.8279495239258,
+          579.6841939290365
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Dia 10’-3\"  Height 93’",
+        "kind": "note",
+        "bbox": [
+          1867.7583058675132,
+          397.9396184285482,
+          1933.1268310546877,
+          407.48033523559576
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "DP 57 PSIG",
+        "kind": "note",
+        "bbox": [
+          1881.7817687988284,
+          406.27295176188153,
+          1919.604237874349,
+          415.8136685689291
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @ 55 PSI",
+        "kind": "note",
+        "bbox": [
+          1018.2109196980795,
+          734.0169906616211,
+          1060.3872934977214,
+          743.5577392578125
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @ 55 PSI",
+        "kind": "note",
+        "bbox": [
+          859.9100748697917,
+          736.7953618367513,
+          902.0864486694337,
+          746.3361104329427
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @ 52 PSI",
+        "kind": "note",
+        "bbox": [
+          873.9335378011068,
+          692.3554102579753,
+          916.1099116007488,
+          701.8961588541667
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @ 52 PSI",
+        "kind": "note",
+        "bbox": [
+          1004.6010335286459,
+          692.3554102579753,
+          1046.7774073282878,
+          701.8961588541667
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          1881.486511230469,
+          413.9509518941244,
+          1884.0731302897136,
+          420.34320831298834
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F top, 710",
+        "kind": "note",
+        "bbox": [
+          1884.072748819987,
+          414.6045049031576,
+          1917.2707875569663,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          1917.2693888346355,
+          413.9509518941244,
+          1919.8560078938804,
+          420.34320831298834
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F bottom",
+        "kind": "note",
+        "bbox": [
+          1919.8556264241538,
+          414.6045049031576,
+          1947.255579630534,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "DP 81 PSIG",
+        "kind": "note",
+        "bbox": [
+          2051.0501861572266,
+          397.9378382364909,
+          2088.8726552327475,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          2075.7490793863935,
+          405.6176185607911,
+          2078.335698445638,
+          412.00987497965497
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          2078.3353169759116,
+          406.2711715698243,
+          2082.577896118164,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-9",
+        "kind": "note",
+        "bbox": [
+          796.0936228434246,
+          381.3058853149414,
+          806.8981170654298,
+          390.86742401123047
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "BOTTOMS REBOILER",
+        "kind": "note",
+        "bbox": [
+          768.022346496582,
+          389.6392186482748,
+          840.5499776204427,
+          399.20075734456384
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "E-8",
+        "kind": "note",
+        "bbox": [
+          654.0381749471029,
+          381.3058853149414,
+          664.8426691691081,
+          390.86742401123047
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "OVERHEAD PRODUCT CONDENSER",
+        "kind": "note",
+        "bbox": [
+          604.3181737263998,
+          389.6392186482748,
+          726.2229283650717,
+          399.20075734456384
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2100 GPM @ 460 PSID",
+        "kind": "note",
+        "bbox": [
+          924.0186055501302,
+          397.9378382364909,
+          997.8377024332683,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "1900 GPM @ 460 PSID",
+        "kind": "note",
+        "bbox": [
+          1065.1840845743816,
+          397.9378382364909,
+          1139.0028635660808,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2880 GPM @ 70 PSID",
+        "kind": "note",
+        "bbox": [
+          1226.5968322753906,
+          397.9378382364909,
+          1296.554946899414,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2880 GPM @ 70 PSID",
+        "kind": "note",
+        "bbox": [
+          1382.2610219319663,
+          397.9378382364909,
+          1452.2191365559897,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2350 GPM @ 55 PSID",
+        "kind": "note",
+        "bbox": [
+          1543.2017008463542,
+          397.9378382364909,
+          1613.1598154703777,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "2350 GPM @ 55 PSID",
+        "kind": "note",
+        "bbox": [
+          1707.195536295573,
+          397.9378382364909,
+          1777.1536509195964,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "80 MM BTU/hr",
+        "kind": "note",
+        "bbox": [
+          482.41860071818036,
+          397.9378382364909,
+          527.5599479675293,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Shell 500 PSIG @ 650",
+        "kind": "note",
+        "bbox": [
+          468.31868489583337,
+          406.2711715698243,
+          540.2143478393555,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          540.2132670084636,
+          405.6176185607911,
+          542.7999496459961,
+          412.00987497965497
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          542.7995045979818,
+          406.2711715698243,
+          547.0421473185222,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Tube 165 PSIG @ 400",
+        "kind": "note",
+        "bbox": [
+          624.1666158040365,
+          414.6045049031576,
+          696.4511235555013,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          696.4499155680339,
+          413.9509518941244,
+          699.0365982055664,
+          420.34320831298834
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          699.0361531575521,
+          414.6045049031576,
+          703.2787958780925,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Tube 660 PSIG @ 730",
+        "kind": "note",
+        "bbox": [
+          468.5057322184245,
+          414.6045049031576,
+          540.7902399698894,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          540.7890319824219,
+          413.9509518941244,
+          543.3757146199545,
+          420.34320831298834
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          543.3752695719402,
+          414.6045049031576,
+          547.6179122924805,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Shell 120 PSIG @ 650",
+        "kind": "note",
+        "bbox": [
+          623.9789962768555,
+          406.2711715698243,
+          695.8746592203777,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          695.8735783894857,
+          405.6176185607911,
+          698.4602610270183,
+          412.00987497965497
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          698.4598159790039,
+          406.2711715698243,
+          702.7024586995443,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "55 MM BTU/hr",
+        "kind": "note",
+        "bbox": [
+          637.6818974812826,
+          397.9378382364909,
+          682.8233083089193,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "70 MM BTU/hr",
+        "kind": "note",
+        "bbox": [
+          779.658063252767,
+          397.9378382364909,
+          824.7994740804037,
+          407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Shell 630 PSIG @ 800",
+        "kind": "note",
+        "bbox": [
+          765.6215031941732,
+          406.2711715698243,
+          837.5171661376954,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          837.5160853068035,
+          405.6176185607911,
+          840.102767944336,
+          412.00987497965497
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          840.1023228963217,
+          406.2711715698243,
+          844.344965616862,
+          415.81188837687176
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Tube 600 PSIG @ 880",
+        "kind": "note",
+        "bbox": [
+          765.8068974812826,
+          414.6045049031576,
+          838.0914052327474,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "o",
+        "kind": "note",
+        "bbox": [
+          838.0902608235677,
+          413.9509518941244,
+          840.6769434611003,
+          420.34320831298834
+        ],
+        "size": 4.652291536331177
+      },
+      {
+        "text": "F",
+        "kind": "note",
+        "bbox": [
+          840.676498413086,
+          414.6045049031576,
+          844.9191411336263,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @",
+        "kind": "note",
+        "bbox": [
+          476.65417989095056,
+          1399.2271423339844,
+          496.05503082275396,
+          1408.7678273518882
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "410 PSI",
+        "kind": "note",
+        "bbox": [
+          474.15742874145513,
+          1406.1705271402996,
+          498.86331558227545,
+          1415.7112121582031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @",
+        "kind": "note",
+        "bbox": [
+          1204.5625050862632,
+          1399.2271423339844,
+          1223.9632924397788,
+          1408.7678273518882
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "500 PSI",
+        "kind": "note",
+        "bbox": [
+          1201.598612467448,
+          1406.1705271402996,
+          1226.3043721516929,
+          1415.7112121582031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @",
+        "kind": "note",
+        "bbox": [
+          1684.745788574219,
+          1399.2271423339844,
+          1704.1465759277346,
+          1408.7678273518882
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "100 PSI",
+        "kind": "note",
+        "bbox": [
+          1681.7330678304038,
+          1406.1705271402996,
+          1706.4388275146487,
+          1415.7112121582031
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Set @",
+        "kind": "note",
+        "bbox": [
+          1830.549748738607,
+          760.4037602742513,
+          1849.9505360921225,
+          769.9445088704427
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "73 PSI",
+        "kind": "note",
+        "bbox": [
+          1829.4559478759768,
+          767.347017923991,
+          1850.300979614258,
+          776.8877665201824
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "600 PSI steam",
+        "kind": "note",
+        "bbox": [
+          379.3476104736328,
+          1075.649642944336,
+          424.89169438680017,
+          1085.1903279622397
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "1000 PSI steam",
+        "kind": "note",
+        "bbox": [
+          378.9387385050456,
+          1720.0271606445315,
+          428.34355036417645,
+          1729.567845662435
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "Median",
+        "kind": "note",
+        "bbox": [
+          1228.1037648518882,
+          1261.6559346516929,
+          1239.4879659016929,
+          1266.4263407389324
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Radar",
+        "kind": "note",
+        "bbox": [
+          1133.758290608724,
+          1190.481440226237,
+          1143.2121276855469,
+          1195.2518463134766
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "select",
+        "kind": "note",
+        "bbox": [
+          1228.7999471028647,
+          1264.434305826823,
+          1237.868372599284,
+          1269.2047119140625
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "Magnetostrictive (float)",
+        "kind": "note",
+        "bbox": [
+          1175.4762013753257,
+          1190.4825846354167,
+          1210.5901082356772,
+          1195.2529907226562
+        ],
+        "size": 3.471874942382177
+      },
+      {
+        "text": "2",
+        "kind": "note",
+        "bbox": [
+          1264.6124521891277,
+          2830.1709493001304,
+          1285.3679656982422,
+          2871.6819763183594
+        ],
+        "size": 41.51099920272827
       }
     ]
   },

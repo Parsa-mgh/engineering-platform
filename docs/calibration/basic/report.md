@@ -7,6 +7,8 @@
 
 ## Bubbles
 - Detected: 6
+- Tag source: ocr
+- Vector spans: 0
 - With OCR text: 6
 - Parsed tags: 6
 

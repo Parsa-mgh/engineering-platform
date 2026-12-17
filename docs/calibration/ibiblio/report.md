@@ -7,112 +7,18 @@
 
 ## Bubbles
 - Detected: 236
-- With OCR text: 97
-- Parsed tags: 0
+- Tag source: vector
+- Vector spans: 442
+- With OCR text: 0
+- Parsed tags: 119
 
 ### Unparsed strings
-- `2AET`
-- `_FO`
-- `AFB`
-- `3`
-- `V4`
-- `7`
-- `1OP`
-- `OA`
-- `1`
-- `KM`
-- `_`
-- `OO`
-- `UT`
-- `-`
-- `LT`
-- `BR`
-- `K`
-- `3`
-- `1`
-- `SES`
-- `-`
-- `TS`
-- `H-`
-- `C`
-- `B`
-- `-`
-- `PS`
-- `SS`
-- `TUY4`
-- `3`
-- `4`
-- `E71`
-- `A`
-- `LR`
-- `-`
-- `TT`
-- `101`
-- `ALI`
-- `AITP`
-- `7`
-- `L`
-- `HT`
-- `TAL`
-- `WE`
-- `HHT`
-- `H`
-- `L`
-- `Y`
-- `3`
-- `1S`
-- `1OO`
-- `T`
-- `V`
-- `O`
-- `WO`
-- `VY`
-- `184`
-- `M2`
-- `RO`
-- `O`
-- `L`
-- `0F`
-- `O-`
-- `__`
-- `1O`
-- `HH`
-- `SSS`
-- `8`
-- `UL`
-- `H`
-- `S`
-- `1`
-- `LL`
-- `UT`
-- `3`
-- `MD`
-- `FAY`
-- `NM`
-- `W`
-- `C2H`
-- `I`
-- `OF`
-- `L`
-- `T`
-- `Y`
-- `G`
-- `1`
-- `R`
-- `3`
-- `2`
-- `_`
-- `WO`
-- `B`
-- `T`
-- `4`
-- `R-`
-- `IES`
+- None
 
 ## Free text
-- Total: 11
+- Total: 206
 - Dropped inside bubbles: 26
-- note: 11
+- note: 206
 - line_number: 0
 - pipe_size: 0
 - piping_class: 0

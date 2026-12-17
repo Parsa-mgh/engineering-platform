@@ -3,6 +3,68 @@
   "analyzed_page": 1,
   "dpi": 400,
   "raster_vs_vector": "raster",
+  "tag_source": "ocr",
+  "vector": null,
+  "tags": {
+    "source": "ocr",
+    "parsed": 6,
+    "items": [
+      {
+        "center": [
+          3500,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "PDT-900",
+        "parsed_tag": "PDT-900"
+      },
+      {
+        "center": [
+          1100,
+          841
+        ],
+        "radius": 52,
+        "raw_text": "-FT-2005-",
+        "parsed_tag": "FT-2005"
+      },
+      {
+        "center": [
+          500,
+          841
+        ],
+        "radius": 52,
+        "raw_text": "PT-1001",
+        "parsed_tag": "PT-1001"
+      },
+      {
+        "center": [
+          2301,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "FCV-120-",
+        "parsed_tag": "FCV-120"
+      },
+      {
+        "center": [
+          2901,
+          841
+        ],
+        "radius": 53,
+        "raw_text": "TT-3002",
+        "parsed_tag": "TT-3002"
+      },
+      {
+        "center": [
+          1699,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "LSHH-401",
+        "parsed_tag": "LSHH-401"
+      }
+    ]
+  },
   "bubbles": {
     "detected": 6,
     "with_ocr_text": 6,

@@ -3,6 +3,13 @@
   "analyzed_page": 1,
   "dpi": 150,
   "raster_vs_vector": "raster",
+  "tag_source": "ocr",
+  "vector": null,
+  "tags": {
+    "source": "ocr",
+    "parsed": 0,
+    "items": []
+  },
   "bubbles": {
     "detected": 53,
     "with_ocr_text": 34,
