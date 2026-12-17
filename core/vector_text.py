@@ -43,9 +43,10 @@ def _has_nearby_unit(spans: list[dict], number_index: int) -> bool:
         if index == number_index:
             continue
         token = re.sub(r"[^A-Z°/]", "", other["text"].upper())
-        if token not in _UNIT_TOKENS:
+        is_unit = token in _UNIT_TOKENS or token.startswith(("OF", "PSIG", "PSI", "KPA", "MPA", "GPM", "DEGF", "DEGC"))
+        if not is_unit:
             continue
-        limit = max(number["size"], other["size"], 1.0) * 3.0
+        limit = max(number["size"], other["size"], 1.0) * 10.0
         if _bbox_gap(number["bbox"], other["bbox"]) <= limit:
             return True
     return False
