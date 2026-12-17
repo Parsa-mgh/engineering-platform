@@ -27,7 +27,8 @@
 | `text_area_min_px / text_area_max_ratio` | 6 / 0.95 | حداقل مساحت جزء و حداکثر نسبت پوشش ناحیه |
 | `text_merge_gap_factor` | 1.5 | حداکثر فاصلهٔ افقی اجزای یک baseline برحسب ارتفاع |
 | `text_baseline_tolerance_factor` | 0.75 | تلورانس اختلاف baseline |
-| `text_ocr_padding_factor` | 0.15 | حاشیهٔ crop نسبت به ابعاد ناحیه |
+| `text_ocr_padding_factor` | 0.15 | حاشیهٔ crop و گسترش عمودی نواحی باریک |
+| `text_region_horizontal_padding_factor` | 0.1 | گسترش افقی نواحی فشرده مانند سایز `2"` |
 | `text_ocr_psm` | 7 | حالت OCR متن آزاد |
 | `text_ocr_whitelist` | شامل حروف، ارقام، `-_/."' ` و فاصله | نویسه‌های مجاز OCR متن آزاد |
 
