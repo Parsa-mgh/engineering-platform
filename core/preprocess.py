@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 
 def deskew(gray: np.ndarray) -> Tuple[np.ndarray, float]:
+    """Correct small image rotations and return the applied angle."""
     inv = cv2.bitwise_not(gray)
     _, th = cv2.threshold(inv, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
     coords = np.column_stack(np.where(th > 0))
