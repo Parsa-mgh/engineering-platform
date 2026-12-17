@@ -13,6 +13,7 @@ private/
 # رمزها
 .env
 .env.*
+!.env.example
 secrets/
 *.pem
 *.key
@@ -34,3 +35,6 @@ Thumbs.db
 web/node_modules/
 web/.next/
 web/out/
+
+# Offline Docker bundle
+dist/
