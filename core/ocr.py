@@ -79,17 +79,29 @@ class OcrEngine:
     def read_tag(
         self, crop: np.ndarray, psm: Optional[int] = None
     ) -> tuple[str, float, Optional[dict], str]:
-        """Try raw-upscaled then Otsu-upscaled; stop at the first valid ISA tag."""
+        """Try enlarged variants first; verify valid results against native pixels."""
         variants, _factor = self.prepare_tag_crop(crop)
         best_text, best_confidence, best_variant = "", 0.0, ""
+        first_valid = None
         for variant_name, variant in variants:
+            # Once an enlarged variant parses, skip the other enlarged variant;
+            # verify it against the native crop to guard interpolation artifacts.
+            if first_valid is not None and variant_name == "upscaled_otsu":
+                continue
             text, confidence = self.read(variant, psm=psm)
             if text and (not best_text or len(text) > len(best_text)):
                 best_text, best_confidence, best_variant = text, confidence, variant_name
             parsed = parse_tag(text)
-            if parsed is not None:
-                return text, confidence, parsed, variant_name
-        return best_text, best_confidence, None, best_variant
+            if parsed is None:
+                continue
+            candidate = (text, confidence, parsed, variant_name)
+            if variant_name == "original_fallback":
+                if first_valid is not None and first_valid[2]["tag"] != parsed["tag"]:
+                    return candidate
+                return first_valid or candidate
+            if first_valid is None:
+                first_valid = candidate
+        return first_valid or (best_text, best_confidence, None, best_variant)
 
 
 def parse_tag(raw: str) -> Optional[dict]:
