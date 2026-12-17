@@ -37,3 +37,12 @@ jobs:
       - name: Build frontend
         working-directory: web
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -t pid-api .
+      - name: Build web image
+        run: docker build -t pid-web ./web --build-arg NEXT_PUBLIC_API_BASE=/api
