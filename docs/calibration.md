@@ -73,6 +73,19 @@ custom = Config(dpi=400, hough_param2=28, ocr_psm=7)
 
 به دلیل frozen بودن dataclass، تغییر مستقیم فیلدها مجاز نیست؛ از `dataclasses.replace` یا ساخت نمونهٔ جدید استفاده کنید.
 
+## نتیجهٔ مقایسهٔ PSM و کف اندازهٔ crop
+
+مقایسه روی cropهای یکسان با بزرگ‌نمایی و variant خام/Otsu انجام شد:
+
+| نمونه | PSM 7 | PSM 8 | PSM 10 |
+|---|---:|---:|---:|
+| Wikimedia، 300 DPI | 3 | 0 | 2 |
+| Synthetic-hard، 150 DPI | 1 | 0 | 1 |
+
+PSM 7 بیشترین تعداد candidate معتبر را در مجموع داشت و در `core/config.py` باقی ماند. در hard، candidate تنها `ZU01` بود و با هیچ‌یک از 6 تگ truth match نشد؛ بنابراین افزایش candidate به‌معنی افزایش recall نیست.
+
+در نمونهٔ synthetic-basic، هر 6 تگ ground-truth با ورودی Tesseract به ارتفاع 131 px (پس از بزرگ‌نمایی و احتساب حاشیهٔ سفید) درست خوانده شدند. این کمترین ارتفاع اندازه‌گیری‌شده برای تگ‌های تأییدشده در مجموعهٔ فعلی است؛ Wikimedia در 104 px فقط candidateهای بدون ground truth داشت و hard در 64 px یک false positive داد. این مقدار یک کف مشاهده‌شده در این مجموعه است، نه حد تضمین‌شده برای همهٔ نقشه‌ها. جزئیات خام در `docs/calibration/diagnostics.md` آمده است.
+
 ## دسته‌بندی متن آزاد
 
 متن‌های خارج از مرکز حباب‌ها در لایهٔ DXF به نام `ANNOTATIONS` ذخیره می‌شوند و در API با کلید `free_text` برمی‌گردند. مقدار `kind` یکی از این چهار حالت است:
