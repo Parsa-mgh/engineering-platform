@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProjects, getProjectRevisions, getRevisionChanges, getRevisionOverlay, login, register, clearAuthToken, postRevisionStatus, createProject, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
-import type { Project, Revision, RevisionChange } from "@/lib/types";
+import { getProjects, getPendingRevisions, getProjectRevisions, getRevisionChanges, getRevisionOverlay, login, register, clearAuthToken, postRevisionStatus, createProject, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
+import type { PendingRevision, Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
   rejected:"bg-rose-100 text-rose-700", draft:"bg-slate-100 text-slate-700",
@@ -10,6 +10,8 @@ const statusStyle: Record<string,string> = {
 export default function RevisionsPage() {
   const router = useRouter();
   const [projects,setProjects]=useState<Project[]>([]);
+  const [pendingRows,setPendingRows]=useState<PendingRevision[]>([]);
+  const [showPendingQueue,setShowPendingQueue]=useState(false);
   const [projectId,setProjectId]=useState("");
   const [projectName,setProjectName]=useState("");
   const [createdProjectId,setCreatedProjectId]=useState("");
@@ -29,7 +31,7 @@ export default function RevisionsPage() {
   const [uploadRev,setUploadRev]=useState("");
   const [uploading,setUploading]=useState(false);
   const loadProjects=useCallback(async()=>{
-    try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
+    try { setError(""); const [nextProjects,nextPending]=await Promise.all([getProjects(),getPendingRevisions()]); setProjects(nextProjects); setPendingRows(nextPending); setAuthenticated(true); }
     catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
   },[router]);
   const signIn=async(create:boolean)=>{try{setError("");if(create)await register(email,password);await login(email,password);setPassword("");await loadProjects();}catch(err){setError(err instanceof Error?err.message:"ورود ناموفق بود.");}};
@@ -75,27 +77,44 @@ export default function RevisionsPage() {
   const uploadNewRevision=async()=>{
     if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
     setUploading(true); setError("");
-    try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }
+    try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); await loadProjects(); }
     catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}
     finally{setUploading(false);}
   };
   const uploadBaseline=async()=>{
     if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
     setUploading(true); setError("");
-    try { await createProjectBaseline(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }
+    try { await createProjectBaseline(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); await loadProjects(); }
     catch(err){setError(err instanceof Error?err.message:"ثبت نقشه مبنا ناموفق بود.");}
     finally{setUploading(false);}
   };
   const decide=async(id:string,action:"approve"|"reject")=>{
     setBusy(id);
-    try { await postRevisionStatus(id,action); await load(); }
+    try { await postRevisionStatus(id,action); await Promise.all([load(),loadProjects()]); }
     catch(err){setError(err instanceof Error?err.message:"ثبت تصمیم ناموفق بود.");}
     finally{setBusy("");}
   };
   return <section className="space-y-6">
     <div><p className="text-sm font-semibold uppercase tracking-widest text-accent">Revision control</p>
-      <h1 className="mt-2 text-3xl font-bold text-ink">Revision approvals</h1>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-bold text-ink">Revision approvals</h1>
+        {authenticated && <button type="button" onClick={()=>setShowPendingQueue(value=>!value)}
+          className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+          Pending review ({pendingRows.length})
+        </button>}
+      </div>
       <p className="mt-2 text-sm text-muted">یک پروژه را انتخاب کنید تا بازنگری‌های آن نمایش داده شوند.</p></div>
+    {authenticated && showPendingQueue && <div className="panel space-y-3 p-5">
+      <h2 className="font-semibold text-ink">Pending review queue</h2>
+      {!pendingRows.length ? <p className="text-sm text-muted">هیچ بازنگری در صف بررسی نیست.</p> :
+        <div className="space-y-2">{pendingRows.map(item=><button key={item.id} type="button"
+          className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3 text-left hover:bg-slate-50"
+          onClick={()=>{setProjectId(item.project_id);setExpanded({});void getProjectRevisions(item.project_id).then(setRows).catch(err=>setError(err.message));}}>
+          <span><span className="block font-semibold text-ink">{item.project_name} · Rev {item.rev}</span>
+            <span className="mt-1 block text-xs text-muted">{new Date(item.created_at).toLocaleString()}</span></span>
+          <span className="text-xs text-muted">{item.change_count} changes</span>
+        </button>)}</div>}
+    </div>}
     {!authenticated && <div className="panel grid gap-3 p-5 sm:grid-cols-2">
       <input className="rounded-lg border border-line px-3 py-2" type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
       <input className="rounded-lg border border-line px-3 py-2" type="password" placeholder="Password (8+ characters)" value={password} onChange={e=>setPassword(e.target.value)} />
