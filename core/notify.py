@@ -49,7 +49,7 @@ def load_config_from_env() -> NotifyConfig:
     )
 
 
-def build_message(summary: dict, diff: dict, project: str, revision: str) -> tuple[str, str]:
+def build_message(summary: dict, diff: dict, project: str, revision: str, message_type: str | None = None) -> tuple[str, str]:
     """Build a plain-text revision summary and a detailed tag-by-tag report."""
     added = int(summary.get("added", len(diff.get("added", []))))
     removed = int(summary.get("removed", len(diff.get("removed", []))))
@@ -86,7 +86,11 @@ def build_message(summary: dict, diff: dict, project: str, revision: str) -> tup
             else:
                 before, after = "?", values
             lines.append(f"      {field_name}: {before} -> {after}")
-    return subject, "\n".join(lines)
+    body = "\n".join(lines)
+    if message_type == "review_requested":
+        subject = f"[REVIEW] {subject}"
+        body = f"REVIEW REQUESTED: approval is required for this revision.\\n\\n{body}"
+    return subject, body
 
 
 def send_email(
@@ -153,9 +157,10 @@ def send_webhook(cfg: NotifyConfig, payload: dict) -> bool:
 def notify_all(
     cfg: NotifyConfig, summary: dict, diff: dict, project: str, revision: str,
     attachments: list[str] | None = None,
+    message_type: str | None = None,
 ) -> dict:
     """Attempt each configured channel independently; isolate channel failures."""
-    subject, body = build_message(summary, diff, project, revision)
+    subject, body = build_message(summary, diff, project, revision, message_type=message_type)
     results = {"email": False, "telegram": False, "webhook": False}
     channels = {
         "email": bool(cfg.smtp_host and cfg.mail_from and cfg.mail_to),
@@ -170,6 +175,8 @@ def notify_all(
         "summary": summary,
         "diff": diff,
     }
+    if message_type == "review_requested":
+        payload["type"] = "review_requested"
     senders = {
         "email": lambda: send_email(cfg, subject, body, attachments),
         "telegram": lambda: send_telegram(cfg, f"{subject}\n\n{body}"),
