@@ -84,3 +84,78 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
     document.save(str(output), deflate=True)
     document.close()
     return str(output)
+
+
+
+def make_hard_pid(path: str, tags: list[str] | None = None) -> str:
+    """Create a deliberately difficult 150-DPI P&ID raster PDF fixture.
+
+    It includes rotated labels, dashed signal lines, two overlapping bubbles,
+    small 2-inch pipe-size text, and a dense process/instrument arrangement.
+    """
+    tags = tags or ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
+    dpi = 150
+    width, height = round(297 / 25.4 * dpi), round(210 / 25.4 * dpi)
+    canvas = np.full((height, width, 3), 255, dtype=np.uint8)
+
+    # Main equipment and process piping.
+    cv2.rectangle(canvas, (90, 500), (470, 850), (0, 0, 0), 2)
+    cv2.putText(canvas, "V-101", (205, 680), cv2.FONT_HERSHEY_SIMPLEX, 0.65,
+                (0, 0, 0), 1, cv2.LINE_AA)
+    cv2.circle(canvas, (760, 690), 55, (0, 0, 0), 2, cv2.LINE_AA)
+    cv2.putText(canvas, "P-201", (730, 695), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
+                (0, 0, 0), 1, cv2.LINE_AA)
+    cv2.line(canvas, (470, 620), (705, 620), (0, 0, 0), 2)
+    cv2.line(canvas, (815, 690), (1600, 690), (0, 0, 0), 2)
+
+    # Dashed instrument signals with short dash/gap periods.
+    for y in (190, 260, 330):
+        for x in range(120, 1570, 18):
+            cv2.line(canvas, (x, y), (min(x + 8, 1570), y), (0, 0, 0), 1)
+
+    # Two intentionally overlapping bubbles (centres 42 px apart, r=28).
+    bubble_centres = [(260, 420), (302, 420)] + [
+        (560, 420), (850, 420), (1140, 420), (1430, 420)
+    ]
+    for index, (cx, cy) in enumerate(bubble_centres):
+        cv2.circle(canvas, (cx, cy), 28, (0, 0, 0), 2, cv2.LINE_AA)
+        if index < len(tags):
+            label = tags[index]
+            (tw, th), base = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.38, 1)
+            patch = np.full((th + base + 8, tw + 8, 3), 255, dtype=np.uint8)
+            cv2.putText(patch, label, (4, th + 2), cv2.FONT_HERSHEY_SIMPLEX, 0.38,
+                        (0, 0, 0), 1, cv2.LINE_AA)
+            matrix = cv2.getRotationMatrix2D((patch.shape[1] / 2, patch.shape[0] / 2),
+                                             12 if index % 2 == 0 else -9, 1.0)
+            rotated = cv2.warpAffine(patch, matrix, (patch.shape[1], patch.shape[0]),
+                                     flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255))
+            x0, y0 = cx - rotated.shape[1] // 2, cy - rotated.shape[0] // 2
+            x1, y1 = min(width, x0 + rotated.shape[1]), min(height, y0 + rotated.shape[0])
+            canvas[max(0, y0):y1, max(0, x0):x1] = rotated[
+                max(0, -y0):max(0, -y0) + y1 - max(0, y0),
+                max(0, -x0):max(0, -x0) + x1 - max(0, x0)
+            ]
+
+    # Small pipe-size annotation and a rotated line-number callout.
+    cv2.putText(canvas, '2"', (920, 735), cv2.FONT_HERSHEY_SIMPLEX, 0.32,
+                (0, 0, 0), 1, cv2.LINE_AA)
+    label = "100-P-1201-A1B"
+    patch = np.full((45, 250, 3), 255, dtype=np.uint8)
+    cv2.putText(patch, label, (4, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
+                (0, 0, 0), 1, cv2.LINE_AA)
+    matrix = cv2.getRotationMatrix2D((125, 22), -13, 1.0)
+    rotated = cv2.warpAffine(patch, matrix, (250, 45), borderValue=(255, 255, 255))
+    canvas[900:945, 100:350] = rotated
+
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    page_width, page_height = 297 / 25.4 * 72, 210 / 25.4 * 72
+    doc = fitz.open()
+    page = doc.new_page(width=page_width, height=page_height)
+    ok, encoded = cv2.imencode(".png", canvas)
+    if not ok:
+        raise RuntimeError("Could not encode hard synthetic P&ID")
+    page.insert_image(page.rect, stream=encoded.tobytes())
+    doc.save(str(out), deflate=True)
+    doc.close()
+    return str(out)
