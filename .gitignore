@@ -8,7 +8,8 @@
 *.xlsx
 *.xls
 out/
-samples/
+samples/*
+!samples/SOURCES.md
 private/
 
 # رمزها
