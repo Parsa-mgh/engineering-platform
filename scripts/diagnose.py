@@ -127,7 +127,9 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         "deskew_degrees": round(angle, 3), "chosen_path": path,
         "path_reason": reason, "extract_vector_text_span_count": (
             len(vector["spans"]) if vector is not None else None
-        ), "raw_span_count": span_count, "raw_spans": spans[:30],
+        ),
+        "vector_tag_count": len(vector["tags"]) if vector is not None else None,
+        "raw_span_count": span_count, "raw_spans": spans[:30],
         "bubbles": [{"center": [x, y], "radius": radius} for x, y, radius in bubbles[:30]],
         "first_10_bubble_windows": bubble_rows,
         "bubble_count_with_any_text": len(all_rows),
