@@ -6,6 +6,7 @@ import numpy as np
 from .lines import BASE_DPI
 
 def detect_bubbles(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int]]:
+    """Detect circular instrument bubbles in a binary image."""
     scale = dpi / BASE_DPI
     blur = cv2.GaussianBlur(bw, (5, 5), 1.2)
     circles = cv2.HoughCircles(
