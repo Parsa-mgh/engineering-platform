@@ -18,3 +18,5 @@ jobs:
         run: python scan2cad.py --help
       - name: Run tests
         run: pytest -q
+        env:
+          PYTHONPATH: .
