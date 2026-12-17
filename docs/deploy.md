@@ -31,6 +31,14 @@ Compose از imageهای محلی استفاده می‌کند؛ در سرور �
 
 به‌صورت پیش‌فرض API روی پورت `8000` و وب روی `3000` منتشر می‌شوند. برای تغییر پورت میزبان، در فایل ریشه `.env` مقادیر `API_PORT=8080` یا `WEB_PORT=8088` را قرار دهید؛ پورت داخلی کانتینرها ثابت می‌ماند.
 
+برای CORS، متغیر `PID_CORS_ORIGINS` را در `.env` به‌صورت فهرست originها با جداکننده کاما تنظیم کنید. فاصله‌های اطراف هر مقدار حذف و ورودی‌های خالی نادیده گرفته می‌شوند. مقدار پیش‌فرض `http://localhost:3000` است. نمونه برای دو دامنه واقعی:
+
+```dotenv
+PID_CORS_ORIGINS=https://app.example.com,https://admin.example.com
+```
+
+فقط originهای موردنیاز را وارد کنید؛ scheme و port در صورت وجود باید دقیقاً با origin مرورگر مطابقت داشته باشند.
+
 متغیرهای اعلان مطابق `docs/notifications.md` در `.env` قرار می‌گیرند: `SMTP_HOST`، `SMTP_PORT`، `SMTP_USER`، `SMTP_PASS`، `MAIL_FROM`، `MAIL_TO`، `TELEGRAM_TOKEN`، `TELEGRAM_CHAT_ID` و `WEBHOOK_URL`. مقدار امن پیش‌فرض `NOTIFY_DRY_RUN=true` است. فایل واقعی `.env` را هرگز commit نکنید.
 
 برای استقرار آفلاین، آدرس API فرانت‌اند هنگام build روی `/api` تنظیم می‌شود و Next.js درخواست‌ها را از طریق شبکه داخلی Compose به سرویس API هدایت می‌کند. در استقرار مستقل می‌توانید `NEXT_PUBLIC_API_BASE` را هنگام build به آدرس API موردنظر تغییر دهید.
