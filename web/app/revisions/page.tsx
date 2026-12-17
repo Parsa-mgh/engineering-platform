@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
+import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, createProject, createProjectRevision, createProjectBaseline, ApiError } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
@@ -11,6 +11,9 @@ export default function RevisionsPage() {
   const router = useRouter();
   const [projects,setProjects]=useState<Project[]>([]);
   const [projectId,setProjectId]=useState("");
+  const [projectName,setProjectName]=useState("");
+  const [createdProjectId,setCreatedProjectId]=useState("");
+  const [creatingProject,setCreatingProject]=useState(false);
   const [advanced,setAdvanced]=useState(false);
   const [rows,setRows]=useState<Revision[]>([]);
   const [changes,setChanges]=useState<Record<string,RevisionChange[]>>({});
@@ -28,6 +31,20 @@ export default function RevisionsPage() {
     catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
   },[router]);
   const signIn=async(create:boolean)=>{try{setError("");if(create)await register(email,password);await login(email,password);setPassword("");await loadProjects();}catch(err){setError(err instanceof Error?err.message:"ورود ناموفق بود.");}};
+  const createNewProject=async()=>{
+    if(!projectName.trim()) return;
+    setCreatingProject(true); setError(""); setCreatedProjectId("");
+    try {
+      const result=await createProject(projectName.trim());
+      setProjectName("");
+      setProjectId(result.project_id);
+      setCreatedProjectId(result.project_id);
+      setRows(await getProjectRevisions(result.project_id));
+      setExpanded({});
+      await loadProjects();
+    } catch(err){setError(err instanceof Error?err.message:"ساخت پروژه ناموفق بود.");}
+    finally{setCreatingProject(false);}
+  };
   const load=useCallback(async()=>{
     if(!projectId.trim()) return;
     try { setError(""); setRows(await getProjectRevisions(projectId.trim())); }
@@ -70,6 +87,19 @@ export default function RevisionsPage() {
       <input className="rounded-lg border border-line px-3 py-2" type="password" placeholder="Password (8+ characters)" value={password} onChange={e=>setPassword(e.target.value)} />
       <div className="flex gap-2 sm:col-span-2"><button className="primary-button" onClick={()=>void signIn(false)}>Login</button><button className="secondary-button" onClick={()=>void signIn(true)}>Register &amp; login</button></div>
     </div>}
+    {authenticated && <div className="panel space-y-3 p-5">
+      <h2 className="font-semibold text-ink">Create project</h2>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2" value={projectName}
+          onChange={event=>setProjectName(event.target.value)} placeholder="Project name" />
+        <button className="primary-button" disabled={creatingProject || !projectName.trim()}
+          onClick={()=>void createNewProject()}>{creatingProject?"Creating...":"Create project"}</button>
+      </div>
+      {createdProjectId && <div className="rounded-lg bg-slate-50 p-3">
+        <p className="text-xs text-muted">Project ID · share this ID with collaborators</p>
+        <p className="mt-1 break-all font-mono text-sm text-ink">{createdProjectId}</p>
+      </div>}
+    </div>}
     <div className="panel space-y-3 p-5">
       {!projects.length ? <p className="text-sm text-muted">هنوز پروژه‌ای برای این حساب ثبت نشده است.</p> :
         <div className="grid gap-2 sm:grid-cols-2">{projects.map(project=><button key={project.project_id}
@@ -110,6 +140,9 @@ export default function RevisionsPage() {
           <h2 className="font-bold text-ink">{row.project_name} · Rev {row.rev}</h2>
           <p className="mt-1 break-all text-xs text-muted">{row.id}</p>
           <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>
+          {(row.status==="approved" || row.status==="rejected") && row.decided_at && <p className="mt-1 text-xs text-muted">
+            {row.status} by {row.decided_by_email ?? row.decided_by ?? "unknown"} at {new Date(row.decided_at).toLocaleString()}
+          </p>}
           {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
         </div><span className={"rounded-full px-3 py-1 text-xs font-bold "+(statusStyle[row.status]||statusStyle.pending)}>{row.status}</span></div>
         <p className="break-all text-xs text-muted">PDF SHA-256: {row.pdf_sha256}</p>
