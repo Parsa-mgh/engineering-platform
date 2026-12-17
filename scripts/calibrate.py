@@ -22,6 +22,7 @@ from core.loader import load_page_images
 from core.ocr import OcrEngine, parse_tag
 from core.preprocess import preprocess
 from core.text import detect_text_regions, extract_free_text
+from core.vector_text import extract_vector_text
 
 
 def _inside_bubble(region, bubbles):
@@ -48,9 +49,12 @@ def _truth_metrics(report: dict, truth: dict) -> dict:
     if not isinstance(expected, list) or not all(isinstance(tag, str) for tag in expected):
         raise ValueError("truth JSON must contain an expected_tags array of strings")
     expected_set = {tag.strip().upper() for tag in expected if tag.strip()}
+    tag_items = report.get("tags", {}).get("items")
+    if tag_items is None:
+        tag_items = report.get("bubbles", {}).get("items", [])
     predicted_set = {
         row["parsed_tag"].strip().upper()
-        for row in report.get("bubbles", {}).get("items", [])
+        for row in tag_items
         if isinstance(row.get("parsed_tag"), str) and row["parsed_tag"].strip()
     }
     matched = sorted(expected_set & predicted_set)
@@ -76,25 +80,43 @@ def calibrate(
     gray, bw, _angle = preprocess(image, dpi)
     cfg = replace(DEFAULT, dpi=dpi)
     bubbles = detect_bubbles(bw, cfg)
-    engine = OcrEngine("auto", cfg=cfg)
-
-    bubble_rows, confidences = [], []
-    for x, y, radius in bubbles:
-        hw, hh = int(radius * cfg.ocr_window_w_factor / 2), int(radius * cfg.ocr_window_h_factor / 2)
-        crop = gray[max(0, y-hh):min(gray.shape[0], y+hh),
-                    max(0, x-hw):min(gray.shape[1], x+hw)]
-        raw, confidence = engine.read(crop)
-        parsed = parse_tag(raw)
-        bubble_rows.append({"center": [x, y], "radius": radius, "raw_text": raw,
-                            "parsed_tag": parsed["tag"] if parsed else None})
-        # Tesseract's current adapter returns a placeholder confidence; only
-        # RapidOCR provides a measured per-result confidence.
-        if engine.backend == "rapid" and raw:
-            confidences.append(float(confidence))
+    vector = extract_vector_text(pdf_path, page_index=page_no - 1, dpi=dpi)
+    bubble_rows, tag_rows, confidences = [], [], []
+    if vector is not None:
+        tag_source = "vector"
+        tag_rows = [
+            {
+                "center": [round(item["cx"], 2), round(item["cy"], 2)],
+                "radius": round(item["radius"], 2),
+                "raw_text": item["tag"],
+                "parsed_tag": item["tag"],
+                "source": "vector",
+            }
+            for item in vector["tags"]
+        ]
+        free_text = vector["free_text"]
+    else:
+        tag_source = "ocr"
+        engine = OcrEngine("auto", cfg=cfg)
+        for x, y, radius in bubbles:
+            hw = int(radius * cfg.ocr_window_w_factor / 2)
+            hh = int(radius * cfg.ocr_window_h_factor / 2)
+            crop = gray[max(0, y-hh):min(gray.shape[0], y+hh),
+                        max(0, x-hw):min(gray.shape[1], x+hw)]
+            raw, confidence = engine.read(crop)
+            parsed = parse_tag(raw)
+            row = {"center": [x, y], "radius": radius, "raw_text": raw,
+                   "parsed_tag": parsed["tag"] if parsed else None}
+            bubble_rows.append(row)
+            tag_rows.append(row)
+            # Tesseract's current adapter returns a placeholder confidence; only
+            # RapidOCR provides a measured per-result confidence.
+            if engine.backend == "rapid" and raw:
+                confidences.append(float(confidence))
+        free_text = extract_free_text(gray, engine, bubbles, cfg)
 
     raw_regions = detect_text_regions(gray, cfg)
     rejected = [region for region in raw_regions if _inside_bubble(region, bubbles)]
-    free_text = extract_free_text(gray, engine, bubbles, cfg)
     kinds = Counter(item["kind"] for item in free_text)
     for kind in ("line_number", "pipe_size", "piping_class", "note"):
         kinds.setdefault(kind, 0)
@@ -118,10 +140,16 @@ def calibrate(
     report = {
         "page_count": len(pages), "analyzed_page": page_no, "dpi": dpi,
         "raster_vs_vector": "raster" if is_raster else "vector",
+        "tag_source": tag_source,
+        "vector": {
+            "span_count": len(vector["spans"]),
+            "parsed_tags": len(vector["tags"]),
+        } if vector is not None else None,
+        "tags": {"source": tag_source, "parsed": len(tag_rows), "items": tag_rows},
         "bubbles": {
             "detected": len(bubbles),
             "with_ocr_text": sum(bool(row["raw_text"].strip()) for row in bubble_rows),
-            "parsed_tags": sum(row["parsed_tag"] is not None for row in bubble_rows),
+            "parsed_tags": len(tag_rows),
             "unparsed_texts": [row["raw_text"] for row in bubble_rows
                                if row["raw_text"].strip() and row["parsed_tag"] is None],
             "items": bubble_rows,
@@ -148,8 +176,10 @@ def calibrate(
         f"- Pages: {len(pages)}", f"- Analyzed page: {page_no}",
         f"- DPI: {dpi}", f"- Page type: {report['raster_vs_vector']}", "",
         "## Bubbles", f"- Detected: {len(bubbles)}",
+        f"- Tag source: {tag_source}",
+        f"- Vector spans: {len(vector['spans']) if vector is not None else 0}",
         f"- With OCR text: {report['bubbles']['with_ocr_text']}",
-        f"- Parsed tags: {report['bubbles']['parsed_tags']}", "",
+        f"- Parsed tags: {len(tag_rows)}", "",
         "### Unparsed strings",
     ]
     md.extend([f"- `{value}`" for value in report["bubbles"]["unparsed_texts"]] or ["- None"])
