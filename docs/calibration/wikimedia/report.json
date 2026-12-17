@@ -1,0 +1,2775 @@
+{
+  "page_count": 1,
+  "analyzed_page": 1,
+  "dpi": 300,
+  "raster_vs_vector": "raster",
+  "bubbles": {
+    "detected": 252,
+    "with_ocr_text": 176,
+    "parsed_tags": 0,
+    "unparsed_texts": [
+      "C",
+      "A",
+      "_",
+      "1A1002A",
+      "11",
+      "8",
+      "S",
+      "C3",
+      "ZI",
+      "ES",
+      "EL",
+      "C3",
+      "-",
+      "_II",
+      "L",
+      "G",
+      "KJ",
+      "H",
+      "Q0H",
+      "-",
+      "6",
+      "3",
+      "I",
+      "RR",
+      "3",
+      "C",
+      "CA",
+      "4H",
+      "FP",
+      "T1",
+      "IF",
+      "T",
+      "O",
+      "C3",
+      "OO",
+      "TT",
+      "C",
+      "2",
+      "S",
+      "SS",
+      "GG",
+      "TLSF",
+      "CS",
+      "S",
+      "C",
+      "MKO1A",
+      "S",
+      "EE",
+      "GYP/",
+      "A",
+      "AH",
+      "HH",
+      "4",
+      "C2",
+      "CA3",
+      "MKO1A",
+      "4",
+      "G",
+      "L",
+      "SKS",
+      "F",
+      "GC",
+      "42",
+      "MKO1S",
+      "AT",
+      "4",
+      "LS1",
+      "LI",
+      "Y",
+      "CU",
+      "C2",
+      "J",
+      "S",
+      "-",
+      "A",
+      "--",
+      "2",
+      "C",
+      "III",
+      "S",
+      "CC",
+      "4",
+      "GT",
+      "34611",
+      "H",
+      "Y",
+      "__II",
+      "C",
+      "4H",
+      "AL",
+      "_",
+      "7",
+      "TT",
+      "11",
+      "-",
+      "3-",
+      "2J7",
+      "I",
+      "3",
+      "G3",
+      "O",
+      "AI",
+      "TT",
+      "71",
+      "T",
+      "7",
+      "41002",
+      "11",
+      "5L",
+      "I",
+      "HH",
+      "J",
+      "A",
+      "R",
+      "OE",
+      "ACT",
+      "HY",
+      "C240",
+      "-",
+      "MKO1S",
+      "NCNC",
+      "N",
+      "HL",
+      "TT",
+      "4",
+      "4",
+      "DEFVCES",
+      "T",
+      "02",
+      "LJ",
+      "L",
+      "___",
+      "CLN",
+      "N3205",
+      "7",
+      "A",
+      "500-P",
+      "DG",
+      "PP",
+      "L",
+      "LS",
+      "RN",
+      "MS",
+      "1",
+      "II",
+      "RR",
+      "02A",
+      "-Y",
+      "TT",
+      "LL",
+      "E",
+      "I",
+      "--",
+      "TI",
+      "I",
+      "S",
+      "JL",
+      "02S",
+      "T11",
+      "II",
+      "11",
+      "T",
+      "I",
+      "M7",
+      "1T",
+      "I",
+      "DS",
+      "Y",
+      "I",
+      "VW",
+      "NN",
+      "_",
+      "I",
+      "O1S",
+      "N",
+      "HH"
+    ],
+    "items": [
+      {
+        "center": [
+          1973,
+          974
+        ],
+        "radius": 16,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1282,
+          1046
+        ],
+        "radius": 16,
+        "raw_text": "A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2809,
+          2285
+        ],
+        "radius": 44,
+        "raw_text": "_",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3247,
+          2287
+        ],
+        "radius": 43,
+        "raw_text": "1A1002A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3187,
+          2287
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2755,
+          2285
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2815,
+          2251
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1381,
+          973
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2665,
+          2285
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3247,
+          2203
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3136,
+          2271
+        ],
+        "radius": 35,
+        "raw_text": "11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1828,
+          974
+        ],
+        "radius": 16,
+        "raw_text": "8",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1425,
+          1757
+        ],
+        "radius": 44,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2705,
+          974
+        ],
+        "radius": 16,
+        "raw_text": "C3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2863,
+          2263
+        ],
+        "radius": 44,
+        "raw_text": "ZI",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2659,
+          2251
+        ],
+        "radius": 43,
+        "raw_text": "ES",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3085,
+          2254
+        ],
+        "radius": 35,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1717,
+          547
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2737,
+          2251
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1864,
+          1303
+        ],
+        "radius": 39,
+        "raw_text": "EL",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2413,
+          1376
+        ],
+        "radius": 16,
+        "raw_text": "C3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3187,
+          2147
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2266,
+          1408
+        ],
+        "radius": 16,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3229,
+          2257
+        ],
+        "radius": 40,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1561,
+          1705
+        ],
+        "radius": 35,
+        "raw_text": "_II",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2641,
+          733
+        ],
+        "radius": 43,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1477,
+          1789
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1059,
+          1228
+        ],
+        "radius": 16,
+        "raw_text": "G",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2131,
+          759
+        ],
+        "radius": 44,
+        "raw_text": "KJ",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3019,
+          2285
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1462,
+          1594
+        ],
+        "radius": 16,
+        "raw_text": "H",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2543,
+          571
+        ],
+        "radius": 16,
+        "raw_text": "Q0H",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          619,
+          1069
+        ],
+        "radius": 15,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1783,
+          494
+        ],
+        "radius": 15,
+        "raw_text": "6",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2047,
+          1725
+        ],
+        "radius": 14,
+        "raw_text": "3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          295,
+          1406
+        ],
+        "radius": 35,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3121,
+          2135
+        ],
+        "radius": 30,
+        "raw_text": "RR",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2560,
+          1340
+        ],
+        "radius": 16,
+        "raw_text": "3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2047,
+          1667
+        ],
+        "radius": 14,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1569,
+          437
+        ],
+        "radius": 14,
+        "raw_text": "CA",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1059,
+          1069
+        ],
+        "radius": 13,
+        "raw_text": "4H",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2365,
+          759
+        ],
+        "radius": 44,
+        "raw_text": "FP",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2641,
+          263
+        ],
+        "radius": 43,
+        "raw_text": "T1",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2563,
+          679
+        ],
+        "radius": 42,
+        "raw_text": "IF",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2449,
+          1411
+        ],
+        "radius": 38,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1324,
+          1594
+        ],
+        "radius": 16,
+        "raw_text": "T",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2882,
+          905
+        ],
+        "radius": 32,
+        "raw_text": "O",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          730,
+          1138
+        ],
+        "radius": 14,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2777,
+          1105
+        ],
+        "radius": 15,
+        "raw_text": "C3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2354,
+          1377
+        ],
+        "radius": 13,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          1043
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3151,
+          929
+        ],
+        "radius": 38,
+        "raw_text": "OO",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2359,
+          727
+        ],
+        "radius": 37,
+        "raw_text": "TT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2901,
+          2277
+        ],
+        "radius": 26,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1329,
+          987
+        ],
+        "radius": 16,
+        "raw_text": "2",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          1489
+        ],
+        "radius": 36,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          1537
+        ],
+        "radius": 36,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          659,
+          1156
+        ],
+        "radius": 42,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          995,
+          1790
+        ],
+        "radius": 42,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3219,
+          729
+        ],
+        "radius": 32,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2851,
+          2299
+        ],
+        "radius": 31,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2941,
+          2281
+        ],
+        "radius": 30,
+        "raw_text": "SS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          947,
+          1069
+        ],
+        "radius": 15,
+        "raw_text": "GG",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2107,
+          733
+        ],
+        "radius": 43,
+        "raw_text": "TLSF",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          631,
+          1819
+        ],
+        "radius": 42,
+        "raw_text": "CS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3215,
+          1547
+        ],
+        "radius": 38,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2411,
+          1742
+        ],
+        "radius": 16,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2359,
+          823
+        ],
+        "radius": 44,
+        "raw_text": "MKO1A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2515,
+          1519
+        ],
+        "radius": 43,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2989,
+          2281
+        ],
+        "radius": 30,
+        "raw_text": "EE",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1348,
+          952
+        ],
+        "radius": 24,
+        "raw_text": "GYP/",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1059,
+          1120
+        ],
+        "radius": 13,
+        "raw_text": "A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          729,
+          1069
+        ],
+        "radius": 13,
+        "raw_text": "AH",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1791,
+          1486
+        ],
+        "radius": 13,
+        "raw_text": "HH",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          628,
+          1789
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1741,
+          577
+        ],
+        "radius": 43,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2998,
+          862
+        ],
+        "radius": 16,
+        "raw_text": "C2",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2853,
+          898
+        ],
+        "radius": 14,
+        "raw_text": "CA3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2875,
+          2233
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2395,
+          827
+        ],
+        "radius": 35,
+        "raw_text": "MKO1A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3259,
+          2137
+        ],
+        "radius": 31,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2545,
+          935
+        ],
+        "radius": 14,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2780,
+          1340
+        ],
+        "radius": 13,
+        "raw_text": "G",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2599,
+          1669
+        ],
+        "radius": 42,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1385,
+          1000
+        ],
+        "radius": 38,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3085,
+          2141
+        ],
+        "radius": 32,
+        "raw_text": "SKS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1057,
+          1171
+        ],
+        "radius": 19,
+        "raw_text": "F",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2631,
+          1486
+        ],
+        "radius": 16,
+        "raw_text": "GC",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1060,
+          1630
+        ],
+        "radius": 14,
+        "raw_text": "42",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2395,
+          763
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2387,
+          723
+        ],
+        "radius": 40,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2089,
+          821
+        ],
+        "radius": 39,
+        "raw_text": "MKO1S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3235,
+          1699
+        ],
+        "radius": 39,
+        "raw_text": "AT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          693,
+          1633
+        ],
+        "radius": 13,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2599,
+          1519
+        ],
+        "radius": 39,
+        "raw_text": "LS1",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2773,
+          2227
+        ],
+        "radius": 27,
+        "raw_text": "LI",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1363,
+          1783
+        ],
+        "radius": 24,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1496,
+          1559
+        ],
+        "radius": 17,
+        "raw_text": "Y",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1864,
+          1377
+        ],
+        "radius": 15,
+        "raw_text": "CU",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2853,
+          959
+        ],
+        "radius": 14,
+        "raw_text": "C2",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1471,
+          1465
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1436,
+          863
+        ],
+        "radius": 38,
+        "raw_text": "J",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3221,
+          1073
+        ],
+        "radius": 35,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1343,
+          1628
+        ],
+        "radius": 28,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1924,
+          481
+        ],
+        "radius": 16,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2781,
+          1045
+        ],
+        "radius": 14,
+        "raw_text": "A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2689,
+          2251
+        ],
+        "radius": 43,
+        "raw_text": "--",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1280,
+          1774
+        ],
+        "radius": 16,
+        "raw_text": "2",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1264,
+          951
+        ],
+        "radius": 13,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2011,
+          1377
+        ],
+        "radius": 12,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1489,
+          787
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2983,
+          2251
+        ],
+        "radius": 36,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3235,
+          931
+        ],
+        "radius": 35,
+        "raw_text": "III",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3067,
+          2303
+        ],
+        "radius": 29,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2809,
+          1003
+        ],
+        "radius": 29,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1592,
+          523
+        ],
+        "radius": 28,
+        "raw_text": "CC",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1529,
+          1759
+        ],
+        "radius": 26,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2635,
+          769
+        ],
+        "radius": 23,
+        "raw_text": "GT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3103,
+          2287
+        ],
+        "radius": 19,
+        "raw_text": "34611",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1649,
+          1501
+        ],
+        "radius": 14,
+        "raw_text": "H",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          976,
+          1763
+        ],
+        "radius": 39,
+        "raw_text": "Y",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3235,
+          1459
+        ],
+        "radius": 39,
+        "raw_text": "__II",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1939,
+          1352
+        ],
+        "radius": 36,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3151,
+          1447
+        ],
+        "radius": 31,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1651,
+          1471
+        ],
+        "radius": 30,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1603,
+          1663
+        ],
+        "radius": 23,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1937,
+          976
+        ],
+        "radius": 14,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2779,
+          1193
+        ],
+        "radius": 13,
+        "raw_text": "4H",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1951,
+          947
+        ],
+        "radius": 30,
+        "raw_text": "AL",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2291,
+          1423
+        ],
+        "radius": 30,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2689,
+          2303
+        ],
+        "radius": 26,
+        "raw_text": "_",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1987,
+          1343
+        ],
+        "radius": 25,
+        "raw_text": "7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2861,
+          2131
+        ],
+        "radius": 25,
+        "raw_text": "TT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1393,
+          1681
+        ],
+        "radius": 19,
+        "raw_text": "11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2559,
+          1264
+        ],
+        "radius": 15,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          545,
+          1341
+        ],
+        "radius": 15,
+        "raw_text": "3-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2627,
+          2285
+        ],
+        "radius": 14,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2443,
+          755
+        ],
+        "radius": 43,
+        "raw_text": "2J7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2653,
+          211
+        ],
+        "radius": 42,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1558,
+          526
+        ],
+        "radius": 19,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2815,
+          2219
+        ],
+        "radius": 19,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2809,
+          1420
+        ],
+        "radius": 14,
+        "raw_text": "3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2267,
+          1469
+        ],
+        "radius": 14,
+        "raw_text": "G3",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2611,
+          211
+        ],
+        "radius": 42,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2077,
+          1673
+        ],
+        "radius": 31,
+        "raw_text": "O",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1885,
+          1357
+        ],
+        "radius": 21,
+        "raw_text": "AI",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1225,
+          775
+        ],
+        "radius": 19,
+        "raw_text": "TT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2195,
+          1634
+        ],
+        "radius": 15,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          595,
+          1159
+        ],
+        "radius": 36,
+        "raw_text": "71",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2749,
+          1417
+        ],
+        "radius": 32,
+        "raw_text": "T",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2713,
+          2269
+        ],
+        "radius": 27,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1553,
+          559
+        ],
+        "radius": 24,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3163,
+          2303
+        ],
+        "radius": 23,
+        "raw_text": "7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3215,
+          2289
+        ],
+        "radius": 22,
+        "raw_text": "41002",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2779,
+          2161
+        ],
+        "radius": 20,
+        "raw_text": "11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2779,
+          2263
+        ],
+        "radius": 20,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3217,
+          2147
+        ],
+        "radius": 22,
+        "raw_text": "5L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2629,
+          2257
+        ],
+        "radius": 15,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2135,
+          1633
+        ],
+        "radius": 12,
+        "raw_text": "HH",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1864,
+          1267
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2749,
+          1525
+        ],
+        "radius": 32,
+        "raw_text": "J",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1435,
+          1789
+        ],
+        "radius": 27,
+        "raw_text": "A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3151,
+          2131
+        ],
+        "radius": 26,
+        "raw_text": "R",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3049,
+          2125
+        ],
+        "radius": 19,
+        "raw_text": "OE",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1991,
+          1399
+        ],
+        "radius": 17,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          979,
+          1171
+        ],
+        "radius": 13,
+        "raw_text": "ACT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1261,
+          1559
+        ],
+        "radius": 12,
+        "raw_text": "HY",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1975,
+          1376
+        ],
+        "radius": 12,
+        "raw_text": "C240",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2296,
+          1357
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2857,
+          2167
+        ],
+        "radius": 23,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2737,
+          2309
+        ],
+        "radius": 20,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2131,
+          821
+        ],
+        "radius": 26,
+        "raw_text": "MKO1S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3205,
+          2239
+        ],
+        "radius": 23,
+        "raw_text": "NCNC",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3145,
+          2239
+        ],
+        "radius": 22,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1477,
+          1757
+        ],
+        "radius": 19,
+        "raw_text": "HL",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1957,
+          997
+        ],
+        "radius": 16,
+        "raw_text": "TT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1493,
+          1339
+        ],
+        "radius": 15,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2941,
+          863
+        ],
+        "radius": 12,
+        "raw_text": "4",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3019,
+          2245
+        ],
+        "radius": 38,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3139,
+          2159
+        ],
+        "radius": 24,
+        "raw_text": "DEFVCES",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2821,
+          2155
+        ],
+        "radius": 22,
+        "raw_text": "T",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3253,
+          2239
+        ],
+        "radius": 22,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1849,
+          953
+        ],
+        "radius": 19,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          608,
+          1853
+        ],
+        "radius": 19,
+        "raw_text": "02",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2635,
+          1431
+        ],
+        "radius": 18,
+        "raw_text": "LJ",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2413,
+          1681
+        ],
+        "radius": 18,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1223,
+          733
+        ],
+        "radius": 17,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3229,
+          2095
+        ],
+        "radius": 36,
+        "raw_text": "___",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          633,
+          1759
+        ],
+        "radius": 32,
+        "raw_text": "CLN",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1010,
+          1657
+        ],
+        "radius": 20,
+        "raw_text": "N3205",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          1615
+        ],
+        "radius": 20,
+        "raw_text": "7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          961,
+          1853
+        ],
+        "radius": 15,
+        "raw_text": "A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1025,
+          1339
+        ],
+        "radius": 44,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2731,
+          1193
+        ],
+        "radius": 40,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2669,
+          1525
+        ],
+        "radius": 36,
+        "raw_text": "500-P",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2809,
+          1061
+        ],
+        "radius": 27,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3181,
+          2254
+        ],
+        "radius": 20,
+        "raw_text": "DG",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2209,
+          749
+        ],
+        "radius": 34,
+        "raw_text": "PP",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1429,
+          1723
+        ],
+        "radius": 20,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2819,
+          2191
+        ],
+        "radius": 19,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2707,
+          919
+        ],
+        "radius": 17,
+        "raw_text": "LS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          835,
+          1339
+        ],
+        "radius": 44,
+        "raw_text": "RN",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          973,
+          1339
+        ],
+        "radius": 35,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1079,
+          1339
+        ],
+        "radius": 35,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2509,
+          685
+        ],
+        "radius": 32,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3119,
+          2309
+        ],
+        "radius": 20,
+        "raw_text": "MS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2779,
+          2131
+        ],
+        "radius": 20,
+        "raw_text": "1",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2965,
+          2296
+        ],
+        "radius": 18,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          907
+        ],
+        "radius": 15,
+        "raw_text": "II",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          767,
+          1339
+        ],
+        "radius": 39,
+        "raw_text": "RR",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2077,
+          1621
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1021,
+          1859
+        ],
+        "radius": 24,
+        "raw_text": "02A",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2573,
+          1693
+        ],
+        "radius": 16,
+        "raw_text": "-Y",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1741,
+          529
+        ],
+        "radius": 12,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2621,
+          1193
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1565,
+          841
+        ],
+        "radius": 38,
+        "raw_text": "TT",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1357,
+          901
+        ],
+        "radius": 32,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1673,
+          1549
+        ],
+        "radius": 28,
+        "raw_text": "LL",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2587,
+          1193
+        ],
+        "radius": 43,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2539,
+          1193
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2563,
+          718
+        ],
+        "radius": 38,
+        "raw_text": "E",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2209,
+          697
+        ],
+        "radius": 23,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2875,
+          865
+        ],
+        "radius": 23,
+        "raw_text": "--",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2281,
+          733
+        ],
+        "radius": 22,
+        "raw_text": "TI",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2029,
+          739
+        ],
+        "radius": 18,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          803,
+          1339
+        ],
+        "radius": 44,
+        "raw_text": "S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1135,
+          1339
+        ],
+        "radius": 38,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1507,
+          631
+        ],
+        "radius": 26,
+        "raw_text": "JL",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          655,
+          1859
+        ],
+        "radius": 24,
+        "raw_text": "02S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1039,
+          1279
+        ],
+        "radius": 23,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3235,
+          1429
+        ],
+        "radius": 21,
+        "raw_text": "T11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2629,
+          2161
+        ],
+        "radius": 15,
+        "raw_text": "II",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1387,
+          865
+        ],
+        "radius": 15,
+        "raw_text": "11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3205,
+          2119
+        ],
+        "radius": 12,
+        "raw_text": "T",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          257,
+          2287
+        ],
+        "radius": 25,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2101,
+          769
+        ],
+        "radius": 18,
+        "raw_text": "M7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1635,
+          1545
+        ],
+        "radius": 15,
+        "raw_text": "1T",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          905,
+          1339
+        ],
+        "radius": 39,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3247,
+          1393
+        ],
+        "radius": 27,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          601,
+          1819
+        ],
+        "radius": 24,
+        "raw_text": "DS",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          601,
+          1090
+        ],
+        "radius": 23,
+        "raw_text": "Y",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          3145,
+          1697
+        ],
+        "radius": 22,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2671,
+          721
+        ],
+        "radius": 17,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1345,
+          1575
+        ],
+        "radius": 16,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2665,
+          779
+        ],
+        "radius": 15,
+        "raw_text": "VW",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2684,
+          1389
+        ],
+        "radius": 12,
+        "raw_text": "NN",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2623,
+          2327
+        ],
+        "radius": 26,
+        "raw_text": "_",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2623,
+          2219
+        ],
+        "radius": 19,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2159,
+          821
+        ],
+        "radius": 26,
+        "raw_text": "O1S",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          646,
+          1654
+        ],
+        "radius": 19,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2575,
+          953
+        ],
+        "radius": 19,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          2161,
+          735
+        ],
+        "radius": 16,
+        "raw_text": "HH",
+        "parsed_tag": null
+      }
+    ]
+  },
+  "free_text": {
+    "count": 22,
+    "count_per_kind": {
+      "note": 22,
+      "line_number": 0,
+      "pipe_size": 0,
+      "piping_class": 0
+    },
+    "dropped_inside_bubble": 23,
+    "regions": [
+      {
+        "text": "S 02",
+        "kind": "note",
+        "bbox": [
+          2606,
+          344,
+          2658,
+          359
+        ]
+      },
+      {
+        "text": "A",
+        "kind": "note",
+        "bbox": [
+          2564,
+          385,
+          2588,
+          395
+        ]
+      },
+      {
+        "text": "O",
+        "kind": "note",
+        "bbox": [
+          2529,
+          556,
+          2607,
+          588
+        ]
+      },
+      {
+        "text": "7",
+        "kind": "note",
+        "bbox": [
+          1633,
+          599,
+          1654,
+          609
+        ]
+      },
+      {
+        "text": "D",
+        "kind": "note",
+        "bbox": [
+          1773,
+          622,
+          1795,
+          631
+        ]
+      },
+      {
+        "text": "SP 01",
+        "kind": "note",
+        "bbox": [
+          1621,
+          654,
+          1668,
+          669
+        ]
+      },
+      {
+        "text": "C",
+        "kind": "note",
+        "bbox": [
+          3120,
+          690,
+          3157,
+          700
+        ]
+      },
+      {
+        "text": "2",
+        "kind": "note",
+        "bbox": [
+          3184,
+          691,
+          3239,
+          701
+        ]
+      },
+      {
+        "text": "2 3",
+        "kind": "note",
+        "bbox": [
+          3144,
+          1038,
+          3214,
+          1047
+        ]
+      },
+      {
+        "text": "-",
+        "kind": "note",
+        "bbox": [
+          510,
+          1102,
+          632,
+          1139
+        ]
+      },
+      {
+        "text": "2000",
+        "kind": "note",
+        "bbox": [
+          2519,
+          1142,
+          2595,
+          1153
+        ]
+      },
+      {
+        "text": "2000",
+        "kind": "note",
+        "bbox": [
+          2780,
+          1142,
+          2857,
+          1153
+        ]
+      },
+      {
+        "text": "V",
+        "kind": "note",
+        "bbox": [
+          254,
+          1145,
+          285,
+          1156
+        ]
+      },
+      {
+        "text": "3000",
+        "kind": "note",
+        "bbox": [
+          788,
+          1289,
+          819,
+          1299
+        ]
+      },
+      {
+        "text": "200",
+        "kind": "note",
+        "bbox": [
+          976,
+          1289,
+          1008,
+          1299
+        ]
+      },
+      {
+        "text": "2800",
+        "kind": "note",
+        "bbox": [
+          1086,
+          1289,
+          1117,
+          1299
+        ]
+      },
+      {
+        "text": "4",
+        "kind": "note",
+        "bbox": [
+          2335,
+          1362,
+          2429,
+          1393
+        ]
+      },
+      {
+        "text": "C",
+        "kind": "note",
+        "bbox": [
+          254,
+          1365,
+          291,
+          1375
+        ]
+      },
+      {
+        "text": "A",
+        "kind": "note",
+        "bbox": [
+          3167,
+          1403,
+          3200,
+          1413
+        ]
+      },
+      {
+        "text": "_S",
+        "kind": "note",
+        "bbox": [
+          1004,
+          1618,
+          1074,
+          1647
+        ]
+      },
+      {
+        "text": "4",
+        "kind": "note",
+        "bbox": [
+          2122,
+          1618,
+          2209,
+          1647
+        ]
+      },
+      {
+        "text": "MP OZ A",
+        "kind": "note",
+        "bbox": [
+          950,
+          1857,
+          1023,
+          1871
+        ]
+      }
+    ]
+  },
+  "lines": {
+    "total": 704,
+    "solid": 680,
+    "dashed": 24,
+    "duty_cycle_histogram": [
+      {
+        "range": [
+          0.0,
+          0.1
+        ],
+        "count": 6
+      },
+      {
+        "range": [
+          0.1,
+          0.2
+        ],
+        "count": 2
+      },
+      {
+        "range": [
+          0.2,
+          0.3
+        ],
+        "count": 1
+      },
+      {
+        "range": [
+          0.3,
+          0.4
+        ],
+        "count": 9
+      },
+      {
+        "range": [
+          0.4,
+          0.5
+        ],
+        "count": 11
+      },
+      {
+        "range": [
+          0.5,
+          0.6
+        ],
+        "count": 25
+      },
+      {
+        "range": [
+          0.6,
+          0.7
+        ],
+        "count": 30
+      },
+      {
+        "range": [
+          0.7,
+          0.8
+        ],
+        "count": 20
+      },
+      {
+        "range": [
+          0.8,
+          0.9
+        ],
+        "count": 54
+      },
+      {
+        "range": [
+          0.9,
+          1.0
+        ],
+        "count": 546
+      }
+    ],
+    "duty_cycle_peak": {
+      "range": [
+        0.9,
+        1.0
+      ],
+      "count": 546
+    }
+  }
+}

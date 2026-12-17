@@ -1,0 +1,52 @@
+# Scan2CAD Calibration Report
+
+- Pages: 1
+- Analyzed page: 1
+- DPI: 400
+- Page type: raster
+
+## Bubbles
+- Detected: 6
+- With OCR text: 6
+- Parsed tags: 6
+
+### Unparsed strings
+- None
+
+## Free text
+- Total: 3
+- Dropped inside bubbles: 17
+- note: 3
+- line_number: 0
+- pipe_size: 0
+- piping_class: 0
+
+## Lines
+- Total: 201
+- Solid: 186
+- Dashed: 15
+
+| Duty range | Count |
+|---|---:|
+| 0.0–0.1 | 0 |
+| 0.1–0.2 | 0 |
+| 0.2–0.3 | 0 |
+| 0.3–0.4 | 0 |
+| 0.4–0.5 | 0 |
+| 0.5–0.6 | 7 |
+| 0.6–0.7 | 12 |
+| 0.7–0.8 | 12 |
+| 0.8–0.9 | 19 |
+| 0.9–1.0 | 151 |
+
+- Duty histogram peak: 0.9–1.0 (count 151)
+
+## Ground-truth accuracy
+- Matched: 6
+- Missed: 0
+- Extra: 0
+- Precision: 1.000
+- Recall: 1.000
+- Matched tags: FCV-120, FT-2005, LSHH-401, PDT-900, PT-1001, TT-3002
+- Missed tags: None
+- Extra tags: None

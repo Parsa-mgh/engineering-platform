@@ -1,0 +1,210 @@
+{
+  "page_count": 1,
+  "analyzed_page": 1,
+  "dpi": 400,
+  "raster_vs_vector": "raster",
+  "bubbles": {
+    "detected": 6,
+    "with_ocr_text": 6,
+    "parsed_tags": 6,
+    "unparsed_texts": [],
+    "items": [
+      {
+        "center": [
+          3500,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "PDT-900",
+        "parsed_tag": "PDT-900"
+      },
+      {
+        "center": [
+          1100,
+          841
+        ],
+        "radius": 52,
+        "raw_text": "-FT-2005-",
+        "parsed_tag": "FT-2005"
+      },
+      {
+        "center": [
+          500,
+          841
+        ],
+        "radius": 52,
+        "raw_text": "PT-1001",
+        "parsed_tag": "PT-1001"
+      },
+      {
+        "center": [
+          2301,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "FCV-120-",
+        "parsed_tag": "FCV-120"
+      },
+      {
+        "center": [
+          2901,
+          841
+        ],
+        "radius": 53,
+        "raw_text": "TT-3002",
+        "parsed_tag": "TT-3002"
+      },
+      {
+        "center": [
+          1699,
+          841
+        ],
+        "radius": 59,
+        "raw_text": "LSHH-401",
+        "parsed_tag": "LSHH-401"
+      }
+    ]
+  },
+  "free_text": {
+    "count": 3,
+    "count_per_kind": {
+      "note": 3,
+      "line_number": 0,
+      "pipe_size": 0,
+      "piping_class": 0
+    },
+    "dropped_inside_bubble": 17,
+    "regions": [
+      {
+        "text": "VESSEL V-101",
+        "kind": "note",
+        "bbox": [
+          662,
+          2046,
+          988,
+          2080
+        ]
+      },
+      {
+        "text": "PUMP P-201",
+        "kind": "note",
+        "bbox": [
+          3303,
+          2046,
+          3584,
+          2080
+        ]
+      },
+      {
+        "text": "REVA",
+        "kind": "note",
+        "bbox": [
+          3903,
+          3074,
+          4047,
+          3110
+        ]
+      }
+    ]
+  },
+  "lines": {
+    "total": 201,
+    "solid": 186,
+    "dashed": 15,
+    "duty_cycle_histogram": [
+      {
+        "range": [
+          0.0,
+          0.1
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.1,
+          0.2
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.2,
+          0.3
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.3,
+          0.4
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.4,
+          0.5
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.5,
+          0.6
+        ],
+        "count": 7
+      },
+      {
+        "range": [
+          0.6,
+          0.7
+        ],
+        "count": 12
+      },
+      {
+        "range": [
+          0.7,
+          0.8
+        ],
+        "count": 12
+      },
+      {
+        "range": [
+          0.8,
+          0.9
+        ],
+        "count": 19
+      },
+      {
+        "range": [
+          0.9,
+          1.0
+        ],
+        "count": 151
+      }
+    ],
+    "duty_cycle_peak": {
+      "range": [
+        0.9,
+        1.0
+      ],
+      "count": 151
+    }
+  },
+  "truth": {
+    "expected": 6,
+    "predicted": 6,
+    "matched": [
+      "FCV-120",
+      "FT-2005",
+      "LSHH-401",
+      "PDT-900",
+      "PT-1001",
+      "TT-3002"
+    ],
+    "missed": [],
+    "extra": [],
+    "precision": 1.0,
+    "recall": 1.0
+  }
+}

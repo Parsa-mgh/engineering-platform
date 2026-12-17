@@ -1,0 +1,648 @@
+{
+  "page_count": 1,
+  "analyzed_page": 1,
+  "dpi": 150,
+  "raster_vs_vector": "raster",
+  "bubbles": {
+    "detected": 53,
+    "with_ocr_text": 34,
+    "parsed_tags": 0,
+    "unparsed_texts": [
+      "-2008",
+      "N",
+      "7",
+      "V7",
+      "-0-00",
+      "7",
+      "C",
+      "F",
+      "N",
+      "L",
+      "94208",
+      "-0",
+      "XN",
+      "N",
+      "-_",
+      "N",
+      "N",
+      "05",
+      "11",
+      "X",
+      "I",
+      "J",
+      "7N",
+      "NN",
+      "L",
+      "201",
+      "V",
+      "P",
+      "/",
+      "L_",
+      "1",
+      "/",
+      "-",
+      "1"
+    ],
+    "items": [
+      {
+        "center": [
+          302,
+          416
+        ],
+        "radius": 21,
+        "raw_text": "-2008",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          254,
+          430
+        ],
+        "radius": 19,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          302,
+          433
+        ],
+        "radius": 17,
+        "raw_text": "7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1419,
+          429
+        ],
+        "radius": 16,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          859,
+          416
+        ],
+        "radius": 21,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1144,
+          431
+        ],
+        "radius": 19,
+        "raw_text": "V7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          842,
+          424
+        ],
+        "radius": 21,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1135,
+          421
+        ],
+        "radius": 21,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1438,
+          416
+        ],
+        "radius": 21,
+        "raw_text": "-0-00",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          562,
+          416
+        ],
+        "radius": 21,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          556,
+          434
+        ],
+        "radius": 16,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1438,
+          433
+        ],
+        "radius": 16,
+        "raw_text": "7",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          255,
+          412
+        ],
+        "radius": 21,
+        "raw_text": "C",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1148,
+          416
+        ],
+        "radius": 21,
+        "raw_text": "F",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          857,
+          431
+        ],
+        "radius": 17,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          838,
+          407
+        ],
+        "radius": 13,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          289,
+          421
+        ],
+        "radius": 15,
+        "raw_text": "94208",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1137,
+          405
+        ],
+        "radius": 19,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1421,
+          412
+        ],
+        "radius": 19,
+        "raw_text": "-0",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          273,
+          427
+        ],
+        "radius": 16,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          549,
+          410
+        ],
+        "radius": 16,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          316,
+          411
+        ],
+        "radius": 15,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          305,
+          401
+        ],
+        "radius": 20,
+        "raw_text": "XN",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          853,
+          401
+        ],
+        "radius": 20,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          573,
+          428
+        ],
+        "radius": 15,
+        "raw_text": "-_",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1124,
+          430
+        ],
+        "radius": 12,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          727,
+          677
+        ],
+        "radius": 17,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          778,
+          656
+        ],
+        "radius": 19,
+        "raw_text": "N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          319,
+          425
+        ],
+        "radius": 13,
+        "raw_text": "05",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          245,
+          674
+        ],
+        "radius": 8,
+        "raw_text": "11",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          739,
+          722
+        ],
+        "radius": 20,
+        "raw_text": "X",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          451,
+          835
+        ],
+        "radius": 17,
+        "raw_text": "I",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          217,
+          925
+        ],
+        "radius": 8,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          185,
+          917
+        ],
+        "radius": 7,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          782,
+          722
+        ],
+        "radius": 20,
+        "raw_text": "J",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1433,
+          401
+        ],
+        "radius": 16,
+        "raw_text": "7N",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          568,
+          403
+        ],
+        "radius": 12,
+        "raw_text": "NN",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          241,
+          419
+        ],
+        "radius": 12,
+        "raw_text": "L",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          759,
+          691
+        ],
+        "radius": 8,
+        "raw_text": "201",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          727,
+          713
+        ],
+        "radius": 17,
+        "raw_text": "V",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          154,
+          907
+        ],
+        "radius": 10,
+        "raw_text": "P",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          271,
+          403
+        ],
+        "radius": 9,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          793,
+          712
+        ],
+        "radius": 19,
+        "raw_text": "/",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          291,
+          403
+        ],
+        "radius": 9,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          479,
+          613
+        ],
+        "radius": 12,
+        "raw_text": "L_",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          827,
+          425
+        ],
+        "radius": 8,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          223,
+          673
+        ],
+        "radius": 7,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          233,
+          926
+        ],
+        "radius": 6,
+        "raw_text": "1",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          1159,
+          425
+        ],
+        "radius": 8,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          169,
+          914
+        ],
+        "radius": 6,
+        "raw_text": "",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          743,
+          659
+        ],
+        "radius": 21,
+        "raw_text": "/",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          821,
+          697
+        ],
+        "radius": 9,
+        "raw_text": "-",
+        "parsed_tag": null
+      },
+      {
+        "center": [
+          871,
+          425
+        ],
+        "radius": 7,
+        "raw_text": "1",
+        "parsed_tag": null
+      }
+    ]
+  },
+  "free_text": {
+    "count": 1,
+    "count_per_kind": {
+      "note": 1,
+      "line_number": 0,
+      "pipe_size": 0,
+      "piping_class": 0
+    },
+    "dropped_inside_bubble": 4,
+    "regions": [
+      {
+        "text": "V-101",
+        "kind": "note",
+        "bbox": [
+          206,
+          667,
+          260,
+          681
+        ]
+      }
+    ]
+  },
+  "lines": {
+    "total": 160,
+    "solid": 153,
+    "dashed": 7,
+    "duty_cycle_histogram": [
+      {
+        "range": [
+          0.0,
+          0.1
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.1,
+          0.2
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.2,
+          0.3
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.3,
+          0.4
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.4,
+          0.5
+        ],
+        "count": 0
+      },
+      {
+        "range": [
+          0.5,
+          0.6
+        ],
+        "count": 7
+      },
+      {
+        "range": [
+          0.6,
+          0.7
+        ],
+        "count": 12
+      },
+      {
+        "range": [
+          0.7,
+          0.8
+        ],
+        "count": 5
+      },
+      {
+        "range": [
+          0.8,
+          0.9
+        ],
+        "count": 16
+      },
+      {
+        "range": [
+          0.9,
+          1.0
+        ],
+        "count": 120
+      }
+    ],
+    "duty_cycle_peak": {
+      "range": [
+        0.9,
+        1.0
+      ],
+      "count": 120
+    }
+  },
+  "truth": {
+    "expected": 6,
+    "predicted": 0,
+    "matched": [],
+    "missed": [
+      "FCV-120",
+      "FT-2005",
+      "LSHH-401",
+      "PDT-900",
+      "PT-1001",
+      "TT-3002"
+    ],
+    "extra": [],
+    "precision": 0.0,
+    "recall": 0.0
+  }
+}
