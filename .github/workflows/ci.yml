@@ -31,7 +31,16 @@ jobs:
           if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
             -o samples/realistic_diagrams.pdf \
             https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
-            python scripts/calibrate.py samples/realistic_diagrams.pdf --dpi 300 --out docs/calibration/ibiblio
+            python - <<'PYIB'
+          import fitz
+          source = fitz.open("samples/realistic_diagrams.pdf")
+          first_page = fitz.open()
+          first_page.insert_pdf(source, from_page=0, to_page=0)
+          first_page.save("samples/realistic_diagrams_page1.pdf")
+          first_page.close()
+          source.close()
+          PYIB
+            python scripts/calibrate.py samples/realistic_diagrams_page1.pdf --dpi 300 --out docs/calibration/ibiblio
           else
             echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
           fi
