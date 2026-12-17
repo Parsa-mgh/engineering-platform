@@ -21,7 +21,7 @@
 | `hough_blur_sigma` | 1.2 | sigma بلور پیش از Hough |
 | `ocr_window_w_factor / ocr_window_h_factor` | 4.0 / 1.2 | عرض و ارتفاع کامل crop برحسب شعاع |
 | `ocr_psm` | 7 | حالت segmentation در Tesseract |
-| `ocr_whitelist` | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/ ` بدون فاصلهٔ انتهایی | نویسه‌های مجاز OCR |
+| `ocr_whitelist` | `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/` | نویسه‌های مجاز OCR |
 
 مقادیر پیکسلی متناسب با `dpi / 300` مقیاس می‌شوند. تابع `scaled(cfg, value)` این تبدیل را انجام می‌دهد.
 
