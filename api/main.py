@@ -11,6 +11,7 @@ from core import auth, store
 import sqlite3
 from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
+from core.report import build_deliverable
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
 PDF_CONTENT_TYPE = "application/pdf"
@@ -179,6 +180,47 @@ async def diff(old_pdf: UploadFile=File(...),new_pdf: UploadFile=File(...),user:
         with open(new_path,"wb") as target: target.write(new_data)
         from scan2cad import run_diff
         return run_diff(old_path,new_path,output_dir)
+
+
+@app.post("/api/deliverable")
+async def deliverable(
+    old_pdf: UploadFile = File(...),
+    new_pdf: UploadFile = File(...),
+    template: UploadFile = File(...),
+    project: str = Form(""),
+    revision: str = Form(""),
+    author: str = Form(""),
+    user: dict = Depends(require_user),
+):
+    old_data = await _store_upload(old_pdf, ".pdf", PDF_CONTENT_TYPE, b"%PDF-")
+    new_data = await _store_upload(new_pdf, ".pdf", PDF_CONTENT_TYPE, b"%PDF-")
+    template_data = await _store_upload(template, ".xlsx", XLSX_CONTENT_TYPE, b"PK")
+    temp_dir = tempfile.mkdtemp(prefix="scan2cad_deliverable_")
+    old_path = os.path.join(temp_dir, "old.pdf")
+    new_path = os.path.join(temp_dir, "new.pdf")
+    template_path = os.path.join(temp_dir, "customer_template.xlsx")
+    output_path = os.path.join(temp_dir, "deliverable.xlsx")
+    try:
+        for path, data in ((old_path, old_data), (new_path, new_data), (template_path, template_data)):
+            with open(path, "wb") as target:
+                target.write(data)
+        from scan2cad import run_diff
+        report = run_diff(old_path, new_path, os.path.join(temp_dir, "diff"))
+        from datetime import date
+        build_deliverable(report, template_path, output_path, {
+            "PROJECT": project, "REVISION": revision, "DATE": date.today().isoformat(),
+            "AUTHOR": author, "DRAWING_NO": "",
+        })
+    except ValueError as exc:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
+    return FileResponse(
+        output_path, media_type=XLSX_CONTENT_TYPE, filename="deliverable.xlsx",
+        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
+    )
 
 @app.post("/api/template")
 async def template(template_file: UploadFile=File(...,alias="template.xlsx"),context: str=Form("{}"),user: dict = Depends(require_user)):
