@@ -17,6 +17,8 @@ export interface Revision {
   id: string; project_id: string; project_name: string; rev: string;
   pdf_sha256: string; status: "draft" | "pending" | "approved" | "rejected";
   created_at: string;
+  compared_to?: string | null;
+  compared_to_rev?: string | null;
 }
 export interface RevisionCreated { revision_id: string; summary: DiffSummary; status: "pending"; }
 export interface RevisionChange {
