@@ -34,6 +34,11 @@ class Config:
     ocr_psm: int = 7
     ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/"
 
+    # OCR crops are enlarged to this minimum height (300-DPI reference).
+    # At lower rendering DPI the target scales proportionally.
+    ocr_min_crop_height_px: float = 80.0
+    ocr_try_otsu_variant: bool = True
+
     # Free-text region detection and OCR.
     text_aspect_min: float = 1.5
     text_aspect_max: float = 12.0
