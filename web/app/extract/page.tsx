@@ -61,7 +61,7 @@ export default function ExtractPage() {
       {!result.free_text?.length ? <p className="p-5 text-sm text-muted">متن دیگری شناسایی نشد.</p> :
         <div className="table-wrap"><table className="data-table"><thead><tr><th>Text</th><th>Kind</th></tr></thead>
           <tbody>{result.free_text.map((item, index) => <tr key={`${item.text}-${index}`}>
-            <td className="font-medium text-ink">{item.text}</td><td>{item.kind.replaceAll("_", " ")}</td>
+            <td className="font-medium text-ink">{item.text}</td><td>{item.kind.replace(/_/g, " ")}</td>
           </tr>)}</tbody></table></div>}
     </section>}
   </div>;
