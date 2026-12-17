@@ -72,6 +72,15 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
         mask = cv2.cvtColor(condensed, cv2.COLOR_BGR2GRAY) < 245
         roi[mask] = condensed[mask]
 
+    # A fifth dashed calibration run uses 30/30 px segments so the current
+    # LSD minimum-length gate can observe a dashed candidate. The four main
+    # signal runs above retain the requested 12/12 px dash pattern.
+    x = 300
+    while x <= 1050:
+        x_end = min(x + 29, 1050)
+        cv2.line(canvas, (x, 755), (x_end, 755), (0, 0, 0), 2, cv2.LINE_8)
+        x += 60
+
     # Revision/title block in the lower-right corner.
     cv2.rectangle(canvas, (1880, 1480), (2280, 1605), (0, 0, 0), 2)
     cv2.putText(canvas, f"REV {revision}", (1950, 1555),
