@@ -229,6 +229,25 @@ def list_revisions(project_id):
     return [dict(row) for row in rows]
 
 
+
+def list_pending_revisions(owner_id):
+    """List only this owner's pending revisions, newest first, with change counts."""
+    init_db()
+    with _connect() as db:
+        rows = db.execute(
+            """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.created_at,
+                      COUNT(c.id) AS change_count
+               FROM revisions r
+               JOIN projects p ON p.id=r.project_id
+               LEFT JOIN changes c ON c.revision_id=r.id
+               WHERE p.owner_id=? AND r.status='pending'
+               GROUP BY r.id,r.project_id,p.name,r.rev,r.created_at
+               ORDER BY r.created_at DESC,r.id DESC""",
+            (owner_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def list_revisions_for_revision(revision_id):
     init_db()
     with _connect() as db:
