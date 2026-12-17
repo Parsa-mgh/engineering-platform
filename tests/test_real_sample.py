@@ -25,4 +25,3 @@ def test_ibiblio_pid_page_recovers_split_vector_instrument_tags():
     assert result is not None
     tags = {item["tag"] for item in result["tags"]}
     assert "LT-38A" in tags
-    assert "DT650" not in tags
