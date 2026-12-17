@@ -84,7 +84,9 @@ def _whitelist_class(raw: str, whitelist: str) -> str:
 
 
 def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
-             dpi: int = 300, ocr_mode: str = "auto") -> dict:
+             dpi: int = 300, ocr_mode: str = "auto", psm: int | None = None,
+             window_w_factor: float | None = None,
+             window_h_factor: float | None = None) -> dict:
     pages = load_page_images(pdf_path, dpi)
     selected = next((item for item in pages if item[0] == page_number), None)
     if selected is None:
@@ -105,7 +107,12 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         )
 
     gray, bw, angle = preprocess(image, dpi)
-    cfg = replace(DEFAULT, dpi=dpi)
+    cfg = replace(
+        DEFAULT, dpi=dpi,
+        **({"ocr_psm": psm} if psm is not None else {}),
+        **({"ocr_window_w_factor": window_w_factor} if window_w_factor is not None else {}),
+        **({"ocr_window_h_factor": window_h_factor} if window_h_factor is not None else {}),
+    )
     if vector is not None:
         _raw_gray, raw_bw, _raw_angle = preprocess(image, dpi, deskew_enabled=False)
         bubbles = detect_bubbles(raw_bw, cfg)
@@ -181,6 +188,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
     lines = [
         f"PDF: {pdf_path}", f"Page: {page_no} | DPI: {dpi} | raster page: {is_raster}",
         f"Deskew: {angle:.3f} degrees",
+        f"OCR settings: psm={cfg.ocr_psm}, window_w_factor={cfg.ocr_window_w_factor}, "
+        f"window_h_factor={cfg.ocr_window_h_factor}",
         f"Chosen path: {path} | Why: {reason}",
         f"Vector tags parsed: {result['vector_tag_count']}",
         "", "FIRST 30 RAW SPANS (bbox and font size in rendered pixels):",
@@ -230,8 +239,12 @@ def main(argv=None):
     parser.add_argument("--out", default="out/diag")
     parser.add_argument("--dpi", type=int, default=300)
     parser.add_argument("--ocr", choices=["auto", "tesseract", "rapid"], default="auto")
+    parser.add_argument("--psm", type=int, help="Diagnostic Tesseract PSM override")
+    parser.add_argument("--window-w-factor", type=float)
+    parser.add_argument("--window-h-factor", type=float)
     args = parser.parse_args(argv)
-    diagnose(args.pdf, args.page, args.out, args.dpi, args.ocr)
+    diagnose(args.pdf, args.page, args.out, args.dpi, args.ocr, args.psm,
+             args.window_w_factor, args.window_h_factor)
 
 
 if __name__ == "__main__":
