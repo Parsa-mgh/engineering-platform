@@ -23,9 +23,6 @@ export default function RevisionsPage() {
   const [uploadFile,setUploadFile]=useState<File|null>(null);
   const [uploadRev,setUploadRev]=useState("");
   const [uploading,setUploading]=useState(false);
-  const [uploadFile,setUploadFile]=useState<File|null>(null);
-  const [uploadRev,setUploadRev]=useState("");
-  const [uploading,setUploading]=useState(false);
   const loadProjects=useCallback(async()=>{
     try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
     catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
@@ -50,16 +47,6 @@ export default function RevisionsPage() {
     try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }
     catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}
     finally{setUploading(false);}
-  };
-  const uploadNewRevision=async()=>{
-    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
-    setUploading(true); setError("");
-    try {
-      await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim());
-      setUploadFile(null); setUploadRev("");
-      await load();
-    } catch(err) { setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود."); }
-    finally { setUploading(false); }
   };
   const decide=async(id:string,action:"approve"|"reject")=>{
     setBusy(id);
@@ -108,7 +95,6 @@ export default function RevisionsPage() {
           <h2 className="font-bold text-ink">{row.project_name} · Rev {row.rev}</h2>
           <p className="mt-1 break-all text-xs text-muted">{row.id}</p>
           <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>
-          {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
           {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
         </div><span className={"rounded-full px-3 py-1 text-xs font-bold "+(statusStyle[row.status]||statusStyle.pending)}>{row.status}</span></div>
         <p className="break-all text-xs text-muted">PDF SHA-256: {row.pdf_sha256}</p>
