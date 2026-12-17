@@ -91,7 +91,7 @@ def _make_temperature_context_pdf(path, include_unit, split_unit=False):
     page = doc.new_page(width=595, height=842)
     page.insert_text((80, 120), "DT650", fontsize=12)
     if include_unit and split_unit:
-        page.insert_text((124, 120), "o", fontsize=12)
+        page.insert_text((124, 120), "o", fontsize=12, fontname="tiro")
         page.insert_text((130, 120), "F top, 710", fontsize=12)
     elif include_unit:
         page.insert_text((124, 120), "oF", fontsize=12)
