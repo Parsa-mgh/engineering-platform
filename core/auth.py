@@ -49,3 +49,9 @@ def read_token(token):
         with store._connect() as db: row=db.execute("SELECT id AS user_id,email,api_key,created_at FROM users WHERE id=?",(user_id,)).fetchone()
         return dict(row) if row else None
     except (ValueError,TypeError): return None
+
+def get_user_by_id(user_id):
+    _ensure_users()
+    with store._connect() as db:
+        row=db.execute("SELECT id AS user_id,email FROM users WHERE id=?",(user_id,)).fetchone()
+    return dict(row) if row else None
