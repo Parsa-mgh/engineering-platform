@@ -55,7 +55,11 @@ def render_overlay(
     for tag, box in old_by_tag.items():
         if tag not in new_by_tag:
             draw(box, (0, 0, 255))
-        elif box.get("status") == "modified" or new_by_tag[tag].get("status") == "modified":
+        elif (
+            box.get("status") == "modified"
+            or new_by_tag[tag].get("status") == "modified"
+            or box["bbox"] != new_by_tag[tag]["bbox"]
+        ):
             draw(box, (0, 165, 255))
             draw(new_by_tag[tag], (0, 165, 255))
 
