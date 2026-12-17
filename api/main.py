@@ -2,12 +2,13 @@
 from __future__ import annotations
 import json, os, shutil, tempfile
 from typing import Any
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
-from core import store
+from core import auth, store
+import sqlite3
 from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
 
@@ -24,6 +25,19 @@ def startup():
 
 class ProjectCreate(BaseModel):
     name: str
+class AuthPayload(BaseModel):
+    email: str
+    password: str
+def require_user(authorization: str | None = Header(default=None), x_api_key: str | None = Header(default=None)):
+    user = auth.read_token(authorization[7:].strip()) if authorization and authorization.startswith("Bearer ") else (auth.authenticate(x_api_key.strip()) if x_api_key else None)
+    if not user: raise HTTPException(status_code=401, detail="Invalid or missing credentials")
+    return user
+def _require_project_owner(project_id: str, user: dict):
+    if not store.project_belongs_to(project_id,user["user_id"]): raise HTTPException(status_code=404,detail="Project not found")
+def _require_revision_owner(revision_id: str, user: dict):
+    revisions=store.list_revisions_for_revision(revision_id)
+    if not revisions or revisions[0]["owner_id"]!=user["user_id"]: raise HTTPException(status_code=404,detail="Revision not found")
+    return revisions[0]
 
 async def _store_upload(upload: UploadFile, extension: str, content_type: str, signature: bytes) -> bytes:
     filename = upload.filename or ""
@@ -79,19 +93,35 @@ def _notification_payload(revision_id: str):
 def health():
     return {"status":"ok","version":"0.1.0"}
 
+@app.post("/api/auth/register")
+def register(payload: AuthPayload):
+    if len(payload.password)<8: raise HTTPException(status_code=422,detail="Password must contain at least 8 characters")
+    try: return auth.create_user(payload.email,payload.password)
+    except sqlite3.IntegrityError: raise HTTPException(status_code=409,detail="Email already registered")
+@app.post("/api/auth/login")
+def login(payload: AuthPayload):
+    user=auth.get_user_by_email(payload.email)
+    if not user or not auth.verify_password(payload.password,user["pw_hash"],user["pw_salt"]): raise HTTPException(status_code=401,detail="Invalid email or password")
+    try: return {"token":auth.make_token(user["user_id"])}
+    except RuntimeError as exc: raise HTTPException(status_code=503,detail=str(exc))
+@app.get("/api/projects")
+def projects(user: dict = Depends(require_user)):
+    return store.list_projects(user["user_id"])
 @app.post("/api/projects")
-def create_project(payload: ProjectCreate):
+def create_project(payload: ProjectCreate, user: dict = Depends(require_user)):
     name=payload.name.strip()
     if not name: raise HTTPException(status_code=400,detail="Project name is required")
-    return {"project_id":store.create_project(name)}
+    return {"project_id":store.create_project(name,user["user_id"])}
 
 @app.get("/api/projects/{project_id}/revisions")
-def project_revisions(project_id: str):
+def project_revisions(project_id: str,user: dict = Depends(require_user)):
+    _require_project_owner(project_id,user)
     return store.list_revisions(project_id)
 
 @app.post("/api/revisions")
 async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=File(...),
-                          project_id: str=Form(...), rev: str=Form(...)):
+                          project_id: str=Form(...), rev: str=Form(...), user: dict = Depends(require_user)):
+    _require_project_owner(project_id,user)
     old_data=await _store_upload(old_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     new_data=await _store_upload(new_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     if not rev.strip(): raise HTTPException(status_code=400,detail="Revision is required")
@@ -106,10 +136,8 @@ async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=Fil
     return {"revision_id":revision_id,"summary":report["summary"],"status":"pending"}
 
 @app.post("/api/revisions/{revision_id}/approve")
-def approve_revision(revision_id: str):
-    revisions=store.list_revisions_for_revision(revision_id)
-    if not revisions: raise HTTPException(status_code=404,detail="Revision not found")
-    revision=revisions[0]
+def approve_revision(revision_id: str,user: dict = Depends(require_user)):
+    revision=_require_revision_owner(revision_id,user)
     if not store.set_status(revision_id,"approved"):
         raise HTTPException(status_code=404,detail="Revision not found")
     summary,diff_report=_notification_payload(revision_id)
@@ -117,17 +145,19 @@ def approve_revision(revision_id: str):
     return {"revision_id":revision_id,"status":"approved"}
 
 @app.post("/api/revisions/{revision_id}/reject")
-def reject_revision(revision_id: str):
+def reject_revision(revision_id: str,user: dict = Depends(require_user)):
+    _require_revision_owner(revision_id,user)
     if not store.set_status(revision_id,"rejected"):
         raise HTTPException(status_code=404,detail="Revision not found")
     return {"revision_id":revision_id,"status":"rejected"}
 
 @app.get("/api/revisions/{revision_id}/changes")
-def revision_changes(revision_id: str):
+def revision_changes(revision_id: str,user: dict = Depends(require_user)):
+    _require_revision_owner(revision_id,user)
     return store.get_changes(revision_id)
 
 @app.post("/api/extract")
-async def extract(file: UploadFile=File(...)):
+async def extract(file: UploadFile=File(...),user: dict = Depends(require_user)):
     data=await _store_upload(file,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     with tempfile.TemporaryDirectory(prefix="scan2cad_api_extract_") as temp_dir:
         pdf_path=os.path.join(temp_dir,"input.pdf"); output_dir=os.path.join(temp_dir,"output")
@@ -139,7 +169,7 @@ async def extract(file: UploadFile=File(...)):
         return {"tags":tags,"tag_count":len(tags),"free_text":free_text}
 
 @app.post("/api/diff")
-async def diff(old_pdf: UploadFile=File(...),new_pdf: UploadFile=File(...)):
+async def diff(old_pdf: UploadFile=File(...),new_pdf: UploadFile=File(...),user: dict = Depends(require_user)):
     old_data=await _store_upload(old_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     new_data=await _store_upload(new_pdf,".pdf",PDF_CONTENT_TYPE,b"%PDF-")
     with tempfile.TemporaryDirectory(prefix="scan2cad_api_diff_") as temp_dir:
@@ -151,7 +181,7 @@ async def diff(old_pdf: UploadFile=File(...),new_pdf: UploadFile=File(...)):
         return run_diff(old_path,new_path,output_dir)
 
 @app.post("/api/template")
-async def template(template_file: UploadFile=File(...,alias="template.xlsx"),context: str=Form("{}")):
+async def template(template_file: UploadFile=File(...,alias="template.xlsx"),context: str=Form("{}"),user: dict = Depends(require_user)):
     data=await _store_upload(template_file,".xlsx",XLSX_CONTENT_TYPE,b"PK")
     try: context_data: Any=json.loads(context)
     except (TypeError,json.JSONDecodeError): raise HTTPException(status_code=400,detail="context must be valid JSON")
@@ -168,7 +198,7 @@ async def template(template_file: UploadFile=File(...,alias="template.xlsx"),con
         background=BackgroundTask(shutil.rmtree,temp_dir,ignore_errors=True))
 
 @app.get("/api/template/default")
-def default_template():
+def default_template(user: dict = Depends(require_user)):
     temp_dir=tempfile.mkdtemp(prefix="scan2cad_api_default_template_")
     output_path=os.path.join(temp_dir,"pid_template.xlsx")
     try: build_default_template(output_path)
