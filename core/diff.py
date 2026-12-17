@@ -25,7 +25,11 @@ def _tag_key(record: dict) -> str:
 def _index_tags(tags: list[dict]) -> dict[str, dict]:
     """Build a stable tag index without changing the caller's records."""
     indexed: dict[str, dict] = {}
-    for record in sorted(tags, key=lambda item: (_tag_key(item), repr(sorted(item.items())))):
+    def stable_record_key(record: dict) -> tuple[str, str]:
+        canonical = sorted((str(key), repr(value)) for key, value in record.items())
+        return _tag_key(record), repr(canonical)
+
+    for record in sorted(tags, key=stable_record_key):
         indexed[_tag_key(record)] = record
     return indexed
 
