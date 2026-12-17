@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import List, Optional, Tuple
+import shlex
 
 import cv2
 import numpy as np
@@ -42,7 +43,7 @@ class OcrEngine:
             import pytesseract
             selected_psm = self.cfg.ocr_psm if psm is None else psm
             selected_whitelist = self.cfg.ocr_whitelist if whitelist is None else whitelist
-            config = f"--psm {selected_psm} -c tessedit_char_whitelist={selected_whitelist}"
+            config = f"--psm {selected_psm} -c {shlex.quote('tessedit_char_whitelist=' + selected_whitelist)}"
             txt = pytesseract.image_to_string(crop, config=config).strip()
             return (txt if preserve_spaces else txt.replace(" ", "")), 0.75 if txt else 0.0
         res, _ = self._rapid(crop)
