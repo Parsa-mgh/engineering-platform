@@ -4,17 +4,17 @@
 
 | پارامتر | مقدار فعلی | محل |
 |---|---:|---|
-| شعاع حباب Hough | حداقل `11×DPI/300`، حداکثر `45×DPI/300` پیکسل | `scan2cad.py:234-235`؛ آینه: `core/bubbles.py:16` |
-| فاصله مراکز حباب | `28×DPI/300` پیکسل | `scan2cad.py:232`؛ آینه: `core/bubbles.py:14` |
-| Hough: `dp / param1 / param2` | `1.2 / 120 / 26×DPI/300` | `scan2cad.py:230-233`؛ آینه: `core/bubbles.py:12-16` |
+| شعاع حباب Hough | حداقل `11×DPI/300`، حداکثر `45×DPI/300` پیکسل | `scan2cad.py:235-236`؛ آینه: `core/bubbles.py:16` |
+| فاصله مراکز حباب | `28×DPI/300` پیکسل | `scan2cad.py:233`؛ آینه: `core/bubbles.py:14` |
+| Hough: `dp / param1 / param2` | `1.2 / 120 / 26×DPI/300` | `scan2cad.py:231-234`؛ آینه: `core/bubbles.py:12-16` |
 | حداقل طول کاندید LSD | `15×DPI/300` پیکسل | `scan2cad.py:154` |
-| تلورانس ادغام خطوط | `4×DPI/300` پیکسل؛ فاصله طولی کمتر از `12×tol` | `scan2cad.py:165,208` |
+| تلورانس ادغام خطوط | `4×DPI/300` پیکسل؛ فاصله طولی کمتر از `12×tol` | `scan2cad.py:166,209` |
 | حداقل طول طبقه‌بندی dashed | `25×DPI/300` پیکسل | `core/lines.py:89` |
 | پنجره نمونه‌برداری duty | `200` نقطه در طول خط | `core/lines.py:98` |
 | بازه duty مجاز dashed | `0.15 تا 0.75` | `core/lines.py:110` |
 | حداقل run روشن | `3` شروع run | `core/lines.py:109-110` |
-| OCR: PSM و whitelist | `--psm 7`؛ `A-Z, 0-9, -_/` | `scan2cad.py:294`؛ آینه: `core/ocr.py:38` |
-| پنجره crop متن حباب | عرض `4r` و ارتفاع `1.2r` | `scan2cad.py:329-333` |
+| OCR: PSM و whitelist | `--psm 7`؛ `A-Z, 0-9, -_/` | `scan2cad.py:295`؛ آینه: `core/ocr.py:38` |
+| پنجره crop متن حباب | عرض `4r` و ارتفاع `1.2r` | `scan2cad.py:330-334` |
 | regex تگ | واحد اختیاری ۱–۳ رقم؛ ۲–۵ حرف؛ loop با ۲–۵ رقم؛ پسوند اختیاری یک حرف | `scan2cad.py:50-52`؛ آینه: `core/isa.py:7-8` |
 
 ## روش تنظیم روی نقشه واقعی
