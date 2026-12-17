@@ -27,6 +27,7 @@ from core.notify import load_config_from_env, notify_all
 from core.ocr import OcrEngine, extract_tags
 from core.overlay import render_overlay
 from core.preprocess import preprocess
+from core.report import build_deliverable
 from core.text import extract_free_text
 from core.vector_text import extract_vector_text
 
@@ -267,11 +268,21 @@ def main(argv=None):
         parser.add_argument("--notify", action="store_true")
         parser.add_argument("--project", default="P&ID")
         parser.add_argument("--revision", default="Unknown")
+        parser.add_argument("--author", default="")
+        parser.add_argument("--drawing-no", default="")
+        parser.add_argument("--deliverable", help="Customer .xlsx template for a company report")
         parser.add_argument("--dry-run", action="store_true")
         _add_config_arguments(parser)
         args = parser.parse_args(argv)
         cfg = _config_from_args(args)
         report = run_diff(args.old_pdf, args.new_pdf, args.out, args.dpi, args.ocr, cfg)
+        if args.deliverable:
+            output_path = os.path.join(args.out, "deliverable.xlsx")
+            build_deliverable(report, args.deliverable, output_path, {
+                "PROJECT": args.project, "REVISION": args.revision,
+                "AUTHOR": args.author, "DRAWING_NO": args.drawing_no,
+            })
+            print(f"   - {output_path}")
         if args.notify:
             notify_cfg = load_config_from_env()
             if args.dry_run:
