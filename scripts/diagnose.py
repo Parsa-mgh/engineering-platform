@@ -86,7 +86,8 @@ def _whitelist_class(raw: str, whitelist: str) -> str:
 def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
              dpi: int = 300, ocr_mode: str = "auto", psm: int | None = None,
              window_w_factor: float | None = None,
-             window_h_factor: float | None = None) -> dict:
+             window_h_factor: float | None = None,
+             upscale_factor: float = 1.0) -> dict:
     pages = load_page_images(pdf_path, dpi)
     selected = next((item for item in pages if item[0] == page_number), None)
     if selected is None:
@@ -134,6 +135,11 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         x1, x2 = max(0, x - half_w), min(gray.shape[1], x + half_w)
         y1, y2 = max(0, y - half_h), min(gray.shape[0], y + half_h)
         crop = gray[y1:y2, x1:x2]
+        if upscale_factor != 1.0 and crop.size:
+            crop = cv2.resize(
+                crop, None, fx=upscale_factor, fy=upscale_factor,
+                interpolation=cv2.INTER_CUBIC,
+            )
         raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
         whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" and index < 10 else ""
         vector_hits = []
@@ -218,7 +224,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"PDF: {pdf_path}", f"Page: {page_no} | DPI: {dpi} | raster page: {is_raster}",
         f"Deskew: {angle:.3f} degrees",
         f"OCR settings: psm={cfg.ocr_psm}, window_w_factor={cfg.ocr_window_w_factor}, "
-        f"window_h_factor={cfg.ocr_window_h_factor}",
+        f"window_h_factor={cfg.ocr_window_h_factor}, upscale_factor={upscale_factor}",
         f"Chosen path: {path} | Why: {reason}",
         f"Vector tags parsed: {result['vector_tag_count']}",
         "", "FIRST 30 RAW SPANS (bbox and font size in rendered pixels):",
@@ -280,9 +286,10 @@ def main(argv=None):
     parser.add_argument("--psm", type=int, help="Diagnostic Tesseract PSM override")
     parser.add_argument("--window-w-factor", type=float)
     parser.add_argument("--window-h-factor", type=float)
+    parser.add_argument("--upscale-factor", type=float, default=1.0)
     args = parser.parse_args(argv)
     diagnose(args.pdf, args.page, args.out, args.dpi, args.ocr, args.psm,
-             args.window_w_factor, args.window_h_factor)
+             args.window_w_factor, args.window_h_factor, args.upscale_factor)
 
 
 if __name__ == "__main__":
