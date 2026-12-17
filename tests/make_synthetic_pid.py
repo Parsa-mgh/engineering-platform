@@ -54,32 +54,15 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
     for (cx, cy), tag in zip(centers, tags):
         cv2.circle(canvas, (cx, cy), 28, (0, 0, 0), 2, cv2.LINE_AA)
         font = cv2.FONT_HERSHEY_SIMPLEX
-        scale, thickness = 0.5, 1
+        scale, thickness = 0.65, 1
         (text_w, text_h), baseline = cv2.getTextSize(tag, font, scale, thickness)
-        # cv2.putText at 0.5 is retained, then the glyph run is condensed
-        # horizontally to fit the 56-px bubble's OCR-safe interior.
+        # A white text knockout prevents the bubble outline crossing the glyphs.
         text_patch = np.full((text_h + baseline + 2, text_w + 2, 3), 255, dtype=np.uint8)
         cv2.putText(text_patch, tag, (1, text_h + 1), font, scale,
                     (0, 0, 0), thickness, cv2.LINE_AA)
-        max_text_width = 42
-        condensed = cv2.resize(
-            text_patch, (max_text_width, text_patch.shape[0]),
-            interpolation=cv2.INTER_AREA,
-        )
-        y0 = cy - condensed.shape[0] // 2
-        x0 = cx - condensed.shape[1] // 2
-        roi = canvas[y0:y0 + condensed.shape[0], x0:x0 + condensed.shape[1]]
-        mask = cv2.cvtColor(condensed, cv2.COLOR_BGR2GRAY) < 245
-        roi[mask] = condensed[mask]
-
-    # A fifth dashed calibration run uses 30/30 px segments so the current
-    # LSD minimum-length gate can observe a dashed candidate. The four main
-    # signal runs above retain the requested 12/12 px dash pattern.
-    x = 300
-    while x <= 1050:
-        x_end = min(x + 29, 1050)
-        cv2.line(canvas, (x, 755), (x_end, 755), (0, 0, 0), 2, cv2.LINE_8)
-        x += 60
+        y0 = cy - text_patch.shape[0] // 2
+        x0 = cx - text_patch.shape[1] // 2
+        canvas[y0:y0 + text_patch.shape[0], x0:x0 + text_patch.shape[1]] = text_patch
 
     # Revision/title block in the lower-right corner.
     cv2.rectangle(canvas, (1880, 1480), (2280, 1605), (0, 0, 0), 2)
