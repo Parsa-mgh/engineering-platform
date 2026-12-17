@@ -81,6 +81,16 @@ def _decode(value):
     try: return json.loads(value)
     except (TypeError,json.JSONDecodeError): return value
 
+
+def _persist_revision_overlay(revision_id: str, report: dict, output_dir: str, storage_dir: str):
+    summary = report.get("summary") or {}
+    if int(summary.get("total_changes", 0) or 0) <= 0:
+        return None
+    overlay_source = os.path.join(output_dir, "overlay_p1.png")
+    if not os.path.isfile(overlay_source):
+        return None
+    return store.save_overlay(revision_id, overlay_source, storage_dir)
+
 def _notification_payload(revision_id: str):
     rows=store.get_changes(revision_id)
     grouped={}
@@ -189,6 +199,7 @@ async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=Fil
         revision_id=store.add_revision(project_id,rev.strip(),store.sha256_file(new_path),_change_rows(report))
         storage_dir=os.getenv("PID_STORAGE_DIR","./data/pdfs")
         store.save_pdf(revision_id,new_path,storage_dir)
+        _persist_revision_overlay(revision_id,report,output_dir,storage_dir)
     return {"revision_id":revision_id,"summary":report["summary"],"status":"pending"}
 
 
@@ -217,13 +228,15 @@ async def create_project_revision(
         with open(new_path,"wb") as target:
             target.write(new_data)
         from scan2cad import run_diff
-        report = run_diff(previous_path,new_path,os.path.join(temp_dir,"output"))
+        output_dir = os.path.join(temp_dir,"output")
+        report = run_diff(previous_path,new_path,output_dir)
         revision_id = store.add_revision(
             project_id,rev.strip(),store.sha256_file(new_path),_change_rows(report),
             compared_to=previous["id"],
         )
         storage_dir = os.getenv("PID_STORAGE_DIR","./data/pdfs")
-        stored_path = store.save_pdf(revision_id,new_path,storage_dir)
+        store.save_pdf(revision_id,new_path,storage_dir)
+        _persist_revision_overlay(revision_id,report,output_dir,storage_dir)
     return {
         "revision_id": revision_id,
         "summary": report["summary"],
@@ -246,6 +259,15 @@ def reject_revision(revision_id: str,user: dict = Depends(require_user)):
     if not store.set_status(revision_id,"rejected",user["user_id"]):
         raise HTTPException(status_code=404,detail="Revision not found")
     return {"revision_id":revision_id,"status":"rejected"}
+
+
+@app.get("/api/revisions/{revision_id}/overlay")
+def revision_overlay(revision_id: str,user: dict = Depends(require_user)):
+    _require_revision_owner(revision_id,user)
+    overlay_path = store.get_overlay_path(revision_id)
+    if not overlay_path or not os.path.isfile(overlay_path):
+        raise HTTPException(status_code=404,detail="Revision overlay not found")
+    return FileResponse(overlay_path,media_type="image/png",filename=f"{revision_id}_overlay.png")
 
 @app.get("/api/revisions/{revision_id}/changes")
 def revision_changes(revision_id: str,user: dict = Depends(require_user)):
