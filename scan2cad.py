@@ -151,7 +151,7 @@ def preprocess(img: np.ndarray, dpi: int) -> Tuple[np.ndarray, np.ndarray, float
 
 def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
     scale = dpi / BASE_DPI
-    min_len = int(8 * scale)
+    min_len = int(15 * scale)
     lsd = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD)
     lines = lsd.detect(bw)[0]
     result = []
