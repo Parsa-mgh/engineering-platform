@@ -84,7 +84,7 @@ def calibrate(
         _raw_gray, raw_bw, _raw_angle = preprocess(image, dpi, deskew_enabled=False)
         bubbles = detect_bubbles(raw_bw, cfg)
         vector = extract_vector_text(
-            pdf_path, page_index=page_no - 1, dpi=dpi, bubble_boxes=bubbles
+            pdf_path, page_index=page_no - 1, dpi=dpi, bubble_boxes=bubbles or None
         )
     else:
         bubbles = detect_bubbles(bw, cfg)
