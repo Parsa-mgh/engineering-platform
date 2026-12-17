@@ -40,7 +40,7 @@ class Config:
     text_height_min_px: float = 8.0
     text_height_max_px: float = 40.0
     text_area_min_px: float = 6.0
-    text_area_max_ratio: float = 0.5
+    text_area_max_ratio: float = 0.95
     text_merge_gap_factor: float = 1.5
     text_baseline_tolerance_factor: float = 0.5
     text_ocr_padding_factor: float = 0.15
