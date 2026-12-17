@@ -73,9 +73,9 @@ def _whitelist_class(raw: str, whitelist: str) -> str:
     """Classify a raw OCR result independently of Tesseract's whitelist pass."""
     if not raw:
         return "empty"
-    if parse_tag(raw) is not None and all(ch.upper() in whitelist for ch in raw if not ch.isspace()):
+    if parse_tag(raw) is not None and all(ch in whitelist for ch in raw):
         return "pass"
-    allowed = all(ch.upper() in whitelist for ch in raw if not ch.isspace())
+    allowed = all(ch in whitelist for ch in raw)
     if not allowed and parse_tag(raw) is not None:
         return "whitelist_only"
     if not allowed:
@@ -146,6 +146,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "bubble_bbox": [x-radius, y-radius, x+radius, y+radius],
             "window_bbox": [x1, y1, x2, y2],
             "window_size": [x2-x1, y2-y1],
+            "window_center_offset": [round((x1+x2)/2-x, 2), round((y1+y2)/2-y, 2)],
             "raw_ocr": raw_ocr, "whitelist_ocr": whitelist_ocr,
             "whitelist_class": category,
             "vector_text": vector_hits,
@@ -200,6 +201,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         lines.append(
             f"{row['index']:02d}. bubble_bbox={row['bubble_bbox']} "
             f"window_bbox={row['window_bbox']} size={row['window_size']} "
+            f"window_center_offset={row['window_center_offset']} "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"class={row['whitelist_class']} regex_pass={row['regex_pass']}"
         )
