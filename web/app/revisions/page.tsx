@@ -19,7 +19,13 @@ export default function RevisionsPage() {
   const [error,setError]=useState("");
   const [authenticated,setAuthenticated]=useState(false);
   const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");\n  const [uploadFile,setUploadFile]=useState<File|null>(null);\n  const [uploadRev,setUploadRev]=useState("");\n  const [uploading,setUploading]=useState(false);
+  const [password,setPassword]=useState("");
+  const [uploadFile,setUploadFile]=useState<File|null>(null);
+  const [uploadRev,setUploadRev]=useState("");
+  const [uploading,setUploading]=useState(false);
+  const [uploadFile,setUploadFile]=useState<File|null>(null);
+  const [uploadRev,setUploadRev]=useState("");
+  const [uploading,setUploading]=useState(false);
   const loadProjects=useCallback(async()=>{
     try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
     catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
@@ -38,7 +44,24 @@ export default function RevisionsPage() {
       catch(err){setError(err instanceof Error?err.message:"دریافت تغییرات ناموفق بود.");}
     }
   };
-  const uploadNewRevision=async()=>{\n    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;\n    setUploading(true); setError("");\n    try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }\n    catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}\n    finally{setUploading(false);}\n  };\n  const decide=async(id:string,action:"approve"|"reject")=>{
+  const uploadNewRevision=async()=>{
+    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
+    setUploading(true); setError("");
+    try { await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim()); setUploadFile(null); setUploadRev(""); await load(); }
+    catch(err){setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود.");}
+    finally{setUploading(false);}
+  };
+  const uploadNewRevision=async()=>{
+    if(!projectId.trim() || !uploadFile || !uploadRev.trim()) return;
+    setUploading(true); setError("");
+    try {
+      await createProjectRevision(projectId.trim(),uploadFile,uploadRev.trim());
+      setUploadFile(null); setUploadRev("");
+      await load();
+    } catch(err) { setError(err instanceof Error?err.message:"ثبت بازنگری جدید ناموفق بود."); }
+    finally { setUploading(false); }
+  };
+  const decide=async(id:string,action:"approve"|"reject")=>{
     setBusy(id);
     try { await postRevisionStatus(id,action); await load(); }
     catch(err){setError(err instanceof Error?err.message:"ثبت تصمیم ناموفق بود.");}
@@ -70,12 +93,23 @@ export default function RevisionsPage() {
     </div>
     {authenticated && <button className="text-xs text-muted underline" onClick={()=>{clearAuthToken();setAuthenticated(false);setProjects([]);setRows([]);}}>Logout</button>}
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+    {projectId && authenticated && <div className="panel space-y-3 p-5">
+      <h2 className="font-semibold text-ink">Upload new revision</h2>
+      <p className="text-sm text-muted">فقط PDF جدید را انتخاب کنید؛ مقایسه با آخرین بازنگری تأییدشده انجام می‌شود.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="rounded-lg border border-line px-3 py-2" value={uploadRev} onChange={event=>setUploadRev(event.target.value)} placeholder="Revision (e.g. C)" />
+        <input className="rounded-lg border border-line px-3 py-2" type="file" accept="application/pdf,.pdf" onChange={event=>setUploadFile(event.target.files?.[0]??null)} />
+      </div>
+      <button className="primary-button" disabled={uploading || !uploadFile || !uploadRev.trim()} onClick={()=>void uploadNewRevision()}>{uploading?"Uploading...":"Upload new revision"}</button>
+    </div>}
     {!rows.length ? <div className="panel p-6 text-sm text-muted">بازنگری‌ای برای این پروژه پیدا نشد.</div> :
       <div className="space-y-4">{rows.map(row=><article className="panel space-y-4 p-5" key={row.id}>
         <div className="flex flex-wrap items-start justify-between gap-3"><div>
           <h2 className="font-bold text-ink">{row.project_name} · Rev {row.rev}</h2>
           <p className="mt-1 break-all text-xs text-muted">{row.id}</p>
-          <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>\n          {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
+          <p className="mt-1 text-xs text-muted">{new Date(row.created_at).toLocaleString()}</p>
+          {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
+          {row.compared_to_rev && <p className="mt-1 text-xs font-medium text-accent">compared to rev {row.compared_to_rev}</p>}
         </div><span className={"rounded-full px-3 py-1 text-xs font-bold "+(statusStyle[row.status]||statusStyle.pending)}>{row.status}</span></div>
         <p className="break-all text-xs text-muted">PDF SHA-256: {row.pdf_sha256}</p>
         <div className="flex flex-wrap gap-2">
