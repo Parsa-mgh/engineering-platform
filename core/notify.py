@@ -89,7 +89,7 @@ def build_message(summary: dict, diff: dict, project: str, revision: str, messag
     body = "\n".join(lines)
     if message_type == "review_requested":
         subject = f"[REVIEW] {subject}"
-        body = f"REVIEW REQUESTED: approval is required for this revision.\\n\\n{body}"
+        body = f"REVIEW REQUESTED: approval is required for this revision.\n\n{body}"
     return subject, body
 
 
