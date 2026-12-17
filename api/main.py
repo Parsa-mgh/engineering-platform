@@ -2,27 +2,36 @@
 from __future__ import annotations
 import json, os, shutil, tempfile
 from typing import Any
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, Depends
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
-from core import auth, store
+from core import auth, store, ratelimit
 import sqlite3
 from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
 from core.report import build_deliverable
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
+LOGIN_RATE_LIMIT = 5
+LOGIN_RATE_WINDOW_SEC = 300
+REGISTER_RATE_LIMIT = 10
+REGISTER_RATE_WINDOW_SEC = 3600
 PDF_CONTENT_TYPE = "application/pdf"
 XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+def _cors_origins() -> list[str]:
+    configured = os.getenv("PID_CORS_ORIGINS", "http://localhost:3000")
+    return [origin.strip() for origin in configured.split(",") if origin.strip()]
+
 app = FastAPI(title="Scan2CAD API", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],
+app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(),
     allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
 @app.on_event("startup")
 def startup():
     store.init_db()
+    ratelimit.reset()
 
 class ProjectCreate(BaseModel):
     name: str
@@ -95,12 +104,22 @@ def health():
     return {"status":"ok","version":"0.1.0"}
 
 @app.post("/api/auth/register")
-def register(payload: AuthPayload):
+def register(payload: AuthPayload, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    rate_key = f"register:{client_ip}"
+    if not ratelimit.allow(rate_key, REGISTER_RATE_LIMIT, REGISTER_RATE_WINDOW_SEC):
+        raise HTTPException(status_code=429, detail="Too many registration attempts",
+                            headers={"Retry-After": str(ratelimit.retry_after(rate_key, REGISTER_RATE_WINDOW_SEC))})
     if len(payload.password)<8: raise HTTPException(status_code=422,detail="Password must contain at least 8 characters")
     try: return auth.create_user(payload.email,payload.password)
     except sqlite3.IntegrityError: raise HTTPException(status_code=409,detail="Email already registered")
 @app.post("/api/auth/login")
-def login(payload: AuthPayload):
+def login(payload: AuthPayload, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    rate_key = f"login:{client_ip}:{payload.email.lower().strip()}"
+    if not ratelimit.allow(rate_key, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_SEC):
+        raise HTTPException(status_code=429, detail="Too many login attempts",
+                            headers={"Retry-After": str(ratelimit.retry_after(rate_key, LOGIN_RATE_WINDOW_SEC))})
     user=auth.get_user_by_email(payload.email)
     if not user or not auth.verify_password(payload.password,user["pw_hash"],user["pw_salt"]): raise HTTPException(status_code=401,detail="Invalid email or password")
     try: return {"token":auth.make_token(user["user_id"])}
