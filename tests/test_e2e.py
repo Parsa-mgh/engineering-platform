@@ -13,7 +13,7 @@ from tests.make_synthetic_pid import make_pid
 @pytest.mark.slow
 def test_scanned_pid_extract_and_revision_diff(tmp_path):
     tags_a = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
-    tags_b = ["PT-1001", "FT-2005", "LSHH-401", "FCV-121", "TT-3002", "PDT-900"]
+    tags_b = ["PT-1001", "FT-2005", "LSHH-401", "FCV-121", "TT-3002", "PDT-900", "AIT-777"]
 
     pdf_a = make_pid(str(tmp_path / "revision_a.pdf"), tags_a, revision="A")
     pdf_b = make_pid(str(tmp_path / "revision_b.pdf"), tags_b, revision="B")
