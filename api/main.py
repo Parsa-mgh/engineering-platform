@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from core.template import fill_template
+from core.template import build_default_template, fill_template
 
 MAX_FILE_SIZE = 50 * 1024 * 1024
 PDF_CONTENT_TYPE = "application/pdf"
@@ -109,5 +109,23 @@ async def template(
         output_path,
         media_type=XLSX_CONTENT_TYPE,
         filename="filled_template.xlsx",
+        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
+    )
+
+
+@app.get("/api/template/default")
+def default_template():
+    """Generate and return the standard customer workbook."""
+    temp_dir = tempfile.mkdtemp(prefix="scan2cad_api_default_template_")
+    output_path = os.path.join(temp_dir, "pid_template.xlsx")
+    try:
+        build_default_template(output_path)
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
+    return FileResponse(
+        output_path,
+        media_type=XLSX_CONTENT_TYPE,
+        filename="pid_template.xlsx",
         background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
     )
