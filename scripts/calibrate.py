@@ -110,10 +110,13 @@ def calibrate(
             hh = int(radius * cfg.ocr_window_h_factor / 2)
             crop = gray[max(0, y-hh):min(gray.shape[0], y+hh),
                         max(0, x-hw):min(gray.shape[1], x+hw)]
-            raw, confidence = engine.read(crop)
-            parsed = parse_tag(raw)
+            raw, confidence, parsed, variant = engine.read_tag(crop)
+            variants, scale_factor = engine.prepare_tag_crop(crop)
             row = {"center": [x, y], "radius": radius, "raw_text": raw,
-                   "parsed_tag": parsed["tag"] if parsed else None}
+                   "parsed_tag": parsed["tag"] if parsed else None,
+                   "crop_size": [int(crop.shape[1]), int(crop.shape[0])],
+                   "upscale_factor": round(scale_factor, 3),
+                   "ocr_variant": variant}
             bubble_rows.append(row)
             if parsed:
                 tag_rows.append(row)
@@ -187,7 +190,10 @@ def calibrate(
         f"- Tag source: {tag_source}",
         f"- Vector spans: {len(vector['spans']) if vector is not None else 0}",
         f"- With OCR text: {report['bubbles']['with_ocr_text']}",
-        f"- Parsed tags: {len(tag_rows)}", "",
+        f"- Parsed tags: {len(tag_rows)}",
+        f"- OCR crop target height (300-DPI reference): {cfg.ocr_min_crop_height_px:.0f}px",
+        f"- OCR PSM: {cfg.ocr_psm}",
+        f"- OCR variants: upscaled raw, then Otsu-binarized upscaled (first valid tag wins)", "",
         "### Unparsed strings",
     ]
     md.extend([f"- `{value}`" for value in report["bubbles"]["unparsed_texts"]] or ["- None"])
