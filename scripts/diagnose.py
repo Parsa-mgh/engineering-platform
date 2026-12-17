@@ -128,7 +128,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         y1, y2 = max(0, y - half_h), min(gray.shape[0], y + half_h)
         crop = gray[y1:y2, x1:x2]
         raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
-        whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
+        whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" and index < 10 else ""
         vector_hits = []
         for span in spans:
             sx1, sy1, sx2, sy2 = span["bbox"]
