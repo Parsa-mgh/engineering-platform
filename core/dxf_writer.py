@@ -17,6 +17,7 @@ def build_dxf(page_data: List[dict], out_path: str, px_to_mm: float = 0.0847):
     """px_to_mm: در DPI=300 هر پیکسل ≈ 0.0847 میلی‌متر (A1 در مقیاس واقعی)."""
     doc = ezdxf.new("R2010", setup=True)
     doc.header["$INSUNITS"] = 4  # میلی‌متر
+    assert "DASHED" in doc.linetypes
     for name, color in LAYERS.items():
         if name not in doc.layers:
             doc.layers.add(name, color=color)
@@ -27,8 +28,20 @@ def build_dxf(page_data: List[dict], out_path: str, px_to_mm: float = 0.0847):
         def P(x, y):
             return (ox + x * px_to_mm, oy - y * px_to_mm)  # Y معکوس (تصویر→CAD)
 
-        for (x1, y1, x2, y2) in pg["lines"]:
-            msp.add_line(P(x1, y1), P(x2, y2), dxfattribs={"layer": "PIPING_PROCESS"})
+        for line in pg["lines"]:
+            if isinstance(line, dict):
+                x1, y1 = line["x1"], line["y1"]
+                x2, y2 = line["x2"], line["y2"]
+                kind = line.get("kind", "solid")
+            else:
+                x1, y1, x2, y2 = line
+                kind = "solid"
+
+            if kind == "dashed":
+                attribs = {"layer": "INSTRUMENT_SIGNALS", "linetype": "DASHED"}
+            else:
+                attribs = {"layer": "PIPING_PROCESS"}
+            msp.add_line(P(x1, y1), P(x2, y2), dxfattribs=attribs)
         for (x, y, r) in pg["bubbles"]:
             msp.add_circle(P(x, y), r * px_to_mm, dxfattribs={"layer": "INSTRUMENT_BUBBLES"})
         for (x1, y1, x2, y2) in pg["rects"]:
@@ -57,8 +70,20 @@ def build_dxf(page_data: List[dict], out_path: str, px_to_mm: float = 0.0847):
         def P(x, y):
             return (ox + x * px_to_mm, oy - y * px_to_mm)  # Y معکوس (تصویر→CAD)
 
-        for (x1, y1, x2, y2) in pg["lines"]:
-            msp.add_line(P(x1, y1), P(x2, y2), dxfattribs={"layer": "PIPING_PROCESS"})
+        for line in pg["lines"]:
+            if isinstance(line, dict):
+                x1, y1 = line["x1"], line["y1"]
+                x2, y2 = line["x2"], line["y2"]
+                kind = line.get("kind", "solid")
+            else:
+                x1, y1, x2, y2 = line
+                kind = "solid"
+
+            if kind == "dashed":
+                attribs = {"layer": "INSTRUMENT_SIGNALS", "linetype": "DASHED"}
+            else:
+                attribs = {"layer": "PIPING_PROCESS"}
+            msp.add_line(P(x1, y1), P(x2, y2), dxfattribs=attribs)
         for (x, y, r) in pg["bubbles"]:
             msp.add_circle(P(x, y), r * px_to_mm, dxfattribs={"layer": "INSTRUMENT_BUBBLES"})
         for (x1, y1, x2, y2) in pg["rects"]:

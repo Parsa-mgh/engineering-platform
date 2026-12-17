@@ -35,6 +35,9 @@ import numpy as np
 import ezdxf
 import fitz  # PyMuPDF
 
+from core.lines import classify_lines
+from core.dxf_writer import build_dxf as build_core_dxf
+
 # ----------------------------------------------------------------------------
 # 1) تنظیمات و الگوها
 # ----------------------------------------------------------------------------
@@ -388,13 +391,14 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto"):
     for page_no, img, is_raster in pages:
         gray, bw, angle = preprocess(img, dpi)
         lines = detect_lines(bw, dpi)
+        classified_lines = classify_lines(bw, lines, dpi)
         bubbles = detect_bubbles(bw, dpi)
         rects = detect_rects(bw, dpi)
         tags = extract_tags(gray, bubbles, ocr, page_no)
 
         page_data.append({
             "page": page_no, "offset": (offset_x, 0.0),
-            "lines": lines, "bubbles": bubbles, "rects": rects,
+            "lines": classified_lines, "bubbles": bubbles, "rects": rects,
             "tags": [asdict(t) for t in tags],
             "is_raster": is_raster, "deskew_deg": round(angle, 2),
         })
@@ -405,7 +409,7 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto"):
               f"حباب={len(bubbles)} | تگ معتبر={len(tags)} | چرخش={angle:.2f}°")
 
     dxf_path = os.path.join(out_dir, "output_layered.dxf")
-    build_dxf(page_data, dxf_path)
+    build_core_dxf(page_data, dxf_path)
 
     json_path = os.path.join(out_dir, "tags.json")
     with open(json_path, "w", encoding="utf-8") as f:

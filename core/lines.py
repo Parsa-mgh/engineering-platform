@@ -80,3 +80,40 @@ def _gap_along(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> fl
     t2 = (bx2 - ax1) * ux + (by2 - ay1) * uy
     lo, hi = min(t1, t2), max(t1, t2)
     return max(0, lo - L, -hi)
+
+
+
+def classify_lines(bw: np.ndarray, lines, dpi: int) -> list[dict]:
+    """Classify detected line segments as solid or dashed from local ink coverage."""
+    height, width = bw.shape[:2]
+    min_length = 25 * dpi / BASE_DPI
+    classified = []
+
+    for line in lines:
+        x1, y1, x2, y2 = line
+        length = math.hypot(x2 - x1, y2 - y1)
+        kind = "solid"
+
+        if length >= min_length:
+            xs = np.linspace(x1, x2, 200)
+            ys = np.linspace(y1, y2, 200)
+            on = np.zeros(200, dtype=bool)
+
+            for i, (x, y) in enumerate(zip(xs, ys)):
+                cx, cy = int(round(x)), int(round(y))
+                x0, x_end = max(0, cx - 1), min(width, cx + 2)
+                y0, y_end = max(0, cy - 1), min(height, cy + 2)
+                on[i] = bool(np.any(bw[y0:y_end, x0:x_end] == 255))
+
+            duty = float(on.mean())
+            runs = int(np.count_nonzero((~on[:-1]) & on[1:]))
+            if 0.15 <= duty <= 0.75 and runs >= 3:
+                kind = "dashed"
+
+        classified.append({
+            "x1": int(x1), "y1": int(y1),
+            "x2": int(x2), "y2": int(y2),
+            "kind": kind,
+        })
+
+    return classified
