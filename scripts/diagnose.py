@@ -43,22 +43,44 @@ def _raw_spans(pdf_path: str, page_index: int, dpi: int) -> list[dict]:
     return rows
 
 
+def _padded(crop: np.ndarray) -> np.ndarray:
+    if crop.size == 0:
+        return crop
+    return cv2.copyMakeBorder(crop, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255)
+
+
 def _raw_ocr(engine: OcrEngine, crop: np.ndarray, psm: int) -> str:
+    """Tesseract output before whitelist, spaces preserved."""
     if crop.size == 0:
         return ""
-    padded = cv2.copyMakeBorder(
-        crop, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255
-    )
     if engine.backend == "tesseract":
         import pytesseract
-        # Deliberately omit tessedit_char_whitelist: this is pre-whitelist evidence.
-        return pytesseract.image_to_string(
-            padded, config=f"--psm {psm}"
-        ).strip()
-    results, _ = engine._rapid(padded)
+        return pytesseract.image_to_string(_padded(crop), config=f"--psm {psm}").strip()
+    results, _ = engine._rapid(_padded(crop))
     if not results:
         return ""
     return str(max(results, key=lambda row: row[2])[1]).strip()
+
+
+def _whitelist_ocr(engine: OcrEngine, crop: np.ndarray) -> str:
+    if crop.size == 0:
+        return ""
+    text, _confidence = engine.read(crop)
+    return text
+
+
+def _whitelist_class(raw: str, whitelist: str) -> str:
+    """Classify a raw OCR result independently of Tesseract's whitelist pass."""
+    if not raw:
+        return "empty"
+    if parse_tag(raw) is not None and all(ch.upper() in whitelist for ch in raw if not ch.isspace()):
+        return "pass"
+    allowed = all(ch.upper() in whitelist for ch in raw if not ch.isspace())
+    if not allowed and parse_tag(raw) is not None:
+        return "whitelist_only"
+    if not allowed:
+        return "whitelist_and_regex"
+    return "regex"
 
 
 def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
@@ -79,8 +101,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         )
     else:
         path, reason = "vector", (
-            f"extract_vector_text returned {len(vector['spans'])} spans "
-            f"(threshold is 5)"
+            f"extract_vector_text returned {len(vector['spans'])} spans (threshold is 5)"
         )
 
     gray, bw, angle = preprocess(image, dpi)
@@ -95,18 +116,19 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         bubbles = detect_bubbles(bw, cfg)
     engine = OcrEngine(ocr_mode, cfg=cfg)
 
-    bubble_rows = []
-    all_rows = []
+    rows = []
+    whitelist_counts = {
+        "empty": 0, "pass": 0, "whitelist_only": 0,
+        "regex": 0, "whitelist_and_regex": 0,
+    }
     for index, (x, y, radius) in enumerate(bubbles):
         half_w = int(radius * engine.cfg.ocr_window_w_factor / 2)
         half_h = int(radius * engine.cfg.ocr_window_h_factor / 2)
         x1, x2 = max(0, x - half_w), min(gray.shape[1], x + half_w)
         y1, y2 = max(0, y - half_h), min(gray.shape[0], y + half_h)
-        # The production pipeline does not run OCR on vector-selected pages.
-        raw_ocr = (
-            _raw_ocr(engine, gray[y1:y2, x1:x2], engine.cfg.ocr_psm)
-            if path == "ocr" else ""
-        )
+        crop = gray[y1:y2, x1:x2]
+        raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
+        whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
         vector_hits = []
         for span in spans:
             sx1, sy1, sx2, sy2 = span["bbox"]
@@ -115,22 +137,26 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 vector_hits.append(span["text"])
         selected_text = " ".join(vector_hits).strip() if path == "vector" else raw_ocr
         parsed = parse_tag(selected_text) if selected_text else None
-        row = {
+        category = _whitelist_class(raw_ocr, engine.cfg.ocr_whitelist) if path == "ocr" else "not_applicable"
+        if path == "ocr":
+            whitelist_counts[category] += 1
+        rows.append({
+            "index": index + 1,
             "center": [x, y], "radius": radius,
-            "window": [x1, y1, x2, y2],
-            "raw_ocr": raw_ocr, "vector_text": vector_hits,
+            "bubble_bbox": [x-radius, y-radius, x+radius, y+radius],
+            "window_bbox": [x1, y1, x2, y2],
+            "window_size": [x2-x1, y2-y1],
+            "raw_ocr": raw_ocr, "whitelist_ocr": whitelist_ocr,
+            "whitelist_class": category,
+            "vector_text": vector_hits,
             "selected_raw_text": selected_text,
             "regex_pass": parsed is not None,
-        }
-        if index < 10:
-            bubble_rows.append(row)
-        if selected_text:
-            all_rows.append({
-                "center": [x, y], "text": selected_text,
-                "regex_pass": parsed is not None,
-            })
+        })
 
-    failures = [row["text"] for row in all_rows if not row["regex_pass"]]
+    text_rows = [row for row in rows if row["raw_ocr"]] if path == "ocr" else [
+        row for row in rows if row["selected_raw_text"]
+    ]
+    failures = [row["selected_raw_text"] for row in text_rows if not row["regex_pass"]]
     result = {
         "pdf": pdf_path, "page": page_no, "dpi": dpi, "is_raster": is_raster,
         "deskew_degrees": round(angle, 3), "chosen_path": path,
@@ -139,10 +165,15 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         ),
         "vector_tag_count": len(vector["tags"]) if vector is not None else None,
         "raw_span_count": span_count, "raw_spans": spans[:30],
-        "bubbles": [{"center": [x, y], "radius": radius} for x, y, radius in bubbles[:30]],
-        "first_10_bubble_windows": bubble_rows,
-        "bubble_count_with_any_text": len(all_rows),
+        "bubbles": [{
+            "center": row["center"], "radius": row["radius"],
+            "bubble_bbox": row["bubble_bbox"],
+        } for row in rows[:30]],
+        "first_10_bubble_windows": rows[:10],
+        "bubble_count": len(bubbles),
+        "bubble_count_with_any_text": len(text_rows),
         "bubble_count_failed_regex": len(failures),
+        "whitelist_class_counts": whitelist_counts,
         "regex_failure_examples": failures[:3],
     }
 
@@ -150,7 +181,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         f"PDF: {pdf_path}", f"Page: {page_no} | DPI: {dpi} | raster page: {is_raster}",
         f"Deskew: {angle:.3f} degrees",
         f"Chosen path: {path} | Why: {reason}",
-        f"Tags parsed by current vector extractor: {result['vector_tag_count']}",
+        f"Vector tags parsed: {result['vector_tag_count']}",
         "", "FIRST 30 RAW SPANS (bbox and font size in rendered pixels):",
     ]
     for i, span in enumerate(result["raw_spans"], 1):
@@ -158,22 +189,26 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"{i:02d}. text={span['text']!r} bbox={span['bbox']} "
             f"font_size={span['font_size']}"
         )
-    lines += ["", "FIRST 30 DETECTED BUBBLES (center, radius):"]
+    lines += ["", "FIRST 30 DETECTED BUBBLES (center, radius, bbox):"]
     lines.extend(
-        f"{i:02d}. center={row['center']} radius={row['radius']}"
+        f"{i:02d}. center={row['center']} radius={row['radius']} "
+        f"bubble_bbox={row['bubble_bbox']}"
         for i, row in enumerate(result["bubbles"], 1)
     )
-    lines += ["", "RAW TEXT IN FIRST 10 BUBBLE OCR WINDOWS (before whitelist/regex):"]
-    for i, row in enumerate(bubble_rows, 1):
+    lines += ["", "FIRST 10 OCR WINDOWS (raw OCR before whitelist/regex):"]
+    for row in rows[:10]:
         lines.append(
-            f"{i:02d}. center={row['center']} radius={row['radius']} "
-            f"raw_ocr={row['raw_ocr']!r} vector_text={row['vector_text']!r} "
-            f"selected={row['selected_raw_text']!r} regex_pass={row['regex_pass']}"
+            f"{row['index']:02d}. bubble_bbox={row['bubble_bbox']} "
+            f"window_bbox={row['window_bbox']} size={row['window_size']} "
+            f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
+            f"class={row['whitelist_class']} regex_pass={row['regex_pass']}"
         )
     lines += [
-        "", f"Bubbles with any text: {len(all_rows)} / {len(bubbles)}",
-        f"Bubbles failing tag regex: {len(failures)}",
-        f"Three failing examples: {failures[:3]!r}",
+        "", f"Bubbles detected: {len(bubbles)}",
+        f"Bubbles whose OCR window returned any text: {len(text_rows)}",
+        f"Whitelist classification: {whitelist_counts}",
+        f"Regex failures among non-empty selected strings: {len(failures)}",
+        f"Three failure examples: {failures[:3]!r}",
     ]
     output = "\n".join(lines) + "\n"
     print(output, end="")
