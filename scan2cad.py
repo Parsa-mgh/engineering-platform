@@ -27,6 +27,8 @@ import json
 import math
 import os
 import re
+import sys
+import tempfile
 from dataclasses import dataclass, asdict, field
 from typing import List, Optional, Tuple
 
@@ -37,6 +39,8 @@ import fitz  # PyMuPDF
 
 from core.lines import classify_lines
 from core.dxf_writer import build_dxf as build_core_dxf
+from core.diff import diff_tags, diff_summary
+from core.overlay import render_overlay
 
 # ----------------------------------------------------------------------------
 # 1) تنظیمات و الگوها
@@ -426,7 +430,116 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto"):
     return page_data, all_tags
 
 
+def _first_page_png(pdf_path: str, dpi: int) -> Optional[bytes]:
+    """Render only page one as PNG bytes for revision overlay generation."""
+    with fitz.open(pdf_path) as document:
+        if len(document) == 0:
+            return None
+        pix = document[0].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
+        return pix.tobytes("png")
+
+
+def _tag_boxes(tags: List[dict], page_no: int, modified_tags: set) -> List[dict]:
+    boxes = []
+    for tag in tags:
+        if int(tag.get("page", 1)) != page_no:
+            continue
+        cx, cy = float(tag["cx"]), float(tag["cy"])
+        radius = float(tag["radius"])
+        box = {
+            "tag": tag["tag"],
+            "bbox": [
+                int(round(cx - radius)), int(round(cy - radius)),
+                int(round(cx + radius)), int(round(cy + radius)),
+            ],
+        }
+        if tag["tag"] in modified_tags:
+            box["status"] = "modified"
+        boxes.append(box)
+    return boxes
+
+
+def run_diff(old_pdf: str, new_pdf: str, out_dir: str,
+             dpi: int = 300, ocr_mode: str = "auto") -> dict:
+    """Run the standard extraction pipeline on two PDFs and write revision reports."""
+    os.makedirs(out_dir, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="scan2cad_old_") as old_tmp, \\
+            tempfile.TemporaryDirectory(prefix="scan2cad_new_") as new_tmp:
+        old_pages, old_records = run(old_pdf, old_tmp, dpi, ocr_mode)
+        new_pages, new_records = run(new_pdf, new_tmp, dpi, ocr_mode)
+
+    old_tags = [asdict(record) for record in old_records]
+    new_tags = [asdict(record) for record in new_records]
+    result = diff_tags(old_tags, new_tags)
+    summary = diff_summary(result)
+    report = {
+        "summary": summary,
+        "added": result.added,
+        "removed": result.removed,
+        "modified": result.modified,
+    }
+
+    json_path = os.path.join(out_dir, "diff.json")
+    with open(json_path, "w", encoding="utf-8") as output:
+        json.dump(report, output, ensure_ascii=False, indent=2)
+
+    import pandas as pd
+
+    modified_rows = [
+        {"tag": item["tag"], "changes": json.dumps(item["changes"], ensure_ascii=False)}
+        for item in result.modified
+    ]
+    with pd.ExcelWriter(os.path.join(out_dir, "diff_report.xlsx"), engine="openpyxl") as writer:
+        pd.DataFrame(result.added).to_excel(writer, sheet_name="Added", index=False)
+        pd.DataFrame(result.removed).to_excel(writer, sheet_name="Removed", index=False)
+        pd.DataFrame(modified_rows, columns=["tag", "changes"]).to_excel(
+            writer, sheet_name="Modified", index=False
+        )
+
+    if old_pages and new_pages:
+        old_png = _first_page_png(old_pdf, dpi)
+        new_png = _first_page_png(new_pdf, dpi)
+        if old_png is not None and new_png is not None:
+            modified_tags = {item["tag"] for item in result.modified}
+            old_boxes = _tag_boxes(old_tags, 1, modified_tags)
+            new_boxes = _tag_boxes(new_tags, 1, modified_tags)
+            render_overlay(
+                old_png, new_png, old_boxes, new_boxes,
+                os.path.join(out_dir, "overlay_p1.png"),
+            )
+
+    print(f"\\n✅ گزارش مقایسه در {out_dir}")
+    print(f"   - {json_path}")
+    print(f"   - {os.path.join(out_dir, 'diff_report.xlsx')}")
+    return report
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] == "diff":
+        parser = argparse.ArgumentParser(description="Compare two P&ID PDF revisions")
+        parser.add_argument("command", choices=["diff"])
+        parser.add_argument("old_pdf")
+        parser.add_argument("new_pdf")
+        parser.add_argument("--out", default="out")
+        parser.add_argument("--dpi", type=int, default=300)
+        parser.add_argument("--ocr", default="auto", choices=["auto", "tesseract", "rapid"])
+        args = parser.parse_args(argv)
+        run_diff(args.old_pdf, args.new_pdf, args.out, args.dpi, args.ocr)
+        return
+
+    parser = argparse.ArgumentParser(description="Scan2CAD P&ID Engine")
+    parser.add_argument("input", help="فایل PDF/TIFF ورودی")
+    parser.add_argument("--out", default="out", help="پوشه خروجی")
+    parser.add_argument("--dpi", type=int, default=300)
+    parser.add_argument("--ocr", default="auto", choices=["auto", "tesseract", "rapid"])
+    args = parser.parse_args(argv)
+    run(args.input, args.out, args.dpi, args.ocr)
+
+
 if __name__ == "__main__":
+    main()
+
     ap = argparse.ArgumentParser(description="Scan2CAD P&ID Engine")
     ap.add_argument("input", help="فایل PDF/TIFF ورودی")
     ap.add_argument("--out", default="out", help="پوشه خروجی")
