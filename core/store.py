@@ -49,6 +49,10 @@ def init_db(path=None):
             db.execute("ALTER TABLE revisions ADD COLUMN pdf_path TEXT")
         if "compared_to" not in revision_columns:
             db.execute("ALTER TABLE revisions ADD COLUMN compared_to TEXT")
+        if "decided_by" not in revision_columns:
+            db.execute("ALTER TABLE revisions ADD COLUMN decided_by TEXT")
+        if "decided_at" not in revision_columns:
+            db.execute("ALTER TABLE revisions ADD COLUMN decided_at TEXT")
         project_columns = {row[1] for row in db.execute("PRAGMA table_info(projects)")}
         if "owner_id" not in project_columns:
             db.execute("ALTER TABLE projects ADD COLUMN owner_id TEXT")
@@ -96,16 +100,17 @@ def project_belongs_to(project_id, owner_id):
         ).fetchone() is not None
 
 
-def add_revision(project_id, rev, pdf_sha256, changes, compared_to=None, status="pending"):
+def add_revision(project_id, rev, pdf_sha256, changes, compared_to=None, status="pending", user_id=None):
     if status not in _STATUSES:
         raise ValueError("Invalid revision status")
     init_db()
     revision_id = str(uuid.uuid4())
+    decided_at = _now() if status in {"approved", "rejected"} and user_id else None
     with _connect() as db:
         db.execute(
-            """INSERT INTO revisions(id,project_id,rev,pdf_sha256,status,created_at,compared_to)
-               VALUES(?,?,?,?,?,?,?)""",
-            (revision_id, project_id, rev, pdf_sha256, status, _now(), compared_to),
+            """INSERT INTO revisions(id,project_id,rev,pdf_sha256,status,created_at,compared_to,decided_by,decided_at)
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            (revision_id, project_id, rev, pdf_sha256, status, _now(), compared_to, user_id if decided_at else None, decided_at),
         )
         db.executemany(
             """INSERT INTO changes(revision_id,tag,change_type,field,old_value,new_value)
@@ -165,13 +170,15 @@ def latest_approved(project_id):
     return dict(row) if row else None
 
 
-def set_status(revision_id, status):
+def set_status(revision_id, status, user_id=None):
     if status not in _STATUSES:
         return False
     init_db()
+    decided_at = _now() if status in {"approved", "rejected"} else None
     with _connect() as db:
         return db.execute(
-            "UPDATE revisions SET status=? WHERE id=?", (status, revision_id)
+            """UPDATE revisions SET status=?, decided_by=?, decided_at=? WHERE id=?""",
+            (status, user_id if decided_at else None, decided_at, revision_id),
         ).rowcount > 0
 
 
@@ -180,7 +187,8 @@ def list_revisions(project_id):
     with _connect() as db:
         rows = db.execute(
             """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.pdf_sha256,r.status,
-                      r.created_at,r.compared_to,previous.rev AS compared_to_rev
+                      r.created_at,r.compared_to,previous.rev AS compared_to_rev,
+                      r.decided_by,r.decided_at
                FROM revisions r JOIN projects p ON p.id=r.project_id
                LEFT JOIN revisions previous ON previous.id=r.compared_to
                WHERE r.project_id=? ORDER BY r.created_at DESC,r.id""",
@@ -194,11 +202,25 @@ def list_revisions_for_revision(revision_id):
     with _connect() as db:
         rows = db.execute(
             """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.pdf_sha256,r.status,
-                      r.created_at,r.compared_to,p.owner_id
+                      r.created_at,r.compared_to,r.decided_by,r.decided_at,p.owner_id
                FROM revisions r JOIN projects p ON p.id=r.project_id WHERE r.id=?""",
             (revision_id,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+
+def get_revision(revision_id):
+    """Return one revision, including its decision audit fields."""
+    init_db()
+    with _connect() as db:
+        row = db.execute(
+            """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.pdf_sha256,r.status,
+                      r.created_at,r.compared_to,r.decided_by,r.decided_at
+               FROM revisions r JOIN projects p ON p.id=r.project_id WHERE r.id=?""",
+            (revision_id,),
+        ).fetchone()
+    return dict(row) if row else None
 
 
 def get_changes(revision_id):
