@@ -27,6 +27,7 @@ class OcrEngine:
             raise RuntimeError("هیچ موتور OCR فعالی پیدا نشد. tesseract یا rapidocr را نصب کن.")
 
     def read(self, crop: np.ndarray) -> Tuple[str, float]:
+        """Return recognized text and a backend confidence estimate."""
         if crop.size == 0:
             return "", 0.0
         crop = cv2.copyMakeBorder(crop, 12, 12, 12, 12,
@@ -45,6 +46,7 @@ class OcrEngine:
 
 
 def parse_tag(raw: str) -> Optional[dict]:
+    """Parse an ISA-style instrument tag into normalized attributes."""
     t = raw.upper().replace(" ", "").strip("-")
     m = TAG_RE.match(t)
     if not m:
