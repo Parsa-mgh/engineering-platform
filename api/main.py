@@ -91,6 +91,25 @@ def _persist_revision_overlay(revision_id: str, report: dict, output_dir: str, s
         return None
     return store.save_overlay(revision_id, overlay_source, storage_dir)
 
+
+def _notify_pending_review(revision_id: str):
+    enabled = os.getenv("PID_NOTIFY_ON_PENDING", "false").strip().lower()
+    if enabled not in {"1", "true", "yes", "on"}:
+        return
+    revision = _require_revision_record(revision_id)
+    summary, diff_report = _notification_payload(revision_id)
+    notify_all(
+        load_config_from_env(), summary, diff_report,
+        revision["project_name"], revision["rev"],
+        message_type="review_requested",
+    )
+
+def _require_revision_record(revision_id: str):
+    revision = store.get_revision(revision_id)
+    if revision is None:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    return revision
+
 def _notification_payload(revision_id: str):
     rows=store.get_changes(revision_id)
     grouped={}
@@ -200,6 +219,7 @@ async def create_revision(old_pdf: UploadFile=File(...), new_pdf: UploadFile=Fil
         storage_dir=os.getenv("PID_STORAGE_DIR","./data/pdfs")
         store.save_pdf(revision_id,new_path,storage_dir)
         _persist_revision_overlay(revision_id,report,output_dir,storage_dir)
+        _notify_pending_review(revision_id)
     return {"revision_id":revision_id,"summary":report["summary"],"status":"pending"}
 
 
@@ -237,12 +257,18 @@ async def create_project_revision(
         storage_dir = os.getenv("PID_STORAGE_DIR","./data/pdfs")
         store.save_pdf(revision_id,new_path,storage_dir)
         _persist_revision_overlay(revision_id,report,output_dir,storage_dir)
+        _notify_pending_review(revision_id)
     return {
         "revision_id": revision_id,
         "summary": report["summary"],
         "status": "pending",
         "compared_to": previous["rev"],
     }
+
+
+@app.get("/api/revisions/pending")
+def pending_revisions(user: dict = Depends(require_user)):
+    return store.list_pending_revisions(user["user_id"])
 
 @app.post("/api/revisions/{revision_id}/approve")
 def approve_revision(revision_id: str,user: dict = Depends(require_user)):
