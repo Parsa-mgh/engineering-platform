@@ -1,6 +1,6 @@
 "use client";
 import { ChangeEvent, DragEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { createProject, createRevision, getDefaultTemplate, getHealth, postDiff, postTemplate } from "@/lib/api";
+import { createProject, createRevision, getDefaultTemplate, getHealth, postDiff, postTemplate, postDeliverable } from "@/lib/api";
 import type { Health, Tag, TagDiff } from "@/lib/types";
 type Slot = "old" | "new";
 function isPdf(file: File) { return file.name.toLowerCase().endsWith(".pdf"); }
@@ -43,6 +43,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadingDefault, setDownloadingDefault] = useState(false);
+  const [downloadingCompany, setDownloadingCompany] = useState(false);
+  const [author, setAuthor] = useState("");
   const [error, setError] = useState("");
   const [showSave, setShowSave] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -100,6 +102,16 @@ export default function DashboardPage() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = filename;
     document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
   };
+
+  const downloadCompanyReport = useCallback(async () => {
+    if (!oldFile || !newFile || !templateFile) return;
+    setDownloadingCompany(true); setError("");
+    try {
+      const blob = await postDeliverable(oldFile, newFile, templateFile, projectName, revision, author);
+      downloadBlob(blob, "deliverable.xlsx");
+    } catch (err) { setError(err instanceof Error ? err.message : "دانلود گزارش شرکت ناموفق بود."); }
+    finally { setDownloadingCompany(false); }
+  }, [oldFile, newFile, templateFile, projectName, revision, author]);
 
   const downloadDefaultExcel = useCallback(async () => {
     setDownloadingDefault(true); setError("");
@@ -187,6 +199,23 @@ export default function DashboardPage() {
           <button className="primary-button shrink-0" disabled={!templateFile || downloading} onClick={downloadExcel}>
             {downloading ? <><span className="spinner mr-2" />Preparing…</> : "Download with my template"}
           </button>
+        </div>
+        <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+          <label className="text-sm font-semibold">Project
+            <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={projectName} onChange={(event) => setProjectName(event.target.value)} placeholder="Project name" />
+          </label>
+          <label className="text-sm font-semibold">Revision
+            <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={revision} onChange={(event) => setRevision(event.target.value)} placeholder="Revision" />
+          </label>
+          <label className="text-sm font-semibold">Author
+            <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="Author" />
+          </label>
+          <div className="sm:col-span-3">
+            <button className="primary-button" disabled={!oldFile || !newFile || !templateFile || downloadingCompany}
+              onClick={() => void downloadCompanyReport()}>
+              {downloadingCompany ? "Preparing company report…" : "Download company report"}
+            </button>
+          </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <div><h3 className="text-sm font-semibold">Default Excel template</h3><p className="mt-1 text-xs text-muted">قالب آماده شامل Cover و Instruments</p></div>
