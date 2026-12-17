@@ -10,7 +10,7 @@ import json
 import os
 import sys
 import tempfile
-from dataclasses import asdict, fields
+from dataclasses import asdict
 from typing import List, Optional
 
 import cv2
@@ -166,6 +166,7 @@ def run_diff(old_pdf: str, new_pdf: str, out_dir: str, dpi: int = 300,
 
 def _add_config_arguments(parser: argparse.ArgumentParser) -> None:
     """Expose Config fields as optional CLI overrides."""
+    parser.add_argument("--px-per-mm", type=float)
     parser.add_argument("--min-line-len", type=float)
     parser.add_argument("--classify-min-line-len", type=float)
     parser.add_argument("--dash-duty-min", type=float)
@@ -173,6 +174,7 @@ def _add_config_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--dash-min-runs", type=int)
     parser.add_argument("--bubble-r-min", type=int)
     parser.add_argument("--bubble-r-max", type=int)
+    parser.add_argument("--hough-blur-sigma", type=float)
     parser.add_argument("--hough-dp", type=float)
     parser.add_argument("--hough-min-dist", type=int)
     parser.add_argument("--hough-param1", type=int)
@@ -181,11 +183,17 @@ def _add_config_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--ocr-window-h-factor", type=float)
     parser.add_argument("--ocr-psm", type=int)
     parser.add_argument("--ocr-whitelist")
+    parser.add_argument("--line-merge-tol", type=float)
+    parser.add_argument("--line-merge-gap-factor", type=float)
 
 
 def _config_from_args(args) -> Config:
     values = {}
     mapping = {
+        "px_per_mm": "px_per_mm",
+        "hough_blur_sigma": "hough_blur_sigma",
+        "line_merge_tol": "line_merge_tol_px",
+        "line_merge_gap_factor": "line_merge_gap_factor",
         "min_line_len": "min_line_len_px",
         "classify_min_line_len": "classify_min_line_len_px",
         "dash_duty_min": "dash_duty_min",
