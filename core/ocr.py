@@ -72,6 +72,8 @@ class OcrEngine:
                 gray, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU
             )
             variants.append(("upscaled_otsu", binary))
+        if factor > 1.0 and self.cfg.ocr_try_original_fallback:
+            variants.append(("original_fallback", crop))
         return variants, factor
 
     def read_tag(
