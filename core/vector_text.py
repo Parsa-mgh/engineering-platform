@@ -59,16 +59,13 @@ def _temperature_unit_adjacent(bbox: list[float], spans: list[dict]) -> bool:
             continue
         if not _boxes_adjacent_on_line(bbox, span["bbox"]):
             continue
-        for following in spans[index + 1:]:
+        for following in spans:
+            if following is span:
+                continue
             next_text = following["text"].strip()
             if re.match(r"^[FC](?:\b|$)", next_text, re.IGNORECASE):
                 if _boxes_adjacent_on_line(span["bbox"], following["bbox"]):
                     return True
-            # The next span is on another line or too far to form the unit.
-            if following["bbox"][0] - span["bbox"][2] > max(
-                span["bbox"][3] - span["bbox"][1], 1.0
-            ) * 2.0:
-                break
     return False
 
 
