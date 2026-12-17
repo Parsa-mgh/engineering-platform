@@ -93,7 +93,11 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         half_h = int(radius * engine.cfg.ocr_window_h_factor / 2)
         x1, x2 = max(0, x - half_w), min(gray.shape[1], x + half_w)
         y1, y2 = max(0, y - half_h), min(gray.shape[0], y + half_h)
-        raw_ocr = _raw_ocr(engine, gray[y1:y2, x1:x2], engine.cfg.ocr_psm)
+        # The production pipeline does not run OCR on vector-selected pages.
+        raw_ocr = (
+            _raw_ocr(engine, gray[y1:y2, x1:x2], engine.cfg.ocr_psm)
+            if path == "ocr" else ""
+        )
         vector_hits = []
         for span in spans:
             sx1, sy1, sx2, sy2 = span["bbox"]
