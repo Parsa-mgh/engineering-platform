@@ -197,7 +197,7 @@ def calibrate(
         f"- Parsed tags: {len(tag_rows)}",
         f"- OCR crop target height (300-DPI reference): {cfg.ocr_min_crop_height_px:.0f}px",
         f"- OCR PSM: {cfg.ocr_psm}",
-        f"- OCR variants: upscaled raw, then Otsu-binarized upscaled (first valid tag wins)", "",
+        f"- OCR variants: upscaled raw, then Otsu-binarized upscaled; native crop verifies conflicting valid parses", "",
         "### Unparsed strings",
     ]
     md.extend([f"- `{value}`" for value in report["bubbles"]["unparsed_texts"]] or ["- None"])
