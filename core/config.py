@@ -38,6 +38,7 @@ class Config:
     # At lower rendering DPI the target scales proportionally.
     ocr_min_crop_height_px: float = 80.0
     ocr_try_otsu_variant: bool = True
+    ocr_try_original_fallback: bool = True
 
     # Free-text region detection and OCR.
     text_aspect_min: float = 1.5
