@@ -10,15 +10,15 @@
 - Tag source: vector
 - Vector spans: 442
 - With OCR text: 0
-- Parsed tags: 33
+- Parsed tags: 31
 
 ### Unparsed strings
 - None
 
 ## Free text
-- Total: 378
+- Total: 380
 - Dropped inside bubbles: 16
-- note: 378
+- note: 380
 - line_number: 0
 - pipe_size: 0
 - piping_class: 0

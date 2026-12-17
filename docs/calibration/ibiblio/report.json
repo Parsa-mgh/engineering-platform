@@ -6,32 +6,12 @@
   "tag_source": "vector",
   "vector": {
     "span_count": 442,
-    "parsed_tags": 33
+    "parsed_tags": 31
   },
   "tags": {
     "source": "vector",
-    "parsed": 33,
+    "parsed": 31,
     "items": [
-      {
-        "center": [
-          1869.14,
-          419.37
-        ],
-        "radius": 4.77,
-        "raw_text": "DT650",
-        "parsed_tag": "DT650",
-        "source": "vector"
-      },
-      {
-        "center": [
-          2063.4,
-          411.04
-        ],
-        "radius": 4.77,
-        "raw_text": "DT650",
-        "parsed_tag": "DT650",
-        "source": "vector"
-      },
       {
         "center": [
           1943.27,
@@ -347,14 +327,14 @@
   "bubbles": {
     "detected": 83,
     "with_ocr_text": 0,
-    "parsed_tags": 33,
+    "parsed_tags": 31,
     "unparsed_texts": [],
     "items": []
   },
   "free_text": {
-    "count": 378,
+    "count": 380,
     "count_per_kind": {
-      "note": 378,
+      "note": 380,
       "line_number": 0,
       "pipe_size": 0,
       "piping_class": 0
@@ -3794,6 +3774,17 @@
         "size": 6.943749884764354
       },
       {
+        "text": "DT 650",
+        "kind": "note",
+        "bbox": [
+          1856.7876180013022,
+          414.6045049031576,
+          1881.486511230469,
+          424.14522171020513
+        ],
+        "size": 6.943749884764354
+      },
+      {
         "text": "o",
         "kind": "note",
         "bbox": [
@@ -3845,6 +3836,17 @@
           397.9378382364909,
           2088.8726552327475,
           407.47855504353845
+        ],
+        "size": 6.943749884764354
+      },
+      {
+        "text": "DT 650",
+        "kind": "note",
+        "bbox": [
+          2051.0501861572266,
+          406.2711715698243,
+          2075.7490793863935,
+          415.81188837687176
         ],
         "size": 6.943749884764354
       },
