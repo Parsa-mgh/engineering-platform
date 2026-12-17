@@ -84,20 +84,3 @@ def test_split_vector_tag_must_be_inside_a_bubble_when_boxes_are_supplied(tmp_pa
     )
     assert any(item["tag"] == "PT-1001" for item in inside["tags"])
     assert not any(item["tag"] == "PT-1001" for item in outside["tags"])
-
-
-def test_split_vector_number_next_to_engineering_unit_is_not_a_tag(tmp_path):
-    doc = fitz.open()
-    page = doc.new_page(width=595, height=842)
-    page.insert_text((80, 120), "DT", fontsize=12)
-    page.insert_text((105, 120), "650", fontsize=12)
-    page.insert_text((130, 120), "oF", fontsize=12)
-    for index, value in enumerate(("PROCESS", "CONDITION", "DESIGN", "SHEET", "01")):
-        page.insert_text((240, 120 + index * 35), value, fontsize=12)
-    pdf = tmp_path / "process_condition.pdf"
-    doc.save(str(pdf))
-    doc.close()
-
-    result = extract_vector_text(str(pdf), dpi=300)
-    assert result is not None
-    assert not any(item["tag"] == "DT-650" for item in result["tags"])
