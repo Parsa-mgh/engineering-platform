@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 
-from tests.make_synthetic_pid import make_pid
+from tests.make_synthetic_pid import make_hard_pid, make_pid
 
 
 def test_synthetic_drawing_has_full_ground_truth_recall(tmp_path):
@@ -33,3 +33,12 @@ def test_synthetic_drawing_has_full_ground_truth_recall(tmp_path):
     markdown = (output / "report.md").read_text(encoding="utf-8")
     assert "Ground-truth accuracy" in markdown
     assert "Recall: 1.000" in markdown
+
+
+
+def test_hard_synthetic_fixture_writes_its_own_ground_truth(tmp_path):
+    tags = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
+    pdf = make_hard_pid(str(tmp_path / "hard_150dpi.pdf"), tags)
+    truth = tmp_path / "hard_150dpi_truth.json"
+    assert truth.exists()
+    assert json.loads(truth.read_text(encoding="utf-8")) == {"expected_tags": tags}
