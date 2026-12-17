@@ -61,7 +61,7 @@ jobs:
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
           python scripts/calibrate.py samples/generated/basic.pdf --dpi 200 --truth samples/generated/truth.json --out docs/calibration/basic
           python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/truth.json --out docs/calibration/hard
-          rm -f docs/calibration/basic/overlay.png docs/calibration/hard/overlay.png
+          find docs/calibration -name overlay.png -delete
       - name: Upload calibration report artifact
         uses: actions/upload-artifact@v4
         with:
