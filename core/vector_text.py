@@ -35,6 +35,23 @@ def _inside_bubble(cx: float, cy: float, font_size: float, bubble_boxes) -> bool
     return False
 
 
+def _temperature_unit_adjacent(bbox: list[float], spans: list[dict]) -> bool:
+    """Reject number-like instrument tags immediately followed by °C/°F units."""
+    x0, y0, x1, y1 = bbox
+    tag_height = max(1.0, y1 - y0)
+    for span in spans:
+        if not _TEMPERATURE_UNIT.fullmatch(span["text"].strip()):
+            continue
+        ux0, uy0, ux1, uy1 = span["bbox"]
+        unit_height = max(1.0, uy1 - uy0)
+        overlap = max(0.0, min(y1, uy1) - max(y0, uy0))
+        vertical_match = overlap / min(tag_height, unit_height) >= 0.35
+        horizontal_gap = ux0 - x1
+        if vertical_match and -0.2 * tag_height <= horizontal_gap <= 2.0 * max(tag_height, unit_height):
+            return True
+    return False
+
+
 def _joined_tag_spans(spans: list[dict], bubble_boxes=None) -> tuple[list[dict], set[int]]:
     """Join nearby alphabetic and loop-number spans split by PDF text layout."""
     candidates = []
@@ -118,7 +135,7 @@ def extract_vector_text(
         # A complete native tag span is unambiguous enough to keep even
         # when the drawing has no detectable bubble geometry. Only reconstructed
         # multi-span tags require bubble association.
-        if parsed:
+        if parsed and not _temperature_unit_adjacent(span["bbox"], spans):
             tags.append({
                 **parsed, "bbox": span["bbox"], "size": span["size"],
                 "cx": (x0+x1)/2, "cy": (y0+y1)/2,
@@ -129,7 +146,8 @@ def extract_vector_text(
     joined, joined_indices = _joined_tag_spans(spans, bubble_boxes)
     existing = {item["tag"] for item in tags}
     for item in joined:
-        if item["tag"] not in existing:
+        if (item["tag"] not in existing
+                and not _temperature_unit_adjacent(item["bbox"], spans)):
             tags.append(item)
             existing.add(item["tag"])
     consumed.update(joined_indices)
