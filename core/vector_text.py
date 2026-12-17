@@ -36,20 +36,39 @@ def _inside_bubble(cx: float, cy: float, font_size: float, bubble_boxes) -> bool
     return False
 
 
+def _boxes_adjacent_on_line(first: list[float], second: list[float]) -> bool:
+    ax0, ay0, ax1, ay1 = first
+    bx0, by0, bx1, by1 = second
+    first_height = max(1.0, ay1 - ay0)
+    second_height = max(1.0, by1 - by0)
+    overlap = max(0.0, min(ay1, by1) - max(ay0, by0))
+    vertical_match = overlap / min(first_height, second_height) >= 0.35
+    gap = bx0 - ax1
+    return vertical_match and -0.2 * first_height <= gap <= 2.0 * max(first_height, second_height)
+
+
 def _temperature_unit_adjacent(bbox: list[float], spans: list[dict]) -> bool:
-    """Reject number-like instrument tags immediately followed by °C/°F units."""
-    x0, y0, x1, y1 = bbox
-    tag_height = max(1.0, y1 - y0)
-    for span in spans:
-        if not _TEMPERATURE_UNIT.fullmatch(span["text"].strip()):
+    """Reject number-like tags followed by °C/°F, including split PDF spans."""
+    for index, span in enumerate(spans):
+        unit_text = span["text"].strip()
+        if _TEMPERATURE_UNIT.fullmatch(unit_text):
+            if _boxes_adjacent_on_line(bbox, span["bbox"]):
+                return True
+        # Some PDFs split "oF" into separate native spans ("o" and "F").
+        if unit_text.lower() not in {"o", "°"}:
             continue
-        ux0, uy0, ux1, uy1 = span["bbox"]
-        unit_height = max(1.0, uy1 - uy0)
-        overlap = max(0.0, min(y1, uy1) - max(y0, uy0))
-        vertical_match = overlap / min(tag_height, unit_height) >= 0.35
-        horizontal_gap = ux0 - x1
-        if vertical_match and -0.2 * tag_height <= horizontal_gap <= 2.0 * max(tag_height, unit_height):
-            return True
+        if not _boxes_adjacent_on_line(bbox, span["bbox"]):
+            continue
+        for following in spans[index + 1:]:
+            next_text = following["text"].strip()
+            if re.match(r"^[FC](?:\\b|$)", next_text, re.IGNORECASE):
+                if _boxes_adjacent_on_line(span["bbox"], following["bbox"]):
+                    return True
+            # The next span is on another line or too far to form the unit.
+            if following["bbox"][0] - span["bbox"][2] > max(
+                span["bbox"][3] - span["bbox"][1], 1.0
+            ) * 2.0:
+                break
     return False
 
 
