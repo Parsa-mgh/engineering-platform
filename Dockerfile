@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 app \
-    && mkdir -p /app /data/tmp \
+    && mkdir -p /app /app/data /data/tmp \
     && chown -R app:app /app /data
 COPY --from=dependencies /install /usr/local
 WORKDIR /app
