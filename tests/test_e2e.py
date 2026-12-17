@@ -31,7 +31,7 @@ def test_scanned_pid_extract_and_revision_diff(tmp_path):
         "PIPING_PROCESS", "INSTRUMENT_SIGNALS",
         "INSTRUMENT_BUBBLES", "TAG_TEXT",
     }
-    assert required_layers.issubset(set(drawing.layers.entries.keys()))
+    assert required_layers.issubset({layer.dxf.name for layer in drawing.layers})
     signal_entities = [
         entity for entity in drawing.modelspace()
         if entity.dxf.layer == "INSTRUMENT_SIGNALS"
