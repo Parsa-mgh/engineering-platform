@@ -57,10 +57,11 @@ async def extract(file: UploadFile = File(...)):
         with open(pdf_path, "wb") as target:
             target.write(data)
         from scan2cad import run
-        _, records = run(pdf_path, output_dir)
+        page_data, records = run(pdf_path, output_dir)
         tags = [record.__dict__ if hasattr(record, "__dict__") else dict(record)
                 for record in records]
-        return {"tags": tags, "tag_count": len(tags)}
+        free_text = [item for page in page_data for item in page.get("free_text", [])]
+        return {"tags": tags, "tag_count": len(tags), "free_text": free_text}
 
 
 @app.post("/api/diff")
