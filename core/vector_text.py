@@ -115,7 +115,10 @@ def extract_vector_text(
         parsed = parse_tag(span["text"])
         x0, y0, x1, y1 = span["bbox"]
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        if parsed and _inside_bubble(cx, cy, span["size"], bubble_boxes):
+        # A complete native tag span is unambiguous enough to keep even
+        # when the drawing has no detectable bubble geometry. Only reconstructed
+        # multi-span tags require bubble association.
+        if parsed:
             tags.append({
                 **parsed, "bbox": span["bbox"], "size": span["size"],
                 "cx": (x0+x1)/2, "cy": (y0+y1)/2,
