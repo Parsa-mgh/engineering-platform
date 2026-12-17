@@ -49,6 +49,7 @@ export default function DashboardPage() {
   const [revision, setRevision] = useState("");
   const [savingRevision, setSavingRevision] = useState(false);
   const [savedRevisionId, setSavedRevisionId] = useState("");
+  const [savedProjectId, setSavedProjectId] = useState("");
   useEffect(() => { getHealth().then(setHealth).catch((err: Error) => setHealthError(err.message)); }, []);
 
   const exportRows = useMemo(() => {
@@ -87,6 +88,7 @@ export default function DashboardPage() {
       const project = await createProject(projectName.trim());
       const saved = await createRevision(oldFile, newFile, project.project_id, revision.trim());
       setSavedRevisionId(saved.revision_id);
+      setSavedProjectId(project.project_id);
       setShowSave(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "ثبت بازنگری ناموفق بود.");
@@ -144,7 +146,10 @@ export default function DashboardPage() {
           <div><h2 className="font-bold">Revision workflow</h2><p className="mt-1 text-sm text-muted">نتیجه مقایسه را برای بررسی و تأیید ثبت کنید.</p></div>
           <button className="primary-button" onClick={() => setShowSave((value) => !value)}>Save as pending revision</button>
         </div>
-        {savedRevisionId && <p className="break-all rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Saved as pending · Revision ID: {savedRevisionId}</p>}
+        {savedRevisionId && <div className="space-y-1 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+          <p>Saved as pending · Revision ID: <span className="break-all font-mono">{savedRevisionId}</span></p>
+          <p>Project ID for the Revisions page: <span className="break-all font-mono">{savedProjectId}</span></p>
+        </div>}
         {showSave && <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Project name
             <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={projectName} onChange={(event) => setProjectName(event.target.value)} placeholder="e.g. Methanol Unit" />
