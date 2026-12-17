@@ -116,6 +116,10 @@ def calibrate(
                    "parsed_tag": parsed["tag"] if parsed else None,
                    "crop_size": [int(crop.shape[1]), int(crop.shape[0])],
                    "upscale_factor": round(scale_factor, 3),
+                   "ocr_input_size": [
+                       int(round(crop.shape[1] * scale_factor)) + 24,
+                       int(round(crop.shape[0] * scale_factor)) + 24,
+                   ],
                    "ocr_variant": variant}
             bubble_rows.append(row)
             if parsed:
