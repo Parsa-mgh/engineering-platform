@@ -17,7 +17,7 @@ def test_synthetic_drawing_has_full_ground_truth_recall(tmp_path):
 
     subprocess.run(
         [
-            sys.executable, "scripts/calibrate.py", str(pdf), "--dpi", "300",
+            sys.executable, "scripts/calibrate.py", str(pdf), "--dpi", "400",
             "--out", str(output), "--truth", str(truth),
         ],
         check=True, capture_output=True, text=True, timeout=120,
