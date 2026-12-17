@@ -23,3 +23,5 @@ export interface RevisionChange {
   id: number; revision_id: string; tag: string; change_type: string;
   field: string; old_value: string | null; new_value: string | null;
 }
+
+export interface Project { project_id: string; name: string; created_at: string; revision_count: number; }

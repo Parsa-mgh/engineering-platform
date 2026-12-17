@@ -1,24 +1,30 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { getProjectRevisions, getRevisionChanges, postRevisionStatus } from "@/lib/api";
-import type { Revision, RevisionChange } from "@/lib/types";
+import { getProjects, getProjectRevisions, getRevisionChanges, postRevisionStatus } from "@/lib/api";
+import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
   rejected:"bg-rose-100 text-rose-700", draft:"bg-slate-100 text-slate-700",
 };
 export default function RevisionsPage() {
+  const [projects,setProjects]=useState<Project[]>([]);
   const [projectId,setProjectId]=useState("");
+  const [advanced,setAdvanced]=useState(false);
   const [rows,setRows]=useState<Revision[]>([]);
   const [changes,setChanges]=useState<Record<string,RevisionChange[]>>({});
   const [expanded,setExpanded]=useState<Record<string,boolean>>({});
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
+  const loadProjects=useCallback(async()=>{
+    try { setError(""); setProjects(await getProjects()); }
+    catch(err){setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
+  },[]);
   const load=useCallback(async()=>{
     if(!projectId.trim()) return;
     try { setError(""); setRows(await getProjectRevisions(projectId.trim())); }
     catch(err){setError(err instanceof Error?err.message:"دریافت بازنگری‌ها ناموفق بود.");}
   },[projectId]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{void loadProjects();},[loadProjects]);
   const toggleChanges=async(id:string)=>{
     const next=!expanded[id]; setExpanded(current=>({...current,[id]:next}));
     if(next && !changes[id]){
@@ -35,11 +41,21 @@ export default function RevisionsPage() {
   return <section className="space-y-6">
     <div><p className="text-sm font-semibold uppercase tracking-widest text-accent">Revision control</p>
       <h1 className="mt-2 text-3xl font-bold text-ink">Revision approvals</h1>
-      <p className="mt-2 text-sm text-muted">شناسه پروژه را وارد کنید تا بازنگری‌های آن نمایش داده شوند.</p></div>
-    <div className="panel flex flex-col gap-3 p-5 sm:flex-row">
-      <input className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2" value={projectId}
-        onChange={event=>setProjectId(event.target.value)} placeholder="Project ID" />
-      <button className="primary-button" onClick={()=>void load()}>Load revisions</button>
+      <p className="mt-2 text-sm text-muted">یک پروژه را انتخاب کنید تا بازنگری‌های آن نمایش داده شوند.</p></div>
+    <div className="panel space-y-3 p-5">
+      {!projects.length ? <p className="text-sm text-muted">هنوز پروژه‌ای برای این حساب ثبت نشده است.</p> :
+        <div className="grid gap-2 sm:grid-cols-2">{projects.map(project=><button key={project.project_id}
+          className={"rounded-xl border p-4 text-left transition "+(projectId===project.project_id?"border-accent bg-amber-50":"border-line hover:bg-slate-50")}
+          onClick={()=>{setProjectId(project.project_id);setRows([]);setExpanded({});void getProjectRevisions(project.project_id).then(setRows).catch(err=>setError(err.message));}}>
+          <span className="block font-semibold text-ink">{project.name}</span>
+          <span className="mt-1 block text-xs text-muted">{project.revision_count} revisions</span>
+        </button>)}</div>}
+      <button className="text-sm text-muted underline" onClick={()=>setAdvanced(value=>!value)}>{advanced?"Hide":"Advanced: enter project ID manually"}</button>
+      {advanced && <div className="flex flex-col gap-3 sm:flex-row">
+        <input className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2" value={projectId}
+          onChange={event=>setProjectId(event.target.value)} placeholder="Project ID" />
+        <button className="secondary-button" onClick={()=>void load()}>Load revisions</button>
+      </div>}
     </div>
     {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     {!rows.length ? <div className="panel p-6 text-sm text-muted">بازنگری‌ای برای این پروژه پیدا نشد.</div> :

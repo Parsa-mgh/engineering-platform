@@ -76,3 +76,8 @@ export function getRevisionChanges(revisionId: string): Promise<RevisionChange[]
 export function postRevisionStatus(revisionId: string, action: "approve" | "reject"): Promise<{ revision_id: string; status: string }> {
   return request<{ revision_id: string; status: string }>("/api/revisions/" + encodeURIComponent(revisionId) + "/" + action, { method: "POST" });
 }
+
+export interface Project { project_id: string; name: string; created_at: string; revision_count: number; }
+export function getProjects(): Promise<Project[]> {
+  return request<Project[]>("/api/projects", { cache: "no-store" });
+}
