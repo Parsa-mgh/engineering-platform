@@ -69,17 +69,14 @@ def _whitelist_ocr(engine: OcrEngine, crop: np.ndarray) -> str:
     return text
 
 
-def _whitelist_class(raw: str, whitelist: str) -> str:
-    """Classify a raw OCR result independently of Tesseract's whitelist pass."""
-    if not raw:
+def _whitelist_class(raw: str, whitelist_output: str) -> str:
+    """Compare actual unfiltered and whitelist OCR parses, not character guesses."""
+    if not raw and not whitelist_output:
         return "empty"
-    if parse_tag(raw) is not None and all(ch in whitelist for ch in raw):
+    if parse_tag(whitelist_output) is not None:
         return "pass"
-    allowed = all(ch in whitelist for ch in raw)
-    if not allowed and parse_tag(raw) is not None:
+    if parse_tag(raw) is not None:
         return "whitelist_only"
-    if not allowed:
-        return "whitelist_and_regex"
     return "regex"
 
 
@@ -126,8 +123,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
 
     rows = []
     whitelist_counts = {
-        "empty": 0, "pass": 0, "whitelist_only": 0,
-        "regex": 0, "whitelist_and_regex": 0,
+        "empty": 0, "pass": 0, "whitelist_only": 0, "regex": 0,
     }
     for index, (x, y, radius) in enumerate(bubbles):
         half_w = int(radius * engine.cfg.ocr_window_w_factor / 2)
@@ -141,7 +137,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 interpolation=cv2.INTER_CUBIC,
             )
         raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
-        whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" and index < 10 else ""
+        whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
         vector_hits = []
         for span in spans:
             sx1, sy1, sx2, sy2 = span["bbox"]
@@ -150,7 +146,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 vector_hits.append(span["text"])
         selected_text = " ".join(vector_hits).strip() if path == "vector" else raw_ocr
         parsed = parse_tag(selected_text) if selected_text else None
-        category = _whitelist_class(raw_ocr, engine.cfg.ocr_whitelist) if path == "ocr" else "not_applicable"
+        category = _whitelist_class(raw_ocr, whitelist_ocr) if path == "ocr" else "not_applicable"
         if path == "ocr":
             whitelist_counts[category] += 1
         rows.append({
@@ -216,6 +212,14 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         "bubble_count": len(bubbles),
         "bubble_count_with_any_text": len(text_rows),
         "bubble_count_failed_regex": len(failures),
+        "raw_regex_failures": sum(
+            bool(row["raw_ocr"]) and parse_tag(row["raw_ocr"]) is None
+            for row in rows
+        ),
+        "whitelist_regex_failures": sum(
+            bool(row["whitelist_ocr"]) and parse_tag(row["whitelist_ocr"]) is None
+            for row in rows
+        ),
         "whitelist_class_counts": whitelist_counts,
         "regex_failure_examples": failures[:3],
     }
@@ -261,7 +265,9 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
     lines += [
         "", f"Bubbles detected: {len(bubbles)}",
         f"Bubbles whose OCR window returned any text: {len(text_rows)}",
-        f"Whitelist classification: {whitelist_counts}",
+        f"Whitelist classification (actual OCR passes): {whitelist_counts}",
+        f"Raw OCR regex failures: {result['raw_regex_failures']}",
+        f"Whitelist OCR regex failures: {result['whitelist_regex_failures']}",
         f"Regex failures among non-empty selected strings: {len(failures)}",
         f"Three failure examples: {failures[:3]!r}",
     ]
