@@ -26,8 +26,17 @@ def render_overlay(
         raise ValueError("New page image is missing or cannot be decoded as PNG.")
 
     old_h, old_w = old_gray.shape[:2]
+    new_h, new_w = new_gray.shape[:2]
+    resize_x, resize_y = old_w / new_w, old_h / new_h
     if new_gray.shape[:2] != (old_h, old_w):
         new_gray = cv2.resize(new_gray, (old_w, old_h), interpolation=cv2.INTER_AREA)
+        new_boxes = [
+            {**box, "bbox": [
+                box["bbox"][0] * resize_x, box["bbox"][1] * resize_y,
+                box["bbox"][2] * resize_x, box["bbox"][3] * resize_y,
+            ]}
+            for box in new_boxes
+        ]
 
     blended = cv2.addWeighted(old_gray, 0.5, new_gray, 0.5, 0)
     canvas = cv2.cvtColor(blended, cv2.COLOR_GRAY2BGR)

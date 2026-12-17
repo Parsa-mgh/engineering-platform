@@ -432,11 +432,14 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto"):
 
 def _first_page_png(pdf_path: str, dpi: int) -> Optional[bytes]:
     """Render only page one as PNG bytes for revision overlay generation."""
-    with fitz.open(pdf_path) as document:
-        if len(document) == 0:
-            return None
-        pix = document[0].get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
-        return pix.tobytes("png")
+    pages = load_page_images(pdf_path, dpi)
+    if not pages:
+        return None
+    gray, _, _ = preprocess(pages[0][1], dpi)
+    success, encoded = cv2.imencode(".png", gray)
+    if not success:
+        raise ValueError(f"Could not encode page one as PNG: {pdf_path}")
+    return encoded.tobytes()
 
 
 def _tag_boxes(tags: List[dict], page_no: int, modified_tags: set) -> List[dict]:
