@@ -1,6 +1,6 @@
 "use client";
 import { ChangeEvent, DragEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { getDefaultTemplate, getHealth, postDiff, postTemplate } from "@/lib/api";
+import { createProject, createRevision, getDefaultTemplate, getHealth, postDiff, postTemplate } from "@/lib/api";
 import type { Health, Tag, TagDiff } from "@/lib/types";
 type Slot = "old" | "new";
 function isPdf(file: File) { return file.name.toLowerCase().endsWith(".pdf"); }
@@ -44,6 +44,11 @@ export default function DashboardPage() {
   const [downloading, setDownloading] = useState(false);
   const [downloadingDefault, setDownloadingDefault] = useState(false);
   const [error, setError] = useState("");
+  const [showSave, setShowSave] = useState(false);
+  const [projectName, setProjectName] = useState("");
+  const [revision, setRevision] = useState("");
+  const [savingRevision, setSavingRevision] = useState(false);
+  const [savedRevisionId, setSavedRevisionId] = useState("");
   useEffect(() => { getHealth().then(setHealth).catch((err: Error) => setHealthError(err.message)); }, []);
 
   const exportRows = useMemo(() => {
@@ -74,6 +79,19 @@ export default function DashboardPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "دانلود فایل اکسل ناموفق بود."); }
     finally { setDownloading(false); }
   }, [result, templateFile, exportRows]);
+
+  const saveRevision = useCallback(async () => {
+    if (!oldFile || !newFile || !projectName.trim() || !revision.trim()) return;
+    setSavingRevision(true); setError(""); setSavedRevisionId("");
+    try {
+      const project = await createProject(projectName.trim());
+      const saved = await createRevision(oldFile, newFile, project.project_id, revision.trim());
+      setSavedRevisionId(saved.revision_id);
+      setShowSave(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ثبت بازنگری ناموفق بود.");
+    } finally { setSavingRevision(false); }
+  }, [oldFile, newFile, projectName, revision]);
 
   const downloadBlob = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -120,6 +138,25 @@ export default function DashboardPage() {
           <div className="panel p-5" key={label}><p className="text-sm font-semibold text-muted">{label}</p>
             <p className={`mt-2 text-3xl font-bold ${color}`}>{count}</p>
             <span className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${color} ${background}`}>Detected changes</span></div>)}
+      </div>
+      <div className="panel space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="font-bold">Revision workflow</h2><p className="mt-1 text-sm text-muted">نتیجه مقایسه را برای بررسی و تأیید ثبت کنید.</p></div>
+          <button className="primary-button" onClick={() => setShowSave((value) => !value)}>Save as pending revision</button>
+        </div>
+        {savedRevisionId && <p className="break-all rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">Saved as pending · Revision ID: {savedRevisionId}</p>}
+        {showSave && <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+          <label className="text-sm font-semibold">Project name
+            <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={projectName} onChange={(event) => setProjectName(event.target.value)} placeholder="e.g. Methanol Unit" />
+          </label>
+          <label className="text-sm font-semibold">Revision
+            <input className="mt-1 w-full rounded-lg border border-line px-3 py-2 font-normal" value={revision} onChange={(event) => setRevision(event.target.value)} placeholder="e.g. B" />
+          </label>
+          <div className="flex gap-2 sm:col-span-2">
+            <button className="primary-button" disabled={savingRevision || !projectName.trim() || !revision.trim()} onClick={() => void saveRevision()}>{savingRevision ? "Saving…" : "Create pending revision"}</button>
+            <button className="secondary-button" onClick={() => setShowSave(false)}>Cancel</button>
+          </div>
+        </div>}
       </div>
       <div className="panel overflow-hidden"><div className="border-b border-line px-5 py-4"><h2 className="font-bold">Added tags</h2></div><TagTable rows={result.added} /></div>
       <div className="panel overflow-hidden"><div className="border-b border-line px-5 py-4"><h2 className="font-bold">Removed tags</h2></div><TagTable rows={result.removed} /></div>

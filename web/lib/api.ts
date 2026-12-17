@@ -1,4 +1,4 @@
-import type { ExtractResult, Health, TagDiff } from "./types";
+import type { ExtractResult, Health, ProjectCreated, Revision, RevisionChange, RevisionCreated, TagDiff } from "./types";
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 
 function apiUrl(path: string) {
@@ -54,4 +54,25 @@ export async function getDefaultTemplate(): Promise<Blob> {
     throw new Error(message);
   }
   return response.blob();
+}
+
+export function createProject(name: string): Promise<ProjectCreated> {
+  return request<ProjectCreated>("/api/projects", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+  });
+}
+export function createRevision(oldFile: File, newFile: File, projectId: string, rev: string): Promise<RevisionCreated> {
+  const form = new FormData();
+  form.append("old_pdf", oldFile); form.append("new_pdf", newFile);
+  form.append("project_id", projectId); form.append("rev", rev);
+  return request<RevisionCreated>("/api/revisions", { method: "POST", body: form });
+}
+export function getProjectRevisions(projectId: string): Promise<Revision[]> {
+  return request<Revision[]>("/api/projects/" + encodeURIComponent(projectId) + "/revisions", { cache: "no-store" });
+}
+export function getRevisionChanges(revisionId: string): Promise<RevisionChange[]> {
+  return request<RevisionChange[]>("/api/revisions/" + encodeURIComponent(revisionId) + "/changes", { cache: "no-store" });
+}
+export function postRevisionStatus(revisionId: string, action: "approve" | "reject"): Promise<{ revision_id: string; status: string }> {
+  return request<{ revision_id: string; status: string }>("/api/revisions/" + encodeURIComponent(revisionId) + "/" + action, { method: "POST" });
 }

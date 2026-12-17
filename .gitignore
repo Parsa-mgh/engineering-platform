@@ -44,3 +44,9 @@ data/
 *.db
 *.sqlite
 *.sqlite3
+
+# SQLite revision store
+data/
+*.db
+*.sqlite
+*.sqlite3

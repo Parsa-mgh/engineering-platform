@@ -11,3 +11,15 @@ export interface DiffSummary { added: number; removed: number; modified: number;
 export interface TagDiff { summary: DiffSummary; added: Tag[]; removed: Tag[]; modified: ModifiedTag[]; }
 export interface FreeText { text: string; kind: string; bbox: number[]; }
 export interface ExtractResult { tags: Tag[]; tag_count: number; free_text: FreeText[]; }
+
+export interface ProjectCreated { project_id: string; }
+export interface Revision {
+  id: string; project_id: string; project_name: string; rev: string;
+  pdf_sha256: string; status: "draft" | "pending" | "approved" | "rejected";
+  created_at: string;
+}
+export interface RevisionCreated { revision_id: string; summary: DiffSummary; status: "pending"; }
+export interface RevisionChange {
+  id: number; revision_id: string; tag: string; change_type: string;
+  field: string; old_value: string | null; new_value: string | null;
+}
