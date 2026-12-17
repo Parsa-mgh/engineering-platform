@@ -74,9 +74,12 @@ def test_registration_is_rate_limited_per_ip(client):
     assert int(blocked.headers["Retry-After"]) > 0
 
 
-def test_cors_allows_each_configured_origin(monkeypatch):
+def test_cors_allows_each_configured_origin(monkeypatch, tmp_path):
     origins = ["https://app.example.com", "https://admin.example.com"]
-    monkeypatch.setenv("PID_CORS_ORIGINS", ",".join(origins))
+    monkeypatch.setattr(store, "_DB_PATH", None)
+    monkeypatch.setenv("PID_DB_PATH", str(tmp_path / "cors.db"))
+    monkeypatch.setenv("PID_SECRET_KEY", "cors-test-secret")
+    monkeypatch.setenv("PID_CORS_ORIGINS", f" {origins[0]} , ,{origins[1]} ")
     importlib.reload(main)
     try:
         with TestClient(main.app) as test_client:
