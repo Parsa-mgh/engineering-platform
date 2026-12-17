@@ -30,3 +30,12 @@ export interface RevisionChange {
 }
 
 export interface Project { project_id: string; name: string; created_at: string; revision_count: number; }
+
+export interface PendingRevision {
+  id: string;
+  project_id: string;
+  project_name: string;
+  rev: string;
+  created_at: string;
+  change_count: number;
+}
