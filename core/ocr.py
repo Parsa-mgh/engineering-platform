@@ -6,7 +6,8 @@ import numpy as np
 from .isa import ISA_FIRST, ISA_TYPE, TAG_RE, TagRecord
 
 class OcrEngine:
-    def __init__(self, mode: str = "auto"):
+    def __init__(self, mode: str = "auto") -> None:
+        """Initialize the first available requested OCR backend."""
         self.mode = mode
         self.backend = None
         if mode in ("auto", "tesseract"):
@@ -64,7 +65,8 @@ def parse_tag(raw: str) -> Optional[dict]:
     }
 
 
-def extract_tags(gray: np.ndarray, bubbles, ocr: OcrEngine, page: int) -> List[TagRecord]:
+def extract_tags(gray: np.ndarray, bubbles: List[Tuple[int, int, int]], ocr: OcrEngine, page: int) -> List[TagRecord]:
+    """Read and parse tag text from detected instrument bubbles."""
     records = []
     for (x, y, r) in bubbles:
         pad = int(r * 0.15)
