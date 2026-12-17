@@ -158,7 +158,8 @@ def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
     if lines is None:
         return result
     for l in lines:
-        x1, y1, x2, y2 = map(int, l[0])
+        # OpenCV builds differ: LSD may return (N, 1, 4) or (N, 4).
+        x1, y1, x2, y2 = map(int, np.asarray(l).reshape(-1)[:4])
         length = math.hypot(x2 - x1, y2 - y1)
         if length >= min_len:
             result.append((x1, y1, x2, y2))
