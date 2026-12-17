@@ -136,7 +136,11 @@ def create_project(payload: ProjectCreate, user: dict = Depends(require_user)):
 @app.get("/api/projects/{project_id}/revisions")
 def project_revisions(project_id: str,user: dict = Depends(require_user)):
     _require_project_owner(project_id,user)
-    return store.list_revisions(project_id)
+    revisions = store.list_revisions(project_id)
+    for revision in revisions:
+        decided_user = auth.get_user_by_id(revision.get("decided_by")) if revision.get("decided_by") else None
+        revision["decided_by_email"] = decided_user["email"] if decided_user else None
+    return revisions
 
 @app.post("/api/projects/{project_id}/baseline")
 async def create_project_baseline(
@@ -160,7 +164,7 @@ async def create_project_baseline(
         with open(pdf_path,"wb") as target:
             target.write(pdf_data)
         revision_id = store.add_revision(
-            project_id,revision,store.sha256_file(pdf_path),[],status="approved",
+            project_id,revision,store.sha256_file(pdf_path),[],status="approved",user_id=user["user_id"],
         )
         store.save_pdf(
             revision_id,pdf_path,os.getenv("PID_STORAGE_DIR","./data/pdfs"),
@@ -230,7 +234,7 @@ async def create_project_revision(
 @app.post("/api/revisions/{revision_id}/approve")
 def approve_revision(revision_id: str,user: dict = Depends(require_user)):
     revision=_require_revision_owner(revision_id,user)
-    if not store.set_status(revision_id,"approved"):
+    if not store.set_status(revision_id,"approved",user["user_id"]):
         raise HTTPException(status_code=404,detail="Revision not found")
     summary,diff_report=_notification_payload(revision_id)
     notify_all(load_config_from_env(),summary,diff_report,revision["project_name"],revision["rev"])
@@ -239,7 +243,7 @@ def approve_revision(revision_id: str,user: dict = Depends(require_user)):
 @app.post("/api/revisions/{revision_id}/reject")
 def reject_revision(revision_id: str,user: dict = Depends(require_user)):
     _require_revision_owner(revision_id,user)
-    if not store.set_status(revision_id,"rejected"):
+    if not store.set_status(revision_id,"rejected",user["user_id"]):
         raise HTTPException(status_code=404,detail="Revision not found")
     return {"revision_id":revision_id,"status":"rejected"}
 
