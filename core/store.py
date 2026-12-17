@@ -53,6 +53,8 @@ def init_db(path=None):
             db.execute("ALTER TABLE revisions ADD COLUMN decided_by TEXT")
         if "decided_at" not in revision_columns:
             db.execute("ALTER TABLE revisions ADD COLUMN decided_at TEXT")
+        if "overlay_path" not in revision_columns:
+            db.execute("ALTER TABLE revisions ADD COLUMN overlay_path TEXT")
         project_columns = {row[1] for row in db.execute("PRAGMA table_info(projects)")}
         if "owner_id" not in project_columns:
             db.execute("ALTER TABLE projects ADD COLUMN owner_id TEXT")
@@ -149,6 +151,36 @@ def save_pdf(revision_id, src_path, storage_dir):
         destination.unlink(missing_ok=True)
         raise ValueError("Revision not found")
     return str(destination)
+
+
+
+def save_overlay(revision_id, src_path, storage_dir):
+    """Persist a revision overlay under a generated revision-ID filename."""
+    if not revision_id or Path(revision_id).name != revision_id or "/" in revision_id or "\\" in revision_id:
+        raise ValueError("Invalid revision ID")
+    directory = Path(storage_dir).expanduser()
+    directory.mkdir(parents=True, exist_ok=True)
+    destination = (directory.resolve() / f"{revision_id}_overlay.png").resolve()
+    if destination.parent != directory.resolve():
+        raise ValueError("Overlay destination escapes storage directory")
+    shutil.copyfile(src_path, destination)
+    init_db()
+    with _connect() as db:
+        updated = db.execute(
+            "UPDATE revisions SET overlay_path=? WHERE id=?", (str(destination), revision_id)
+        ).rowcount
+    if not updated:
+        destination.unlink(missing_ok=True)
+        raise ValueError("Revision not found")
+    return str(destination)
+
+
+def get_overlay_path(revision_id):
+    """Return the persisted overlay path, without exposing it through API payloads."""
+    init_db()
+    with _connect() as db:
+        row = db.execute("SELECT overlay_path FROM revisions WHERE id=?", (revision_id,)).fetchone()
+    return row["overlay_path"] if row and row["overlay_path"] else None
 
 
 def get_pdf_path(revision_id):
