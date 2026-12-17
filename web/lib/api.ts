@@ -104,3 +104,21 @@ export async function login(email: string, password: string): Promise<{ token: s
 export function register(email: string, password: string): Promise<{user_id:string;api_key:string}> {
   return request<{user_id:string;api_key:string}>("/api/auth/register", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email,password}) });
 }
+
+export async function postDeliverable(oldFile: File, newFile: File, templateFile: File,
+  project: string, revision: string, author: string): Promise<Blob> {
+  const form = new FormData();
+  form.append("old_pdf", oldFile); form.append("new_pdf", newFile);
+  form.append("template", templateFile); form.append("project", project);
+  form.append("revision", revision); form.append("author", author);
+  let response: Response;
+  try { response = await fetch(apiUrl("/api/deliverable"), { method: "POST", body: form, headers: authHeaders() }); }
+  catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
+  if (!response.ok) {
+    let message = `ساخت گزارش شرکت ناموفق بود (HTTP ${response.status})`;
+    try { const body = await response.json(); if (typeof body.detail === "string") message = body.detail; }
+    catch { /* Keep HTTP status message. */ }
+    throw new Error(message);
+  }
+  return response.blob();
+}
