@@ -28,14 +28,14 @@ jobs:
         run: |
           mkdir -p samples/generated docs/calibration/basic docs/calibration/hard
           mkdir -p docs/calibration/ibiblio docs/calibration/wikimedia
-          if curl -fL --retry 2 --connect-timeout 10 --max-time 90 \
+          if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
             -o samples/realistic_diagrams.pdf \
             https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
             python scripts/calibrate.py samples/realistic_diagrams.pdf --dpi 300 --out docs/calibration/ibiblio
           else
             echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
           fi
-          if curl -fL --retry 2 --connect-timeout 10 --max-time 60 \
+          if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
             -o samples/pid_commons.jpg \
             'https://upload.wikimedia.org/wikipedia/commons/f/fc/P%26ID.JPG'; then
             python - <<'PYIMG'
