@@ -4,16 +4,18 @@ import argparse
 import json
 import os
 from dataclasses import asdict
+from typing import List, Tuple
 
 from core.loader import load_page_images
 from core.preprocess import deskew, preprocess
-from core.lines import detect_lines, merge_collinear, _collinear, _gap_along
+from core.lines import BASE_DPI, detect_lines, merge_collinear, _collinear, _gap_along
 from core.bubbles import detect_bubbles, detect_rects
 from core.ocr import OcrEngine, parse_tag, extract_tags
 from core.isa import TAG_RE, ISA_FIRST, ISA_TYPE, TagRecord
 from core.dxf_writer import LAYERS, build_dxf
 
-def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto"):
+def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto") -> Tuple[List[dict], List[TagRecord]]:
+    """Run the Scan2CAD pipeline and write DXF/JSON/XLSX outputs."""
     os.makedirs(out_dir, exist_ok=True)
     ocr = OcrEngine(ocr_mode)
     pages = load_page_images(pdf_path, dpi)
