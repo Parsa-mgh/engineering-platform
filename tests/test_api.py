@@ -38,3 +38,14 @@ def test_default_template_endpoint_returns_xlsx(client):
     assert response.headers["content-type"].startswith(XLSX_TYPE)
     assert response.content[:2]==b"PK"
     assert 'filename="pid_template.xlsx"' in response.headers["content-disposition"]
+
+def test_projects_list_is_owner_scoped(client):
+    owner_project = client.post("/api/projects", json={"name":"Owner project"}).json()["project_id"]
+    other = client.post("/api/auth/register", json={"email":"other-owner@example.com","password":"other-password"}).json()
+    other_project = client.post("/api/projects", json={"name":"Other project"}, headers={"X-API-Key":other["api_key"]}).json()["project_id"]
+    response = client.get("/api/projects")
+    assert response.status_code == 200
+    assert [item["project_id"] for item in response.json()] == [owner_project]
+    assert response.json()[0]["name"] == "Owner project"
+    assert response.json()[0]["revision_count"] == 0
+    assert other_project not in {item["project_id"] for item in response.json()}

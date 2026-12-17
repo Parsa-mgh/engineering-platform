@@ -19,6 +19,7 @@ function apiUrl(path: string) {
   return API_BASE === "/api" ? path : `${API_BASE}${path}`;
 }
 
+export class ApiError extends Error { constructor(message: string, public readonly status: number) { super(message); this.name = "ApiError"; } }
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try { response = await fetch(apiUrl(path), { ...init, headers: authHeaders(init?.headers) }); }
@@ -30,7 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       if (typeof body.detail === "string") message = body.detail;
       else if (body.detail) message = JSON.stringify(body.detail);
     } catch { /* Keep HTTP status message. */ }
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
   return response.json() as Promise<T>;
 }

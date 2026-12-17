@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { getProjects, getProjectRevisions, getRevisionChanges, login, register, clearAuthToken, postRevisionStatus, ApiError } from "@/lib/api";
 import type { Project, Revision, RevisionChange } from "@/lib/types";
 const statusStyle: Record<string,string> = {
   pending:"bg-slate-100 text-slate-700", approved:"bg-emerald-100 text-emerald-700",
   rejected:"bg-rose-100 text-rose-700", draft:"bg-slate-100 text-slate-700",
 };
 export default function RevisionsPage() {
+  const router = useRouter();
   const [projects,setProjects]=useState<Project[]>([]);
   const [projectId,setProjectId]=useState("");
   const [advanced,setAdvanced]=useState(false);
@@ -20,8 +22,8 @@ export default function RevisionsPage() {
   const [password,setPassword]=useState("");
   const loadProjects=useCallback(async()=>{
     try { setError(""); setProjects(await getProjects()); setAuthenticated(true); }
-    catch(err){setAuthenticated(false);setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
-  },[]);
+    catch(err){setAuthenticated(false);if(err instanceof ApiError && err.status===401){router.replace("/login");return;}setError(err instanceof Error?err.message:"دریافت پروژه‌ها ناموفق بود.");}
+  },[router]);
   const signIn=async(create:boolean)=>{try{setError("");if(create)await register(email,password);await login(email,password);setPassword("");await loadProjects();}catch(err){setError(err instanceof Error?err.message:"ورود ناموفق بود.");}};
   const load=useCallback(async()=>{
     if(!projectId.trim()) return;
