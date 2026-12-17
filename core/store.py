@@ -178,7 +178,7 @@ def list_revisions(project_id):
     with _connect() as db:
         rows = db.execute(
             """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.pdf_sha256,r.status,
-                      r.created_at,r.pdf_path,r.compared_to,previous.rev AS compared_to_rev
+                      r.created_at,r.compared_to,previous.rev AS compared_to_rev
                FROM revisions r JOIN projects p ON p.id=r.project_id
                LEFT JOIN revisions previous ON previous.id=r.compared_to
                WHERE r.project_id=? ORDER BY r.created_at DESC,r.id""",
@@ -192,7 +192,7 @@ def list_revisions_for_revision(revision_id):
     with _connect() as db:
         rows = db.execute(
             """SELECT r.id,r.project_id,p.name AS project_name,r.rev,r.pdf_sha256,r.status,
-                      r.created_at,r.pdf_path,r.compared_to,p.owner_id
+                      r.created_at,r.compared_to,p.owner_id
                FROM revisions r JOIN projects p ON p.id=r.project_id WHERE r.id=?""",
             (revision_id,),
         ).fetchall()
