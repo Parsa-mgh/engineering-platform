@@ -108,7 +108,8 @@ def calibrate(
             row = {"center": [x, y], "radius": radius, "raw_text": raw,
                    "parsed_tag": parsed["tag"] if parsed else None}
             bubble_rows.append(row)
-            tag_rows.append(row)
+            if parsed:
+                tag_rows.append(row)
             # Tesseract's current adapter returns a placeholder confidence; only
             # RapidOCR provides a measured per-result confidence.
             if engine.backend == "rapid" and raw:
