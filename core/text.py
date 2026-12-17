@@ -88,6 +88,11 @@ def detect_text_regions(img: np.ndarray, cfg: Config = DEFAULT) -> list[dict]:
             vertical_pad = int(raw_height * cfg.text_ocr_padding_factor)
             y1 = max(0, y1 - vertical_pad)
             y2 = min(gray.shape[0], y2 + vertical_pad)
+        elif raw_aspect < cfg.text_aspect_min:
+            horizontal_pad = int(raw_height * cfg.text_region_horizontal_padding_factor)
+            x1 = max(0, x1 - horizontal_pad)
+            x2 = min(gray.shape[1], x2 + horizontal_pad)
+        width = x2 - x1
         height = y2 - y1
         if height < min_h or height > max_h:
             continue
