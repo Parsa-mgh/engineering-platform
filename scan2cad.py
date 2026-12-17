@@ -151,7 +151,7 @@ def preprocess(img: np.ndarray, dpi: int) -> Tuple[np.ndarray, np.ndarray, float
 
 def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
     scale = dpi / BASE_DPI
-    min_len = int(35 * scale)
+    min_len = int(8 * scale)
     lsd = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD)
     lines = lsd.detect(bw)[0]
     result = []
@@ -325,8 +325,14 @@ def parse_tag(raw: str) -> Optional[dict]:
 def extract_tags(gray: np.ndarray, bubbles, ocr: OcrEngine, page: int) -> List[TagRecord]:
     records = []
     for (x, y, r) in bubbles:
-        pad = int(r * 0.15)
-        crop = gray[max(0, y - r + pad): y + r - pad, max(0, x - r + pad): x + r - pad]
+        # Wider horizontal crop supports long ISA tags centered in compact bubbles.
+        half_w = int(r * 2.0)
+        half_h = int(r * 0.6)
+        height, width = gray.shape[:2]
+        crop = gray[
+            max(0, y - half_h):min(height, y + half_h),
+            max(0, x - half_w):min(width, x + half_w),
+        ]
         txt, conf = ocr.read(crop)
         parsed = parse_tag(txt)
         if not parsed:
