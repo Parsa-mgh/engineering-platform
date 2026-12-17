@@ -1,0 +1,78 @@
+"""Line detection and collinear segment merging."""
+from __future__ import annotations
+import math
+from typing import List, Tuple
+import cv2
+import numpy as np
+
+BASE_DPI = 300.0
+
+def detect_lines(bw: np.ndarray, dpi: int) -> List[Tuple[int, int, int, int]]:
+    scale = dpi / BASE_DPI
+    min_len = int(35 * scale)
+    lsd = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD)
+    lines = lsd.detect(bw)[0]
+    result = []
+    if lines is None:
+        return result
+    for l in lines:
+        x1, y1, x2, y2 = map(int, l[0])
+        length = math.hypot(x2 - x1, y2 - y1)
+        if length >= min_len:
+            result.append((x1, y1, x2, y2))
+    return merge_collinear(result, tol=4 * scale)
+
+
+def merge_collinear(lines, tol=4.0):
+    """ادغام خطوط هم‌راستا برای جلوگیری از انفجار موجودیت‌های DXF."""
+    merged = []
+    used = [False] * len(lines)
+    for i, a in enumerate(lines):
+        if used[i]:
+            continue
+        x1, y1, x2, y2 = a
+        used[i] = True
+        changed = True
+        while changed:
+            changed = False
+            for j, b in enumerate(lines):
+                if used[j]:
+                    continue
+                if _collinear((x1, y1, x2, y2), b, tol):
+                    pts = [(x1, y1), (x2, y2), (b[0], b[1]), (b[2], b[3])]
+                    pts.sort()
+                    x1, y1 = pts[0]
+                    x2, y2 = pts[-1]
+                    used[j] = True
+                    changed = True
+        merged.append((x1, y1, x2, y2))
+    return merged
+
+
+def _collinear(a, b, tol):
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    ang_a = math.atan2(ay2 - ay1, ax2 - ax1) % math.pi
+    ang_b = math.atan2(by2 - by1, bx2 - bx1) % math.pi
+    if abs(ang_a - ang_b) > 0.03:
+        return False
+    # فاصله عمودی نقطه b از خط a
+    denom = math.hypot(ax2 - ax1, ay2 - ay1) or 1
+    d1 = abs((ay2 - ay1) * bx1 - (ax2 - ax1) * by1 + ax2 * ay1 - ay2 * ax1) / denom
+    d2 = abs((ay2 - ay1) * bx2 - (ax2 - ax1) * by2 + ax2 * ay1 - ay2 * ax1) / denom
+    if max(d1, d2) > tol:
+        return False
+    # هم‌پوشانی یا نزدیکی طولی
+    return _gap_along(a, b) < tol * 12
+
+
+def _gap_along(a, b):
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    ux, uy = ax2 - ax1, ay2 - ay1
+    L = math.hypot(ux, uy) or 1
+    ux, uy = ux / L, uy / L
+    t1 = (bx1 - ax1) * ux + (by1 - ay1) * uy
+    t2 = (bx2 - ax1) * ux + (by2 - ay1) * uy
+    lo, hi = min(t1, t2), max(t1, t2)
+    return max(0, lo - L, -hi)
