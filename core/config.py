@@ -1,0 +1,43 @@
+"""Central, immutable configuration for Scan2CAD thresholds."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Config:
+    dpi: int = 300
+    px_per_mm: float = 0.0847
+
+    # LSD detection and subsequent solid/dashed classification.
+    min_line_len_px: float = 15.0
+    classify_min_line_len_px: float = 25.0
+    line_merge_tol_px: float = 4.0
+    line_merge_gap_factor: float = 12.0
+
+    dash_duty_min: float = 0.15
+    dash_duty_max: float = 0.75
+    dash_min_runs: int = 3
+
+    # Hough circle detection. Values are scaled by dpi / 300 where applicable.
+    hough_blur_sigma: float = 1.2
+    bubble_r_min: int = 11
+    bubble_r_max: int = 45
+    hough_dp: float = 1.2
+    hough_min_dist: int = 28
+    hough_param1: int = 120
+    hough_param2: int = 26
+
+    # OCR crop dimensions are full width/height relative to bubble radius.
+    ocr_window_w_factor: float = 4.0
+    ocr_window_h_factor: float = 1.2
+    ocr_psm: int = 7
+    ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/"
+
+
+DEFAULT = Config()
+
+
+def scaled(cfg: Config, value: float) -> float:
+    """Scale a 300-DPI pixel value to the configured rendering DPI."""
+    return value * cfg.dpi / 300.0
