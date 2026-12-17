@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: light; background: #f4f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f7f9; color: #17212b; font-family: Arial, Helvetica, sans-serif; }
+button, input { font: inherit; }
+.panel { @apply rounded-2xl border border-line bg-white shadow-panel; }
+.drop-zone { @apply flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center transition; }
+.drop-zone:hover, .drop-zone:focus-within { @apply border-accent bg-cyan-50; }
+.primary-button { @apply inline-flex items-center justify-center rounded-xl bg-accent px-5 py-3 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50; }
+.secondary-button { @apply inline-flex items-center justify-center rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
+.table-wrap { @apply overflow-x-auto; }
+.data-table { @apply min-w-full border-collapse text-left text-sm; }
+.data-table th { @apply bg-slate-50 px-4 py-3 font-semibold text-slate-600; }
+.data-table td { @apply border-t border-line px-4 py-3 align-top text-slate-700; }
+.spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
