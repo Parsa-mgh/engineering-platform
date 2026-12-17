@@ -27,6 +27,7 @@ from core.notify import load_config_from_env, notify_all
 from core.ocr import OcrEngine, extract_tags
 from core.overlay import render_overlay
 from core.preprocess import preprocess
+from core.text import extract_free_text
 
 
 def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
@@ -38,7 +39,7 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
     os.makedirs(out_dir, exist_ok=True)
     ocr = OcrEngine(ocr_mode, cfg=cfg)
     pages = load_page_images(pdf_path, dpi)
-    page_data, all_tags = [], []
+    page_data, all_tags, all_free_text = [], [], []
     offset_x = 0.0
 
     for page_no, img, is_raster in pages:
@@ -46,20 +47,22 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
         lines = detect_lines(bw, dpi, cfg)
         classified_lines = classify_lines(bw, lines, dpi, cfg)
         bubbles = detect_bubbles(bw, cfg)
+        free_text = extract_free_text(gray, ocr, bubbles, cfg)
         rects = detect_rects(bw, dpi)
         tags = extract_tags(gray, bubbles, ocr, page_no, cfg)
 
         page_data.append({
             "page": page_no, "offset": (offset_x, 0.0),
             "lines": classified_lines, "bubbles": bubbles, "rects": rects,
-            "tags": [asdict(tag) for tag in tags],
+            "tags": [asdict(tag) for tag in tags], "free_text": free_text,
             "is_raster": is_raster, "deskew_deg": round(angle, 2),
         })
         all_tags.extend(tags)
+        all_free_text.extend(free_text)
         offset_x += img.shape[1] * cfg.px_per_mm + 50
 
         print(f"[صفحه {page_no}] اسکن={is_raster} | خط={len(lines)} | "
-              f"حباب={len(bubbles)} | تگ معتبر={len(tags)} | چرخش={angle:.2f}°")
+              f"حباب={len(bubbles)} | تگ معتبر={len(tags)} | متن آزاد={len(free_text)} | چرخش={angle:.2f}°")
 
     dxf_path = os.path.join(out_dir, "output_layered.dxf")
     build_dxf(page_data, dxf_path, px_to_mm=cfg.px_per_mm)
@@ -67,6 +70,10 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
     json_path = os.path.join(out_dir, "tags.json")
     with open(json_path, "w", encoding="utf-8") as output:
         json.dump([asdict(tag) for tag in all_tags], output, ensure_ascii=False, indent=2)
+
+    free_text_path = os.path.join(out_dir, "free_text.json")
+    with open(free_text_path, "w", encoding="utf-8") as output:
+        json.dump(all_free_text, output, ensure_ascii=False, indent=2)
 
     try:
         import pandas as pd
@@ -76,7 +83,7 @@ def run(pdf_path: str, out_dir: str, dpi: int = 300, ocr_mode: str = "auto",
     except Exception as exc:
         print("خروجی اکسل ساخته نشد:", exc)
 
-    print(f"\n✅ خروجی‌ها در {out_dir}\n   - {dxf_path}\n   - {json_path}")
+    print(f"\n✅ خروجی‌ها در {out_dir}\n   - {dxf_path}\n   - {json_path}\n   - {free_text_path}")
     return page_data, all_tags
 
 
