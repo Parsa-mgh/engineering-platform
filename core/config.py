@@ -44,6 +44,7 @@ class Config:
     text_merge_gap_factor: float = 1.5
     text_baseline_tolerance_factor: float = 0.75
     text_ocr_padding_factor: float = 0.15
+    text_region_horizontal_padding_factor: float = 0.1
     text_ocr_psm: int = 7
     text_ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.\"' "
 
