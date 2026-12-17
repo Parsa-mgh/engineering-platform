@@ -53,3 +53,25 @@ def test_read_tag_does_not_upscale_above_minimum():
 
     assert factor == 1.0
     assert variants[0][1].shape == crop.shape
+
+def test_read_tag_uses_original_crop_only_after_enlarged_variants_fail(monkeypatch):
+    engine = OcrEngine.__new__(OcrEngine)
+    engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
+    seen_shapes = []
+
+    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False):
+        seen_shapes.append(crop.shape)
+        if len(seen_shapes) == 3:
+            return "FT2005", 0.9
+        return "unreadable", 0.2
+
+    monkeypatch.setattr(engine, "read", fake_read)
+    text, confidence, parsed, variant = engine.read_tag(
+        np.full((24, 80), 255, dtype=np.uint8)
+    )
+
+    assert text == "FT2005"
+    assert confidence == 0.9
+    assert parsed["tag"] == "FT2005"
+    assert variant == "original_fallback"
+    assert seen_shapes == [(80, 267), (80, 267), (24, 80)]
