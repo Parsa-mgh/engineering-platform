@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,8 +84,16 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         )
 
     gray, bw, angle = preprocess(image, dpi)
-    bubbles = detect_bubbles(bw, DEFAULT.__class__(dpi=dpi))
-    engine = OcrEngine(ocr_mode, cfg=DEFAULT.__class__(dpi=dpi))
+    cfg = replace(DEFAULT, dpi=dpi)
+    if vector is not None:
+        _raw_gray, raw_bw, _raw_angle = preprocess(image, dpi, deskew_enabled=False)
+        bubbles = detect_bubbles(raw_bw, cfg)
+        vector = extract_vector_text(
+            pdf_path, page_index=page_no - 1, dpi=dpi, bubble_boxes=bubbles
+        )
+    else:
+        bubbles = detect_bubbles(bw, cfg)
+    engine = OcrEngine(ocr_mode, cfg=cfg)
 
     bubble_rows = []
     all_rows = []
