@@ -67,6 +67,7 @@ def test_workbook_endpoint_streams_xlsx_and_leaves_no_repo_file(tmp_path, monkey
     workbook = load_workbook(BytesIO(response.content), data_only=False)
     try:
         assert workbook["Instrument Index"]["A2"].value == "NEEDS REVIEW"
+        assert workbook.sheetnames == ["Instrument Index"]
     finally:
         workbook.close()
     assert 'filename="Unit_100_IN-001_rA.xlsx"' in response.headers["content-disposition"]
