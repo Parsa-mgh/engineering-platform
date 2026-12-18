@@ -137,10 +137,9 @@ def cause_effect_affected_from_revision(changes: list[dict], graph: dict | None 
         str(row.get("tag", "")).strip()
         for row in changes
         if str(row.get("tag", "")).strip()
-        and any(
-            str(row.get("tag", "")).strip().upper().startswith(prefix + "-")
-            or str(row.get("tag", "")).strip().upper().startswith(prefix + "_")
-            for prefix in cause_prefixes + safety_prefixes
+        and (
+            set(str(row.get("tag", "")).strip().upper().replace("_", "-").split("-"))
+            & set(cause_prefixes + safety_prefixes)
         )
     })
     if not relevant:
