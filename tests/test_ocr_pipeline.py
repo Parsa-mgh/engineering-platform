@@ -45,7 +45,7 @@ def test_read_tag_accepts_first_variant_that_parses(monkeypatch):
     seen = []
 
     def fake_read(crop, **kwargs):
-        seen.append((crop.shape, psm))
+        seen.append((crop.shape, kwargs.get("psm")))
         if len(seen) == 1:
             return "not-a-tag", 0.5
         return "PT1001", 0.8
@@ -77,7 +77,7 @@ def test_read_tag_uses_original_crop_only_after_enlarged_variants_fail(monkeypat
     engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
     seen_shapes = []
 
-    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False, add_padding=True):
+    def fake_read(crop, **kwargs):
         seen_shapes.append(crop.shape)
         if len(seen_shapes) == 3:
             return "FT2005", 0.9
@@ -99,7 +99,7 @@ def test_original_crop_wins_when_upscaled_valid_tag_disagrees(monkeypatch):
     engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
     seen_shapes = []
 
-    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False, add_padding=True):
+    def fake_read(crop, **kwargs):
         seen_shapes.append(crop.shape)
         if len(seen_shapes) == 1:
             return "PT1001", 0.8
