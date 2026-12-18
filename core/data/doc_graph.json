@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "schema": "docgraph/v1",
+  "updated_at": "2026-12-18",
+  "nodes": [
+    {
+      "id": "DESIGN_BASIS",
+      "code": "PR-000",
+      "title": "Design Basis / Process Data",
+      "discipline": "Process",
+      "phase": "Basic",
+      "format": "DOCX",
+      "owner": "",
+      "status": "issued"
+    },
+    {
+      "id": "PFD",
+      "code": "PR-001",
+      "title": "Process Flow Diagram",
+      "discipline": "Process",
+      "phase": "Basic",
+      "format": "PDF",
+      "owner": "",
+      "status": "issued"
+    },
+    {
+      "id": "PID",
+      "code": "PR-010",
+      "title": "Piping & Instrumentation Diagram",
+      "discipline": "Process",
+      "phase": "Basic",
+      "format": "PDF/DXF",
+      "owner": "",
+      "status": "issued"
+    },
+    {
+      "id": "LINE_LIST",
+      "code": "PD-020",
+      "title": "Line List",
+      "discipline": "Piping",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "EQUIP_LIST",
+      "code": "ME-010",
+      "title": "Equipment List",
+      "discipline": "Mechanical",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "INST_INDEX",
+      "code": "IN-001",
+      "title": "Instrument Index",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "IO_LIST",
+      "code": "IN-002",
+      "title": "I/O List",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "CABLE_SCHED",
+      "code": "IN-003",
+      "title": "Cable Schedule",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "JB_SCHED",
+      "code": "IN-004",
+      "title": "Junction Box Schedule",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "LOOP_DWG",
+      "code": "IN-005",
+      "title": "Instrument Loop Diagrams",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "DXF/PDF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "HOOKUP",
+      "code": "IN-006",
+      "title": "Installation / Hook-up Details",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "DXF/PDF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "DATASHEET",
+      "code": "IN-007",
+      "title": "Instrument Datasheets",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "DOCX/PDF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "CE_MATRIX",
+      "code": "IN-008",
+      "title": "Cause & Effect Matrix",
+      "discipline": "Control/Safety",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "LOGIC_DWG",
+      "code": "IN-009",
+      "title": "Logic Diagrams",
+      "discipline": "Control/Safety",
+      "phase": "Detail",
+      "format": "PDF/DXF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "ALARM_TRIP",
+      "code": "IN-010",
+      "title": "Alarm & Trip Schedule",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "SYS_ARCH",
+      "code": "IN-011",
+      "title": "Control System Architecture",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "PDF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "PANEL_LAYOUT",
+      "code": "IN-012",
+      "title": "Panel / Marshalling Layout",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "DXF/PDF",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "HMI_TAGS",
+      "code": "IN-013",
+      "title": "HMI / SCADA Tag & Graphic List",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "INST_AIR",
+      "code": "IN-014",
+      "title": "Instrument Air Consumption",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "MTO",
+      "code": "IN-015",
+      "title": "Instrument MTO / BOM",
+      "discipline": "Instrumentation",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "SIL",
+      "code": "IN-016",
+      "title": "SIL / HAZOP Action List",
+      "discipline": "Safety",
+      "phase": "Detail",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "FAT_SAT",
+      "code": "IN-017",
+      "title": "FAT / SAT Protocol",
+      "discipline": "Control",
+      "phase": "Detail",
+      "format": "DOCX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "LOOP_CHECK",
+      "code": "IN-018",
+      "title": "Loop Check / Commissioning",
+      "discipline": "Instrumentation",
+      "phase": "Construction",
+      "format": "XLSX",
+      "owner": "",
+      "status": "draft"
+    },
+    {
+      "id": "AS_BUILT",
+      "code": "IN-019",
+      "title": "As-Built Package",
+      "discipline": "Instrumentation",
+      "phase": "Closeout",
+      "format": "PDF/DXF",
+      "owner": "",
+      "status": "draft"
+    }
+  ],
+  "edges": [
+    {
+      "from": "DESIGN_BASIS",
+      "to": "PFD",
+      "rel": "derives"
+    },
+    {
+      "from": "PFD",
+      "to": "PID",
+      "rel": "derives"
+    },
+    {
+      "from": "PID",
+      "to": "INST_INDEX",
+      "rel": "derives"
+    },
+    {
+      "from": "PID",
+      "to": "CE_MATRIX",
+      "rel": "derives"
+    },
+    {
+      "from": "PID",
+      "to": "HOOKUP",
+      "rel": "derives"
+    },
+    {
+      "from": "PID",
+      "to": "LINE_LIST",
+      "rel": "references"
+    },
+    {
+      "from": "PID",
+      "to": "EQUIP_LIST",
+      "rel": "references"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "IO_LIST",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "DATASHEET",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "LOOP_DWG",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "ALARM_TRIP",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "HMI_TAGS",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "MTO",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "INST_AIR",
+      "rel": "derives"
+    },
+    {
+      "from": "INST_INDEX",
+      "to": "JB_SCHED",
+      "rel": "derives"
+    },
+    {
+      "from": "IO_LIST",
+      "to": "CABLE_SCHED",
+      "rel": "derives"
+    },
+    {
+      "from": "IO_LIST",
+      "to": "PANEL_LAYOUT",
+      "rel": "derives"
+    },
+    {
+      "from": "IO_LIST",
+      "to": "SYS_ARCH",
+      "rel": "derives"
+    },
+    {
+      "from": "IO_LIST",
+      "to": "HMI_TAGS",
+      "rel": "derives"
+    },
+    {
+      "from": "IO_LIST",
+      "to": "FAT_SAT",
+      "rel": "verifies"
+    },
+    {
+      "from": "JB_SCHED",
+      "to": "CABLE_SCHED",
+      "rel": "derives"
+    },
+    {
+      "from": "JB_SCHED",
+      "to": "LOOP_DWG",
+      "rel": "derives"
+    },
+    {
+      "from": "LOOP_DWG",
+      "to": "CABLE_SCHED",
+      "rel": "references"
+    },
+    {
+      "from": "LOOP_DWG",
+      "to": "HOOKUP",
+      "rel": "references"
+    },
+    {
+      "from": "LOOP_DWG",
+      "to": "LOOP_CHECK",
+      "rel": "derives"
+    },
+    {
+      "from": "DATASHEET",
+      "to": "MTO",
+      "rel": "derives"
+    },
+    {
+      "from": "DATASHEET",
+      "to": "INST_AIR",
+      "rel": "derives"
+    },
+    {
+      "from": "HOOKUP",
+      "to": "MTO",
+      "rel": "derives"
+    },
+    {
+      "from": "HOOKUP",
+      "to": "INST_AIR",
+      "rel": "derives"
+    },
+    {
+      "from": "HOOKUP",
+      "to": "AS_BUILT",
+      "rel": "derives"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "LOGIC_DWG",
+      "rel": "derives"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "ALARM_TRIP",
+      "rel": "derives"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "HMI_TAGS",
+      "rel": "derives"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "SIL",
+      "rel": "references"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "FAT_SAT",
+      "rel": "verifies"
+    },
+    {
+      "from": "CE_MATRIX",
+      "to": "AS_BUILT",
+      "rel": "derives"
+    },
+    {
+      "from": "LOGIC_DWG",
+      "to": "FAT_SAT",
+      "rel": "verifies"
+    },
+    {
+      "from": "SIL",
+      "to": "CE_MATRIX",
+      "rel": "constrains"
+    },
+    {
+      "from": "SYS_ARCH",
+      "to": "PANEL_LAYOUT",
+      "rel": "constrains"
+    },
+    {
+      "from": "SYS_ARCH",
+      "to": "HMI_TAGS",
+      "rel": "constrains"
+    },
+    {
+      "from": "FAT_SAT",
+      "to": "LOOP_CHECK",
+      "rel": "derives"
+    },
+    {
+      "from": "LOOP_CHECK",
+      "to": "AS_BUILT",
+      "rel": "derives"
+    },
+    {
+      "from": "CABLE_SCHED",
+      "to": "AS_BUILT",
+      "rel": "derives"
+    }
+  ]
+}

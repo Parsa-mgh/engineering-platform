@@ -391,3 +391,50 @@ def default_template(user: dict = Depends(require_user)):
         shutil.rmtree(temp_dir,ignore_errors=True); raise
     return FileResponse(output_path,media_type=XLSX_CONTENT_TYPE,filename="pid_template.xlsx",
         background=BackgroundTask(shutil.rmtree,temp_dir,ignore_errors=True))
+
+from core import docgraph
+DOCGRAPH_RATE_LIMIT=60
+DOCGRAPH_RATE_WINDOW_SEC=60
+def _docgraph_limit(user):
+ key="docgraph:"+str(user["user_id"])
+ if not ratelimit.allow(key,DOCGRAPH_RATE_LIMIT,DOCGRAPH_RATE_WINDOW_SEC):
+  raise HTTPException(status_code=429,detail="Too many document graph requests",headers={"Retry-After":str(ratelimit.retry_after(key,DOCGRAPH_RATE_WINDOW_SEC))})
+@app.get("/api/docgraph")
+def api_docgraph(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()
+@app.delete("/api/docgraph")
+def api_docgraph_reset(user:dict=Depends(require_user)):_docgraph_limit(user);return {"reset":True}
+@app.get("/api/docgraph/nodes")
+def api_docgraph_nodes(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()["nodes"]
+@app.post("/api/docgraph/nodes")
+def api_docgraph_add_node(payload:dict,user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ try:return docgraph.add_node(payload)
+ except ValueError as e:raise HTTPException(status_code=400,detail=str(e))
+@app.delete("/api/docgraph/nodes/{node_id}")
+def api_docgraph_remove_node(node_id:str,user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ try:return docgraph.remove_node(node_id)
+ except KeyError:raise HTTPException(status_code=404,detail="Node not found")
+@app.get("/api/docgraph/edges")
+def api_docgraph_edges(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()["edges"]
+@app.post("/api/docgraph/edges")
+def api_docgraph_add_edge(payload:dict,user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ try:return docgraph.add_edge(payload)
+ except ValueError as e:raise HTTPException(status_code=400,detail=str(e))
+@app.delete("/api/docgraph/edges")
+def api_docgraph_remove_edge(source:str,target:str,user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ try:return docgraph.remove_edge(source,target)
+ except KeyError:raise HTTPException(status_code=404,detail="Edge not found")
+@app.get("/api/docgraph/impact")
+def api_docgraph_impact(doc:str|None=None,depth:int=4,revision_id:str|None=None,user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ if revision_id:
+  _require_revision_owner(revision_id,user);return docgraph.impact_from_revision(revision_id)
+ if doc:
+  try:return {"doc":doc,"affected_documents":docgraph.downstream(doc,depth)}
+  except KeyError:raise HTTPException(status_code=404,detail="Node not found")
+ raise HTTPException(status_code=400,detail="Provide doc or revision_id")
+@app.post("/api/docgraph/validate")
+def api_docgraph_validate(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.validate()
