@@ -9,3 +9,4 @@ openpyxl>=3.1
 fastapi
 uvicorn[standard]
 python-multipart
+Pillow>=13.0.0
