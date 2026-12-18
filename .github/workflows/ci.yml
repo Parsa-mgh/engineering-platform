@@ -119,6 +119,12 @@ jobs:
               print(f"--- SAMPLE: {name} ---")
               print(f"bubbles={report.get('bubbles', {}).get('detected', diag.get('bubble_count'))}")
               print(f"valid_tags={len(valid)} tags={','.join(valid)}")
+              winning_angles = [
+                  f"{row.get('parsed_tag')}:{row.get('rotation_degrees')}deg"
+                  for row in tags if row.get("parsed_tag") and row.get("rotation_degrees") is not None
+              ]
+              if winning_angles:
+                  print(f"winning_rotation_angles={','.join(winning_angles)}")
               print(f"recall_vs_truth={recall}")
               for row in diag.get("first_10_bubble_windows", []):
                   print(
