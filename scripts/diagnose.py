@@ -199,6 +199,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "padded_crop_size": padded_crop_size,
             "glyph_height_full_crop_px": glyph_height_full_crop_px,
             "glyph_height_central_px": glyph_height_central_px,
+            "effective_glyph_height_px": round(glyph_height_central_px * pipeline_scale, 2),
             "raw_tesseract_input_size": [int(padded_crop.shape[1]), int(padded_crop.shape[0])],
             "pipeline_upscale_factor": round(pipeline_scale, 3),
             "pipeline_upscaled_size": (
@@ -312,6 +313,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"padded_crop={row['padded_crop_size']}px "
             f"glyph_full={row['glyph_height_full_crop_px']}px "
             f"glyph_central={row['glyph_height_central_px']}px "
+            f"effective_glyph={row['effective_glyph_height_px']}px "
             f"raw_tesseract_input={row['raw_tesseract_input_size']}px "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"pipeline={row['pipeline_ocr']!r} variant={row['pipeline_variant']} "
