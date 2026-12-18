@@ -25,9 +25,11 @@ jobs:
         env:
           PYTHONPATH: .
   measure:
-    # Measurement harness truth JSON newline corrected.
     # Diagnostic-only job: failures never gate test/web/docker.
+    if: github.actor != 'github-actions[bot]'
     continue-on-error: true
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,6 +132,29 @@ jobs:
                   )
           print("===== MEASUREMENTS END =====")
           PY
+      - name: Remove generated overlays before publishing numeric reports
+        run: find docs/calibration -name overlay.png -delete
+      - name: Commit numeric calibration reports
+        if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/calibration/*/report.md docs/calibration/*/report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(calibration): refresh measured OCR reports"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Could not publish calibration reports after 5 attempts"
+                exit 1
+              fi
+              sleep 2
+            done
+          fi
       - name: Upload measurement artifacts
         if: always()
         uses: actions/upload-artifact@v4
