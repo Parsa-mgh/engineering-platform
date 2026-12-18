@@ -59,3 +59,35 @@ def test_impact_from_fake_diff():
         {"tag":"FT-201","change_type":"modified"},{"tag":"LSH-3","change_type":"removed"}])
     assert result["changed_tags"] == ["FT-201","LSH-3","PT-101"]
     assert result["affected_documents"][0]["id"] == "INST_INDEX"
+
+
+def test_ce_matrix_downstream_handles_reference_cycle_without_escalating_source():
+    graph = docgraph.load_graph()
+    result = docgraph.downstream("CE_MATRIX", depth=len(graph["nodes"]), graph=graph)
+    by_id = {item["id"]: item for item in result}
+    assert "SIL" in by_id
+    assert by_id["SIL"]["severity"] == "review"
+    assert "CE_MATRIX" not in by_id
+
+
+def test_impact_from_real_revision_reads_added_modified_removed_changes(tmp_path, monkeypatch):
+    from core import store
+
+    monkeypatch.setattr(store, "_DB_PATH", str(tmp_path / "docgraph-test.db"))
+    store.init_db()
+    project_id = store.create_project("docgraph integration test")
+    revision_id = store.add_revision(
+        project_id,
+        "R1",
+        "test-sha",
+        [
+            {"tag": "PT-101", "change_type": "added", "field": "range"},
+            {"tag": "FT-201", "change_type": "modified", "field": "range"},
+            {"tag": "LSH-3", "change_type": "removed", "field": "tag"},
+        ],
+    )
+    stored = store.get_changes(revision_id)
+    assert {row["change_type"] for row in stored} == {"added", "modified", "removed"}
+    result = docgraph.impact_from_revision(revision_id, graph=docgraph.load_graph())
+    assert result["revision_id"] == revision_id
+    assert result["changed_tags"] == ["FT-201", "LSH-3", "PT-101"]
