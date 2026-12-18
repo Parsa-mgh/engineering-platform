@@ -14,7 +14,7 @@ from core.config import RENDER
 from core.template import fill_template
 
 
-_PLACEHOLDER = re.compile(r"\\{\\{([A-Za-z0-9_]+)\\}\\}")
+_PLACEHOLDER = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
 
 
 def _plain(value: Any) -> Any:
