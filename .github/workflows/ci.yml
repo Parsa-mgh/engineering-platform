@@ -153,7 +153,7 @@ jobs:
           make_pid("samples/generated/basic.pdf", tags, revision="A")
           make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
           PY
-          printf '%s\\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/basic_truth.json
+          printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/basic_truth.json
           if curl -fL --retry 1 --connect-timeout 5 --max-time 20 -o samples/realistic_diagrams.pdf https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
             python - <<'PY'
           import fitz
