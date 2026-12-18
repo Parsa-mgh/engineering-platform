@@ -85,6 +85,25 @@ RULES = {
         "safety_prefixes": ("ESD", "SIS"),
         "default_subsystem": "DCS",
         "safety_subsystem": "ESD/SIS",
+    },
+    "cable_calculator": {
+        "reserve_percent": 20.0, "percent_base": 100.0,
+        "core_counts": {"AI": 2, "AO": 2, "DI": 2, "DO": 2},
+        "cable_types": {"AI": "Instrumentation twisted pair", "AO": "Instrumentation twisted pair", "DI": "Instrumentation multicore", "DO": "Instrumentation multicore"},
+        "shielding": {"AI": "Individual and overall shield", "AO": "Individual and overall shield", "DI": "Overall shield", "DO": "Overall shield"},
+        "safety_subsystems": ("ESD", "SIS", "ESD/SIS"), "unknown_signal_kind": "UNKNOWN",
+        "size_bands": ({"max_length": 100.0, "size": "0.75 mm2"}, {"max_length": 500.0, "size": "1.0 mm2"}, {"max_length": 1000.0, "size": "1.5 mm2"}),
+        "mapped_confidence": 1.0, "review_confidence": 0.5, "unknown_confidence": 0.0,
+    },
+    "hookup_selector": {
+        "service_phase": {"gas": "gas", "steam": "steam", "liquid": "liquid", "slurry": "slurry", "viscous": "viscous"},
+        "phase_orientation": {"gas": "top", "steam": "top", "liquid": "side", "slurry": "diaphragm seal", "viscous": "diaphragm seal"},
+        "manifold_instrument_types": ("DPT", "DP", "PDT"), "three_valve_manifold": "3-valve", "five_valve_manifold": "5-valve",
+        "five_valve_pressure_threshold": 40.0,
+        "air_consumption": {"XV": 0.2, "SOV": 0.1, "BDV": 0.3, "SDV": 0.3},
+        "mounting_types": {"PT": "pipe-mounted", "TT": "thermowell-mounted", "FT": "pipe-mounted", "LT": "vessel-mounted", "DPT": "manifold-mounted", "DP": "manifold-mounted", "PDT": "manifold-mounted", "XV": "line-mounted", "SOV": "panel-mounted", "BDV": "line-mounted", "SDV": "line-mounted"},
+        "typical_refs": {"PT": "HK-PT-TYP", "TT": "HK-TT-TYP", "FT": "HK-FT-TYP", "LT": "HK-LT-TYP", "DPT": "HK-DPT-TYP", "DP": "HK-DP-TYP", "PDT": "HK-PDT-TYP", "XV": "HK-XV-TYP", "SOV": "HK-SOV-TYP", "BDV": "HK-BDV-TYP", "SDV": "HK-SDV-TYP"},
+        "mapped_confidence": 1.0, "unknown_confidence": 0.0,
     }
 }
 
