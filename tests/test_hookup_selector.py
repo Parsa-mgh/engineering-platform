@@ -34,3 +34,9 @@ def test_unknown_input_no_typical_or_guessed_values():
     assert hookup.attributes["typical_ref"] is None and hookup.hookup_type == ""
     assert hookup.connections["tapping_orientation"] is None and hookup.connections["mounting_type"] is None
     assert pick(ds,"HOK-001").confidence == 0.0 and pick(ds,"HOK-004").confidence == 0.0
+
+def test_unknown_instrument_zero_confidence_even_with_known_service():
+    hookup, ds = select_hookup(Instrument(tag="ZZ2", instrument_type="ZZ", service="gas"))
+    assert hookup.attributes["typical_ref"] is None
+    assert hookup.connections["air_required"] is None
+    assert all(d.confidence == 0.0 for d in ds)
