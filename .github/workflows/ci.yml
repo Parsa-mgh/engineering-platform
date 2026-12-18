@@ -215,7 +215,12 @@ jobs:
               print(f"valid_tags={len(valid)} tags={','.join(valid)}")
               print(f"recall_vs_truth={recall}")
               for row in diag.get("first_10_bubble_windows", []):
-                  print(f"bubble={row['index']} raw={row['raw_ocr']!r} crop={row['raw_crop_size'][0]}x{row['raw_crop_size'][1]}px radius={row['radius']}px")
+                  print(
+                      f"bubble={row['index']} r={row['radius']}px "
+                      f"crop_before={row['raw_crop_size'][0]}x{row['raw_crop_size'][1]}px "
+                      f"crop_after_padding={row['padded_crop_size'][0]}x{row['padded_crop_size'][1]}px "
+                      f"glyph_height={row['glyph_height_px']}px raw={row['raw_ocr']!r}"
+                  )
           print("===== MEASUREMENTS END =====")
           PY
       - name: Upload measurement artifacts
