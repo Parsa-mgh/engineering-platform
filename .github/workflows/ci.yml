@@ -4,11 +4,6 @@ on: [push, pull_request]
 
 jobs:
   test:
-    concurrency:
-      group: calibration-baseline-main
-      cancel-in-progress: false
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +15,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0
       - name: Install dependencies
-        run: python -m pip install numpy opencv-python-headless ezdxf pymupdf pandas openpyxl pytest fastapi "uvicorn[standard]" python-multipart httpx pytesseract
+        run: python -m pip install numpy opencv-python-headless ezdxf pymupdf pandas openpyxl pillow pytest fastapi "uvicorn[standard]" python-multipart httpx pytesseract
       - name: Check core imports
         run: python -c "import core.isa, core.ocr, core.lines, core.dxf_writer, core.loader, core.preprocess, core.bubbles, core.template, api.main"
       - name: Check CLI
@@ -29,106 +24,6 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: .
-      - name: Generate calibration baseline reports
-        run: |
-          rm -rf docs/calibration/basic docs/calibration/hard docs/calibration/ibiblio docs/calibration/wikimedia
-          mkdir -p samples/generated docs/calibration/basic docs/calibration/hard
-          mkdir -p docs/calibration/ibiblio docs/calibration/wikimedia
-          if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
-            -o samples/realistic_diagrams.pdf \
-            https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
-            python - <<'PYIB'
-          import fitz
-          source = fitz.open("samples/realistic_diagrams.pdf")
-          cover = fitz.open()
-          cover.insert_pdf(source, from_page=0, to_page=0)
-          cover.save("samples/realistic_diagrams_cover.pdf")
-          cover.close()
-          pid_page = fitz.open()
-          pid_page.insert_pdf(source, from_page=1, to_page=1)
-          pid_page.save("samples/realistic_diagrams_pid_page.pdf")
-          pid_page.close()
-          source.close()
-          PYIB
-            python scripts/calibrate.py samples/realistic_diagrams_pid_page.pdf --dpi 300 --out docs/calibration/ibiblio
-          else
-            echo "CC BY 1.0 PDF unavailable in runner; synthetic baselines remain enabled"
-          fi
-          pytest -q tests/test_real_sample.py
-          if curl -fL --retry 1 --connect-timeout 5 --max-time 20 \
-            -o samples/pid_commons.jpg \
-            'https://upload.wikimedia.org/wikipedia/commons/f/fc/P%26ID.JPG'; then
-            python - <<'PYIMG'
-          import fitz
-          image = fitz.open("samples/pid_commons.jpg")
-          pdf = fitz.open()
-          page = pdf.new_page(width=297 / 25.4 * 72, height=210 / 25.4 * 72)
-          page.insert_image(page.rect, filename="samples/pid_commons.jpg")
-          pdf.save("samples/pid_commons.pdf")
-          pdf.close()
-          image.close()
-          PYIMG
-            python scripts/calibrate.py samples/pid_commons.pdf --dpi 300 --out docs/calibration/wikimedia
-            python scripts/diagnose.py samples/pid_commons.pdf --page 1 --dpi 300 --compare-psm --out out/diag-wikimedia
-          else
-            echo "CC BY-SA 3.0 image unavailable in runner; synthetic baselines remain enabled"
-          fi
-          python - <<'PY'
-          from tests.make_synthetic_pid import make_pid, make_hard_pid
-          tags = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
-          make_pid("samples/generated/basic.pdf", tags, revision="A")
-          make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
-          PY
-          if [ -f samples/realistic_diagrams_cover.pdf ]; then
-            python scripts/diagnose.py samples/realistic_diagrams_cover.pdf --page 1 --dpi 300 --out out/diag-ibiblio-cover
-          fi
-          if [ -f samples/realistic_diagrams_pid_page.pdf ]; then
-            python scripts/diagnose.py samples/realistic_diagrams_pid_page.pdf --page 1 --dpi 300 --out out/diag-ibiblio
-          else
-            echo "DIAGNOSE SKIPPED: ibiblio sample unavailable"
-          fi
-          python scripts/diagnose.py samples/generated/basic.pdf --page 1 --dpi 400 --out out/diag-basic
-          printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/truth.json
-          python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/truth.json --out docs/calibration/basic
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --compare-psm --out out/diag-hard
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 8 --out out/diag-hard-psm8
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --psm 10 --out out/diag-hard-psm10
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --window-h-factor 2.4 --out out/diag-hard-tall
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --upscale-factor 2 --out out/diag-hard-upscale2
-          python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --upscale-factor 3 --out out/diag-hard-upscale3
-          python scripts/calibrate.py samples/generated/hard_150dpi.pdf --dpi 150 --truth samples/generated/hard_150dpi_truth.json --out docs/calibration/hard
-          find docs/calibration -name overlay.png -delete
-      - name: Commit numeric calibration baselines
-        if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/calibration/*/report.md docs/calibration/*/report.json
-          if ! git diff --cached --quiet; then
-            git commit -m "docs(calibration): add measured baselines"
-            for attempt in 1 2 3 4 5; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then
-                break
-              fi
-              if [ "$attempt" -eq 5 ]; then
-                echo "Could not publish calibration reports after 5 attempts"
-                exit 1
-              fi
-              sleep 2
-            done
-          fi
-      - name: Upload calibration report artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: calibration-baseline-reports
-          path: |
-            docs/calibration/
-            out/diag-*/
-          if-no-files-found: error
-
-
   measure:
     # Measurement harness truth JSON newline corrected.
     # Diagnostic-only job: failures never gate test/web/docker.
