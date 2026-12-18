@@ -126,7 +126,7 @@ def calibrate(
                    "ocr_variant": variant,
                    "rotation_degrees": (
                        int(match.group(1)) if (match := re.search(r"_rot_([+-]?\d+)deg$", variant))
-                       else 0 if variant == "upscaled_otsu" else None
+                       else 0 if variant in ("upscaled_otsu", "original_fallback") else None
                    )}
             bubble_rows.append(row)
             if parsed:
