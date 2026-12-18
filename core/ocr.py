@@ -86,16 +86,66 @@ class OcrEngine:
             variants.append(("original_fallback", padded))
         return variants, factor
 
+    @staticmethod
+    def _rotate_upscaled(crop: np.ndarray, angle: int) -> np.ndarray:
+        """Rotate an already padded/upscaled crop, preserving the full canvas."""
+        from PIL import Image
+
+        image = Image.fromarray(crop)
+        rotated = image.rotate(
+            angle,
+            resample=Image.Resampling.BICUBIC,
+            expand=True,
+            fillcolor=255,
+        )
+        return np.asarray(rotated)
+
     def read_tag(
         self, crop: np.ndarray, psm: Optional[int] = None
     ) -> tuple[str, float, Optional[dict], str]:
-        """Try enlarged variants first; verify valid results against native pixels."""
+        """Try raw upscaled rotations, Otsu, then native fallback in that order."""
         variants, _factor = self.prepare_tag_crop(crop)
         best_text, best_confidence, best_variant = "", 0.0, ""
         first_valid = None
+        zero_degree_result = None
+
         for variant_name, variant in variants:
-            # Once an enlarged variant parses, skip the other enlarged variant;
-            # verify it against the native crop to guard interpolation artifacts.
+            if variant_name == "upscaled_raw":
+                # Keep the original raw path first, but sweep only its padded,
+                # upscaled image. The first parseable angle wins.
+                angles = self.cfg.ocr_rotation_angles_deg
+                if len(angles) > 11:
+                    raise ValueError("OCR rotation sweep is bounded to 11 attempts")
+                for angle in angles:
+                    candidate_image = (
+                        variant if angle == 0 else self._rotate_upscaled(variant, angle)
+                    )
+                    text, confidence = self.read(
+                        candidate_image, psm=psm, add_padding=False
+                    )
+                    candidate_variant = f"upscaled_raw_rot_{angle:+d}deg"
+                    if angle == 0:
+                        zero_degree_result = (text, confidence, candidate_variant)
+                    if text and (not best_text or len(text) > len(best_text)):
+                        best_text, best_confidence, best_variant = (
+                            text, confidence, candidate_variant
+                        )
+                    parsed = parse_tag(text)
+                    if parsed is not None:
+                        first_valid = (text, confidence, parsed, candidate_variant)
+                        break
+                # If no angle parsed, preserve the unrotated OCR result as the
+                # raw-path candidate while allowing the existing Otsu path.
+                if first_valid is None and zero_degree_result is not None:
+                    text, confidence, candidate_variant = zero_degree_result
+                    if text and (not best_text or len(text) > len(best_text)):
+                        best_text, best_confidence, best_variant = (
+                            text, confidence, candidate_variant
+                        )
+                continue
+
+            # Preserve the old validation order: Otsu only after all raw
+            # rotations fail, and native fallback after enlarged variants.
             if first_valid is not None and variant_name == "upscaled_otsu":
                 continue
             text, confidence = self.read(variant, psm=psm, add_padding=False)
@@ -111,6 +161,7 @@ class OcrEngine:
                 return first_valid or candidate
             if first_valid is None:
                 first_valid = candidate
+
         return first_valid or (best_text, best_confidence, None, best_variant)
 
 
