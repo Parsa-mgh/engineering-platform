@@ -1,4 +1,5 @@
 import json
+import pytest
 from core import docgraph
 
 
@@ -91,3 +92,27 @@ def test_impact_from_real_revision_reads_added_modified_removed_changes(tmp_path
     result = docgraph.impact_from_revision(revision_id, graph=docgraph.load_graph())
     assert result["revision_id"] == revision_id
     assert result["changed_tags"] == ["FT-201", "LSH-3", "PT-101"]
+
+
+def test_add_edge_accepts_non_derives_cycle_with_warning(tmp_path, monkeypatch):
+    graph = {"version": 1, "schema": "docgraph/v1", "updated_at": "x",
+             "nodes": [{"id": name, "code": "", "title": "", "discipline": "", "phase": "",
+                        "format": "", "owner": "", "status": ""} for name in ("A", "B")],
+             "edges": [{"from": "A", "to": "B", "rel": "references"}]}
+    path = tmp_path / "graph.json"
+    monkeypatch.setattr(docgraph, "GRAPH_PATH", path)
+    result = docgraph.add_edge({"from": "B", "to": "A", "rel": "constrains"}, graph)
+    assert result["warnings"]
+    assert len(docgraph.load_graph(path)["edges"]) == 2
+
+
+def test_add_edge_rejects_new_derives_cycle(tmp_path, monkeypatch):
+    graph = {"version": 1, "schema": "docgraph/v1", "updated_at": "x",
+             "nodes": [{"id": name, "code": "", "title": "", "discipline": "", "phase": "",
+                        "format": "", "owner": "", "status": ""} for name in ("A", "B")],
+             "edges": [{"from": "A", "to": "B", "rel": "references"}]}
+    path = tmp_path / "graph.json"
+    monkeypatch.setattr(docgraph, "GRAPH_PATH", path)
+    with pytest.raises(ValueError, match="derives edge introduces a cycle"):
+        docgraph.add_edge({"from": "B", "to": "A", "rel": "derives"}, graph)
+    assert len(docgraph.load_graph(path)["edges"]) == 0
