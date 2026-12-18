@@ -151,9 +151,17 @@ def add_edge(edge: dict, graph: dict | None = None) -> dict:
     before_cycles = validate(graph).get("cycles", [])
     after = validate(updated)
     new_cycles = [cycle for cycle in after.get("cycles", []) if cycle not in before_cycles]
-    if after.get("errors") or new_cycles:
-        raise ValueError("; ".join(after.get("errors", []) + (["edge introduces a cycle"] if new_cycles else [])))
-    return save_graph(updated)
+    structural_errors = [error for error in after.get("errors", []) if error != "cycles detected"]
+    if structural_errors:
+        raise ValueError("; ".join(structural_errors))
+    warnings = []
+    if new_cycles and edge["rel"] == "derives":
+        raise ValueError("derives edge introduces a cycle")
+    if new_cycles:
+        warnings.append("non-derives relationship creates a reportable cycle: " +
+                        "; ".join(" -> ".join(cycle) for cycle in new_cycles))
+    saved = save_graph(updated)
+    return {**saved, "warnings": warnings} if warnings else saved
 
 
 def remove_edge(source: str, target: str, graph: dict | None = None) -> dict:
