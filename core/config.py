@@ -37,6 +37,8 @@ class Config:
     # OCR crops are enlarged to this minimum height (300-DPI reference).
     # At lower rendering DPI the target scales proportionally.
     ocr_min_crop_height_px: float = 80.0
+    # White border on each side as a fraction of the native crop height.
+    ocr_padding_factor: float = 0.5
     ocr_try_otsu_variant: bool = True
     ocr_try_original_fallback: bool = True
 
