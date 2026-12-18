@@ -1,10 +1,21 @@
-# Document dependency graph
-Stored in `core/data/doc_graph.json`: version, schema, updated_at, nodes and edges. Nodes have unique id and document metadata; edges have from, to and rel. Relations: derives, references, constrains, verifies. Validation reports duplicate IDs, unknown endpoints, invalid relations and cycles without crashing.
+# Document Dependency Graph
+
+The graph is stored in `core/data/doc_graph.json` using schema `docgraph/v1`.
+Top-level fields are `version` (1), `schema`, `updated_at`, `nodes`, and `edges`.
+Each node requires `id`, `code`, `title`, `discipline`, `phase`, `format`,
+`owner`, and `status`. Each edge requires `from`, `to`, and `rel`;
+relations are `derives`, `references`, `constrains`, or `verifies`.
+
 ## API
-All endpoints use existing bearer/API-key authentication and shared rate limiting.
-- GET/DELETE /api/docgraph
-- GET/POST /api/docgraph/nodes; DELETE /api/docgraph/nodes/{node_id}
-- GET/POST /api/docgraph/edges; DELETE /api/docgraph/edges?source=&target=
-- GET /api/docgraph/impact?doc=&depth=
-- GET /api/docgraph/impact?revision_id=
-- POST /api/docgraph/validate
+
+All endpoints require the existing Bearer/API-key authentication. Mutations use the
+existing API rate limiter.
+
+- `GET /api/docgraph` and `DELETE /api/docgraph`
+- `GET /api/docgraph/nodes`, `POST /api/docgraph/nodes`, `DELETE /api/docgraph/nodes/{node_id}`
+- `GET /api/docgraph/edges`, `POST /api/docgraph/edges`, `DELETE /api/docgraph/edges?from=&to=`
+- `GET /api/docgraph/impact?doc=&depth=` or `?revision_id=`
+- `POST /api/docgraph/validate`
+
+Impact relation severity: derives=regenerate, references=review, constrains=validate,
+verifies=retest. Revision impact starts at `INST_INDEX` when tag changes are present.

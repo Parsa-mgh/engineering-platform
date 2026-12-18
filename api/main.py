@@ -402,7 +402,11 @@ def _docgraph_limit(user):
 @app.get("/api/docgraph")
 def api_docgraph(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()
 @app.delete("/api/docgraph")
-def api_docgraph_reset(user:dict=Depends(require_user)):_docgraph_limit(user);return {"reset":True}
+def api_docgraph_reset(user:dict=Depends(require_user)):
+ _docgraph_limit(user)
+ graph={"version":1,"schema":"docgraph/v1","updated_at":"2026-12-18","nodes":[],"edges":[]}
+ docgraph.save_graph(graph)
+ return {"reset":True,"graph":graph}
 @app.get("/api/docgraph/nodes")
 def api_docgraph_nodes(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()["nodes"]
 @app.post("/api/docgraph/nodes")
