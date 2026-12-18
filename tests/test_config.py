@@ -26,6 +26,7 @@ def test_defaults_match_current_pipeline_values():
     assert DEFAULT.ocr_window_h_factor == 1.2
     assert DEFAULT.ocr_psm == 7
     assert DEFAULT.ocr_whitelist == "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/"
+    assert DEFAULT.ocr_rotation_angles_deg == tuple(range(-15, 16, 3))
 
 
 def test_scaled_uses_configured_dpi():
