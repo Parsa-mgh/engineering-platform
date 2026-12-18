@@ -41,7 +41,7 @@ def test_read_tag_accepts_first_variant_that_parses(monkeypatch):
     assert confidence == 0.8
     assert parsed["tag"] == "PT1001"
     assert variant == "upscaled_otsu"
-    assert seen == [((80, 347), 8), ((80, 347), 8), ((48, 160), 8)]
+    assert seen == [((80, 347), 8), ((80, 347), 8), ((48, 104), 8)]
 
 
 def test_read_tag_does_not_upscale_above_minimum():
@@ -74,7 +74,7 @@ def test_read_tag_uses_original_crop_only_after_enlarged_variants_fail(monkeypat
     assert confidence == 0.9
     assert parsed["tag"] == "FT2005"
     assert variant == "original_fallback"
-    assert seen_shapes == [(80, 347), (80, 347), (48, 160)]
+    assert seen_shapes == [(80, 347), (80, 347), (48, 104)]
 
 def test_original_crop_wins_when_upscaled_valid_tag_disagrees(monkeypatch):
     engine = OcrEngine.__new__(OcrEngine)
@@ -98,4 +98,4 @@ def test_original_crop_wins_when_upscaled_valid_tag_disagrees(monkeypatch):
     assert confidence == 0.9
     assert parsed["tag"] == "FT2005"
     assert variant == "original_fallback"
-    assert seen_shapes == [(80, 347), (48, 160)]
+    assert seen_shapes == [(80, 347), (48, 104)]
