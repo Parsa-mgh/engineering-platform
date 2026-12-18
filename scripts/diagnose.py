@@ -43,20 +43,14 @@ def _raw_spans(pdf_path: str, page_index: int, dpi: int) -> list[dict]:
     return rows
 
 
-def _padded(crop: np.ndarray) -> np.ndarray:
-    if crop.size == 0:
-        return crop
-    return cv2.copyMakeBorder(crop, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255)
-
-
-def _raw_ocr(engine: OcrEngine, crop: np.ndarray, psm: int) -> str:
-    """Tesseract output before whitelist, spaces preserved."""
-    if crop.size == 0:
+def _raw_ocr(engine: OcrEngine, padded_crop: np.ndarray, psm: int) -> str:
+    """OCR the actual padded/upscaled grayscale input before whitelist."""
+    if padded_crop.size == 0:
         return ""
     if engine.backend == "tesseract":
         import pytesseract
-        return pytesseract.image_to_string(_padded(crop), config=f"--psm {psm}").strip()
-    results, _ = engine._rapid(_padded(crop))
+        return pytesseract.image_to_string(padded_crop, config=f"--psm {psm}").strip()
+    results, _ = engine._rapid(padded_crop)
     if not results:
         return ""
     return str(max(results, key=lambda row: row[2])[1]).strip()
@@ -138,12 +132,13 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 interpolation=cv2.INTER_CUBIC,
             )
         raw_crop_size = [int(crop.shape[1]), int(crop.shape[0])]
-        raw_ocr = _raw_ocr(engine, crop, engine.cfg.ocr_psm) if path == "ocr" else ""
+        variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
+        padded_crop = variants[0][1] if variants else crop
+        raw_ocr = _raw_ocr(engine, padded_crop, engine.cfg.ocr_psm) if path == "ocr" else ""
         whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
         pipeline_text, _pipeline_conf, pipeline_parsed, pipeline_variant = (
             engine.read_tag(crop) if path == "ocr" else ("", 0.0, None, "")
         )
-        variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
         if path == "ocr" and compare_psm:
             for candidate_psm in (7, 8, 10):
                 _candidate_text, _candidate_conf, candidate_parsed, _candidate_variant = (
@@ -169,13 +164,13 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "window_bbox": [x1, y1, x2, y2],
             "window_size": [x2-x1, y2-y1],
             "raw_crop_size": raw_crop_size,
-            "raw_tesseract_input_size": [raw_crop_size[0] + 24, raw_crop_size[1] + 24],
+            "raw_tesseract_input_size": [int(padded_crop.shape[1]), int(padded_crop.shape[0])],
             "pipeline_upscale_factor": round(pipeline_scale, 3),
             "pipeline_upscaled_size": (
                 [int(variants[0][1].shape[1]), int(variants[0][1].shape[0])] if variants else []
             ),
             "pipeline_tesseract_input_size": (
-                [int(variants[0][1].shape[1]) + 24, int(variants[0][1].shape[0]) + 24]
+                [int(variants[0][1].shape[1]), int(variants[0][1].shape[0])]
                 if variants else []
             ),
             "pipeline_variant": pipeline_variant,
