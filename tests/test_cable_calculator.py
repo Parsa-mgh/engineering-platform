@@ -38,3 +38,7 @@ def test_unknown_kind_no_invented_values():
     assert cables[0].attributes["signal_kind"] == "UNKNOWN" and cables[0].cable_type == ""
     assert cables[0].cores == 0 and cables[0].attributes["size"] is None
     assert all(d.confidence == 0.0 for d in ds if d.rule_id in {"CBL-001","CBL-002","CBL-005"})
+
+def test_unknown_kind_zero_confidence_for_every_rule_even_with_length():
+    _, ds = build_cables([Signal("MYSTERY", subsystem="DCS", parameters={"tag": "X2"})], {"X2": 10})
+    assert all(d.confidence == 0.0 for d in ds)
