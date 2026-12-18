@@ -55,3 +55,29 @@ def test_hard_synthetic_fixture_writes_and_uses_its_own_ground_truth(tmp_path):
     assert report["truth"]["expected"] == len(tags)
     assert report["truth"]["recall"] == 0.0
     assert report["truth"]["missed"] == sorted(tags)
+
+
+
+def test_zu01_from_equipment_label_is_an_extra_not_a_truth_match():
+    from scripts.calibrate import _truth_metrics
+
+    # In synthetic-hard, OCR read "ZU01" from the tiny radius-8 detection
+    # centered on the equipment label P-201 at [759, 691]. It is syntactically
+    # tag-shaped, but none of the six instrument tags in the fixture is ZU01.
+    expected = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
+    report = {
+        "tags": {
+            "items": [{
+                "center": [759, 691],
+                "radius": 8,
+                "raw_text": "ZU01",
+                "parsed_tag": "ZU01",
+            }]
+        }
+    }
+
+    metrics = _truth_metrics(report, {"expected_tags": expected})
+
+    assert metrics["matched"] == []
+    assert metrics["extra"] == ["ZU01"]
+    assert metrics["recall"] == 0.0
