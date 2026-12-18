@@ -70,3 +70,20 @@ def test_workbook_endpoint_streams_xlsx_and_leaves_no_repo_file(tmp_path, monkey
         workbook.close()
     assert 'filename="Unit_100_IN-001_rA.xlsx"' in response.headers["content-disposition"]
     assert set(ROOT.rglob("*.xlsx")) == before
+    revisions_before = store.list_revisions(project_id)
+    assert len(revisions_before) == 1
+
+    stored = store.list_generated_documents(project_id, "INST_INDEX")
+    assert len(stored) == 1
+    assert stored[0]["revision_id"] == revision_id
+    assert stored[0]["doc_id"] == "INST_INDEX"
+    assert len(stored[0]["rule_set_version"]) == 8
+
+    history = client.get(
+        "/api/deliverable/history",
+        params={"project_id": project_id, "doc_id": "INST_INDEX"},
+    )
+    assert history.status_code == 200
+    assert history.json()[0]["id"] == stored[0]["id"]
+    assert history.json()[0]["filename"] == "Unit_100_IN-001_rA.xlsx"
+    assert len(store.list_revisions(project_id)) == len(revisions_before)

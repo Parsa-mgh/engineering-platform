@@ -113,3 +113,53 @@ Currently mapped document IDs are `LINE_LIST`, `EQUIP_LIST`, `INST_INDEX`,
 endpoint returns the renderer's complete workbook, including all available
 sheets; `doc_id` validates the requested document and supplies its document
 metadata for the deliverable cover.
+
+
+## Generated deliverable API and audit history
+
+`GET /api/deliverable/workbook?project_id={project_id}&revision_id={revision_id}&doc_id={doc_id}`
+
+The workbook endpoint uses the standard authenticated API dependency and the
+document-graph per-user rate limit. The project and revision must belong
+together and the project must belong to the authenticated user. It renders
+the existing model/extractor outputs into a system temporary directory and
+streams an XLSX response with content type
+`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
+The filename convention is
+`<project>_<doc_code>_r<revision>.xlsx`; unsafe filename characters are
+replaced with underscores. The temporary directory is deleted after the
+response is streamed. No generated workbook is written into the repository.
+
+Each successful generation inserts one row into `generated_documents`
+before streaming. This is an audit record only: it does not create a revision,
+does not change revision status, and does not read or write the revision
+`changes` records. Incomplete source data is represented by `NEEDS REVIEW`
+cells rather than invented engineering values.
+
+`GET /api/deliverable/history?project_id={project_id}&doc_id={doc_id}`
+returns the audit rows for that project/document pair, newest first.
+
+The additive SQLite table has this schema:
+
+| Column | Meaning |
+|---|---|
+| `id` | Generated-document record UUID, primary key |
+| `project_id` | Owning project |
+| `revision_id` | Source revision used to build the workbook |
+| `doc_id` | Document-graph node ID |
+| `filename` | Download filename returned to the client |
+| `rule_set_version` | Eight-character SHA-256 fingerprint of the canonical RULES JSON |
+| `created_at` | UTC generation timestamp |
+| `created_by` | Authenticated user ID that requested generation |
+
+`core.config.rule_set_version()` serializes the complete `RULES` mapping as
+canonical JSON (sorted object keys, compact separators, UTF-8), hashes those
+bytes with SHA-256, and returns the first eight hexadecimal characters.
+This lets the audit history identify which engineering-rule configuration
+was active when a workbook was generated. It is a configuration fingerprint,
+not a semantic approval or a claim that provisional rules are validated.
+
+The dashboard displays the latest generation timestamp and rule-set
+fingerprint for the selected node. Since workbook files are intentionally
+temporary and are not retained, its download-again action regenerates the
+workbook through the API rather than linking to a deleted file.

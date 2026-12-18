@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import json
 
 
 @dataclass(frozen=True)
@@ -203,3 +205,9 @@ RENDER = {
         ("Review", "Verify all generated schedules against approved project documents before engineering use."),
     ),
 }
+
+
+def rule_set_version() -> str:
+    """Return an 8-character fingerprint of the canonical engineering RULES JSON."""
+    canonical = json.dumps(RULES, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:8]

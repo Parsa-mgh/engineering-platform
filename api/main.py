@@ -566,9 +566,37 @@ def deliverable_workbook(
     code_part = _safe_filename_part(node.get("code") or doc_id)
     revision_part = _safe_filename_part(revision["rev"])
     filename = f"{project_part}_{code_part}_r{revision_part}.xlsx"
+    from core.config import rule_set_version
+    try:
+        store.add_generated_document(
+            project_id=project_id,
+            revision_id=revision_id,
+            doc_id=doc_id,
+            filename=filename,
+            rule_set_version=rule_set_version(),
+            created_by=user["user_id"],
+        )
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
     return FileResponse(
         output_path,
         media_type=XLSX_CONTENT_TYPE,
         filename=filename,
         background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
     )
+
+
+@app.get("/api/deliverable/history")
+def deliverable_history(
+    project_id: str,
+    doc_id: str,
+    user: dict = Depends(require_user),
+):
+    """List generated workbook metadata for a project document, newest first."""
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    graph = docgraph.load_graph()
+    if not any(item["id"] == doc_id for item in graph["nodes"]):
+        raise HTTPException(status_code=404, detail="Document node not found")
+    return store.list_generated_documents(project_id, doc_id)

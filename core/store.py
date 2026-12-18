@@ -43,6 +43,20 @@ def init_db(path=None):
           FOREIGN KEY(revision_id) REFERENCES revisions(id));
         CREATE INDEX IF NOT EXISTS idx_revisions_project ON revisions(project_id);
         CREATE INDEX IF NOT EXISTS idx_changes_revision ON changes(revision_id);
+        CREATE TABLE IF NOT EXISTS generated_documents(
+          id TEXT PRIMARY KEY,
+          project_id TEXT NOT NULL,
+          revision_id TEXT NOT NULL,
+          doc_id TEXT NOT NULL,
+          filename TEXT NOT NULL,
+          rule_set_version TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          created_by TEXT NOT NULL,
+          FOREIGN KEY(project_id) REFERENCES projects(id),
+          FOREIGN KEY(revision_id) REFERENCES revisions(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_generated_documents_project_doc
+          ON generated_documents(project_id,doc_id,created_at DESC,id DESC);
         """)
         revision_columns = {row[1] for row in db.execute("PRAGMA table_info(revisions)")}
         if "pdf_path" not in revision_columns:
@@ -281,6 +295,40 @@ def get_changes(revision_id):
             """SELECT id,revision_id,tag,change_type,field,old_value,new_value
                FROM changes WHERE revision_id=? ORDER BY id""",
             (revision_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def add_generated_document(project_id, revision_id, doc_id, filename, rule_set_version, created_by):
+    """Record a generated deliverable without creating or changing a revision."""
+    init_db()
+    document_id = str(uuid.uuid4())
+    created_at = _now()
+    with _connect() as db:
+        db.execute(
+            """INSERT INTO generated_documents(
+                id,project_id,revision_id,doc_id,filename,rule_set_version,created_at,created_by
+            ) VALUES(?,?,?,?,?,?,?,?)""",
+            (document_id, project_id, revision_id, doc_id, filename,
+             rule_set_version, created_at, created_by),
+        )
+    return {
+        "id": document_id, "project_id": project_id, "revision_id": revision_id,
+        "doc_id": doc_id, "filename": filename, "rule_set_version": rule_set_version,
+        "created_at": created_at, "created_by": created_by,
+    }
+
+
+def list_generated_documents(project_id, doc_id):
+    """Return generated deliverable metadata for one document node, newest first."""
+    init_db()
+    with _connect() as db:
+        rows = db.execute(
+            """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,created_at,created_by
+               FROM generated_documents
+               WHERE project_id=? AND doc_id=?
+               ORDER BY created_at DESC,id DESC""",
+            (project_id, doc_id),
         ).fetchall()
     return [dict(row) for row in rows]
 

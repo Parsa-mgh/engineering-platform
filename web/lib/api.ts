@@ -203,3 +203,20 @@ export async function downloadWorkbook(projectId: string, revisionId: string, do
   anchor.remove();
   URL.revokeObjectURL(objectUrl);
 }
+
+
+export interface GeneratedDocument {
+  id: string;
+  project_id: string;
+  revision_id: string;
+  doc_id: string;
+  filename: string;
+  rule_set_version: string;
+  created_at: string;
+  created_by: string;
+}
+
+export function getDeliverableHistory(projectId: string, docId: string): Promise<GeneratedDocument[]> {
+  const params = new URLSearchParams({ project_id: projectId, doc_id: docId });
+  return request<GeneratedDocument[]>("/api/deliverable/history?" + params.toString(), { cache: "no-store" });
+}
