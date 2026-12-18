@@ -128,20 +128,38 @@ def impact_from_revision(revision_id: str, changes: list[dict] | None = None, gr
             "affected_documents": [{"id": "INST_INDEX", "path": ["INST_INDEX"], "severity": "review", "reason": "changed instrument tags"}] + affected}
 
 
+def _cause_effect_relevant_tags(tags: list[str]) -> list[str]:
+    rules = RULES["cause_effect"]
+    cause_tags = set(rules["cause_tags"])
+    safety_tokens = {
+        token
+        for subsystem in rules["safety_subsystems"]
+        for token in subsystem.upper().replace("/", "-").split("-")
+    }
+    relevant = []
+    for tag in tags:
+        value = str(tag).strip()
+        if not value:
+            continue
+        tokens = set(value.upper().replace("_", "-").replace("/", "-").split("-"))
+        if tokens.intersection(cause_tags | safety_tokens):
+            relevant.append(value)
+    return sorted(set(relevant))
+
+
+def affected_by_tags(tags: list[str]) -> list[str]:
+    """Return CE_MATRIX and its downstream documents for cause/effect tag changes."""
+    if not _cause_effect_relevant_tags(tags):
+        return []
+    graph = load_graph()
+    affected = downstream("CE_MATRIX", depth=len(graph["nodes"]), graph=graph)
+    return ["CE_MATRIX"] + [item["id"] for item in affected]
+
+
 def cause_effect_affected_from_revision(changes: list[dict], graph: dict | None = None) -> dict:
     """Mark CE_MATRIX affected when a changed tag can participate in cause/effect logic."""
-    rules = RULES["cause_effect"]
-    cause_prefixes = tuple(rules["cause_tags"])
-    safety_prefixes = tuple(prefix.rstrip("-") for prefix in rules["sil_by_prefix"])
-    relevant = sorted({
-        str(row.get("tag", "")).strip()
-        for row in changes
-        if str(row.get("tag", "")).strip()
-        and (
-            set(str(row.get("tag", "")).strip().upper().replace("_", "-").split("-"))
-            & set(cause_prefixes + safety_prefixes)
-        )
-    })
+    tags = [str(row.get("tag", "")).strip() for row in changes if str(row.get("tag", "")).strip()]
+    relevant = _cause_effect_relevant_tags(tags)
     if not relevant:
         return {"affected": False, "changed_tags": [], "affected_documents": []}
     graph = graph or load_graph()

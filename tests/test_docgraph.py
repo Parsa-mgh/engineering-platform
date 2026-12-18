@@ -133,3 +133,14 @@ def test_cause_effect_revision_marks_matrix_for_relevant_tags():
 def test_cause_effect_revision_ignores_unrelated_tags():
     result = docgraph.cause_effect_affected_from_revision([{"tag": "PT-101"}])
     assert result == {"affected": False, "changed_tags": [], "affected_documents": []}
+
+
+def test_affected_by_tags_returns_ce_matrix_and_downstream_documents():
+    affected = docgraph.affected_by_tags(["PT-101", "PSH-101", "SIS-ESD-1"])
+    assert affected[0] == "CE_MATRIX"
+    assert "LOGIC_DWG" in affected
+    assert len(affected) == len(set(affected))
+
+
+def test_affected_by_tags_ignores_non_cause_effect_tags():
+    assert docgraph.affected_by_tags(["PT-101", "FT-201"]) == []
