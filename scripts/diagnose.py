@@ -23,6 +23,23 @@ from core.preprocess import preprocess
 from core.vector_text import extract_vector_text
 
 
+def _ink_height(crop: np.ndarray) -> int:
+    """Height of the tallest contiguous row-run containing dark ink."""
+    if crop.size == 0:
+        return 0
+    gray = crop if crop.ndim == 2 else cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    _threshold, ink = cv2.threshold(
+        gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU
+    )
+    rows = np.flatnonzero(np.any(ink > 0, axis=1))
+    if rows.size == 0:
+        return 0
+    breaks = np.where(np.diff(rows) > 1)[0]
+    starts = np.r_[0, breaks + 1]
+    ends = np.r_[breaks, rows.size - 1]
+    return int(max(rows[end] - rows[start] + 1 for start, end in zip(starts, ends)))
+
+
 def _raw_spans(pdf_path: str, page_index: int, dpi: int) -> list[dict]:
     scale = dpi / 72.0
     rows = []
@@ -132,6 +149,12 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 interpolation=cv2.INTER_CUBIC,
             )
         raw_crop_size = [int(crop.shape[1]), int(crop.shape[0])]
+        glyph_height_px = _ink_height(crop)
+        native_pad = max(1, int(round(crop.shape[0] * engine.cfg.ocr_padding_factor))) if crop.size else 0
+        padded_crop_size = (
+            [int(crop.shape[1] + 2 * native_pad), int(crop.shape[0] + 2 * native_pad)]
+            if crop.size else [0, 0]
+        )
         variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
         padded_crop = variants[0][1] if variants else crop
         raw_ocr = _raw_ocr(engine, padded_crop, engine.cfg.ocr_psm) if path == "ocr" else ""
@@ -164,6 +187,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "window_bbox": [x1, y1, x2, y2],
             "window_size": [x2-x1, y2-y1],
             "raw_crop_size": raw_crop_size,
+            "padded_crop_size": padded_crop_size,
+            "glyph_height_px": glyph_height_px,
             "raw_tesseract_input_size": [int(padded_crop.shape[1]), int(padded_crop.shape[0])],
             "pipeline_upscale_factor": round(pipeline_scale, 3),
             "pipeline_upscaled_size": (
@@ -274,6 +299,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"window_bbox={row['window_bbox']} size={row['window_size']} "
             f"window_center_offset={row['window_center_offset']} "
             f"radius={row['radius']}px raw_crop={row['raw_crop_size']}px "
+            f"padded_crop={row['padded_crop_size']}px glyph_height={row['glyph_height_px']}px "
             f"raw_tesseract_input={row['raw_tesseract_input_size']}px "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"pipeline={row['pipeline_ocr']!r} variant={row['pipeline_variant']} "
