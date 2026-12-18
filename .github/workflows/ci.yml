@@ -124,7 +124,9 @@ jobs:
                       f"crop_before={row['raw_crop_size'][0]}x{row['raw_crop_size'][1]}px "
                       f"crop_after_padding={row['padded_crop_size'][0]}x{row['padded_crop_size'][1]}px "
                       f"glyph_full_crop={row['glyph_height_full_crop_px']}px "
-                      f"glyph_central={row['glyph_height_central_px']}px raw={row['raw_ocr']!r}"
+                      f"glyph_central={row['glyph_height_central_px']}px "
+                      f"upscale_factor={row['pipeline_upscale_factor']} "
+                      f"effective_glyph={row['effective_glyph_height_px']}px raw={row['raw_ocr']!r}"
                   )
           print("===== MEASUREMENTS END =====")
           PY
