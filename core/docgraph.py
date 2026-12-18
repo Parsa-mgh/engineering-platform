@@ -148,8 +148,11 @@ def add_edge(edge: dict, graph: dict | None = None) -> dict:
     updated = {**graph, "edges": graph["edges"] + [edge]}
     errors = _schema_errors(updated)
     if errors: raise ValueError("; ".join(errors))
-    report = validate(updated)
-    if not report["valid"]: raise ValueError("; ".join(report["errors"]))
+    before_cycles = validate(graph).get("cycles", [])
+    after = validate(updated)
+    new_cycles = [cycle for cycle in after.get("cycles", []) if cycle not in before_cycles]
+    if after.get("errors") or new_cycles:
+        raise ValueError("; ".join(after.get("errors", []) + (["edge introduces a cycle"] if new_cycles else [])))
     return save_graph(updated)
 
 
