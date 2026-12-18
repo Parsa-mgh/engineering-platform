@@ -74,14 +74,14 @@ def test_read_tag_uses_original_crop_only_after_enlarged_variants_fail(monkeypat
     assert confidence == 0.9
     assert parsed["tag"] == "FT2005"
     assert variant == "original_fallback"
-    assert seen_shapes == [(80, 347), (80, 347), (48, 104)]
+    assert seen_shapes == [(160, 347), (160, 347), (48, 104)]
 
 def test_original_crop_wins_when_upscaled_valid_tag_disagrees(monkeypatch):
     engine = OcrEngine.__new__(OcrEngine)
     engine.cfg = Config(dpi=300, ocr_min_crop_height_px=80.0)
     seen_shapes = []
 
-    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False):
+    def fake_read(crop, psm=None, whitelist=None, preserve_spaces=False, add_padding=True):
         seen_shapes.append(crop.shape)
         if len(seen_shapes) == 1:
             return "PT1001", 0.8
