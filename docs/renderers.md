@@ -1,12 +1,13 @@
 # Excel renderer
 
-`core.templates_engine.excel_renderer.render_workbook(model, out_path, template_path=None)`
-exports model data to an Excel workbook. It is a presentation-only layer: it does not
+`core.templates_engine.excel_renderer.render_workbook(model, out_path, template_path=None, sheets=None)`
+exports model data to an Excel workbook. sheets=None keeps all 13 standard
+worksheets; a supplied list selects only those named worksheets. It is a presentation-only layer: it does not
 infer signals, size cables, select hook-ups, or calculate Cause & Effect values.
 
 ## Sheets
 
-The generated workbook contains these sheets, in order:
+The generated workbook contains these sheets, in order (unless a subset is requested):
 
 1. Cover
 2. Instrument Index
@@ -160,6 +161,26 @@ was active when a workbook was generated. It is a configuration fingerprint,
 not a semantic approval or a claim that provisional rules are validated.
 
 The dashboard displays the latest generation timestamp and rule-set
-fingerprint for the selected node. Since workbook files are intentionally
+fingerprint for the selected node. The timestamp is shown as returned by the
+API. The download link regenerates the workbook because generated files are
+temporary and are not retained.
+
+The authoritative doc_id-to-sheets mapping is RENDER[doc_sheets] in
+core/config.py. Each supported document ID maps to a list of worksheet names:
+
+| doc_id | worksheets |
+|---|---|
+| LINE_LIST | Line List |
+| EQUIP_LIST | Equipment List |
+| INST_INDEX | Instrument Index |
+| IO_LIST | IO List |
+| CABLE_SCHED | Cable Schedule |
+| HOOKUP | Hook-up |
+| CE_MATRIX | Cause & Effect |
+| ALARM_TRIP | Alarm & Trip |
+
+The API passes the mapped list to render_workbook(..., sheets=...), so each
+document deliverable contains only its configured worksheet(s). The UI does
+not derive worksheet selection. Since workbook files are intentionally
 temporary and are not retained, its download-again action regenerates the
 workbook through the API rather than linking to a deleted file.

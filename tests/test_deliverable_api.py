@@ -1,5 +1,6 @@
 from pathlib import Path
 from io import BytesIO
+import re
 
 from openpyxl import load_workbook
 
@@ -77,7 +78,7 @@ def test_workbook_endpoint_streams_xlsx_and_leaves_no_repo_file(tmp_path, monkey
     assert len(stored) == 1
     assert stored[0]["revision_id"] == revision_id
     assert stored[0]["doc_id"] == "INST_INDEX"
-    assert len(stored[0]["rule_set_version"]) == 8
+    assert re.fullmatch(r"[0-9a-f]{8}", stored[0]["rule_set_version"])
 
     history = client.get(
         "/api/deliverable/history",

@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
 from core import auth, store, ratelimit
+from core.config import RENDER
 import sqlite3
 from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
@@ -444,19 +445,6 @@ def api_docgraph_impact(doc:str|None=None,depth:int=4,revision_id:str|None=None,
 def api_docgraph_validate(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.validate()
 
 
-# Only document-graph nodes with a concrete renderer sheet can produce this workbook.
-_DELIVERABLE_SHEETS = {
-    "LINE_LIST": "Line List",
-    "EQUIP_LIST": "Equipment List",
-    "INST_INDEX": "Instrument Index",
-    "IO_LIST": "IO List",
-    "CABLE_SCHED": "Cable Schedule",
-    "HOOKUP": "Hook-up",
-    "CE_MATRIX": "Cause & Effect",
-    "ALARM_TRIP": "Alarm & Trip",
-}
-
-
 def _safe_filename_part(value: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(value)).strip("._")
     return cleaned or "unknown"
@@ -480,7 +468,7 @@ def deliverable_workbook(
     node = next((item for item in graph["nodes"] if item["id"] == doc_id), None)
     if node is None:
         raise HTTPException(status_code=404, detail="Document node not found")
-    if doc_id not in _DELIVERABLE_SHEETS:
+    if doc_id not in RENDER["doc_sheets"]:
         raise HTTPException(status_code=400, detail="No renderer sheet exists for this document")
 
     from dataclasses import asdict, is_dataclass
@@ -557,7 +545,7 @@ def deliverable_workbook(
     temp_dir = tempfile.mkdtemp(prefix="scan2cad_workbook_")
     output_path = os.path.join(temp_dir, "deliverable.xlsx")
     try:
-        render_workbook(model, output_path)
+        render_workbook(model, output_path, sheets=RENDER["doc_sheets"][doc_id])
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise

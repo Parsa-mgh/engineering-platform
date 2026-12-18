@@ -203,13 +203,39 @@ def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str
     return out_path
 
 
-def render_workbook(model: dict, out_path: str, template_path: str | None = None) -> str:
-    """Render supplied model values without applying or deriving engineering rules."""
+def render_workbook(
+    model: dict,
+    out_path: str,
+    template_path: str | None = None,
+    sheets: list[str] | tuple[str, ...] | None = None,
+) -> str:
+    """Render supplied model values, optionally limiting output to named sheets."""
+    selected_sheets = list(RENDER["sheet_names"] if sheets is None else sheets)
+    if not selected_sheets:
+        raise ValueError("At least one worksheet must be selected")
+    if len(selected_sheets) != len(set(selected_sheets)):
+        raise ValueError("Worksheet selection contains duplicates")
+    unknown = [name for name in selected_sheets if name not in RENDER["sheet_names"]]
+    if unknown:
+        raise ValueError(f"Unknown renderer worksheet(s): {', '.join(unknown)}")
     if template_path is not None:
-        return _fill_custom_template(model, template_path, out_path)
+        _fill_custom_template(model, template_path, out_path)
+        workbook = load_workbook(out_path)
+        try:
+            missing = [name for name in selected_sheets if name not in workbook.sheetnames]
+            if missing:
+                raise ValueError(f"Template is missing selected worksheet(s): {', '.join(missing)}")
+            for name in list(workbook.sheetnames):
+                if name not in selected_sheets:
+                    del workbook[name]
+            workbook._sheets = [workbook[name] for name in selected_sheets]
+            workbook.save(out_path)
+        finally:
+            workbook.close()
+        return str(out_path)
     workbook = Workbook()
     workbook.remove(workbook.active)
-    for sheet_name in RENDER["sheet_names"]:
+    for sheet_name in selected_sheets:
         _write_sheet(workbook, sheet_name, _worksheet_rows(model, sheet_name))
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     workbook.save(out_path)

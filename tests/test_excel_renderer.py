@@ -106,6 +106,17 @@ def test_missing_values_render_as_needs_review_and_decisions_match_input(tmp_pat
         workbook.close()
 
 
+def test_sheets_subset_renders_only_selected_sheets(tmp_path):
+    output = tmp_path / "subset.xlsx"
+    render_workbook(_fake_model(), str(output), sheets=["Instrument Index", "IO List"])
+    workbook = load_workbook(output, data_only=False)
+    try:
+        assert workbook.sheetnames == ["Instrument Index", "IO List"]
+        assert workbook["Instrument Index"]["A2"].value == "PT-101"
+    finally:
+        workbook.close()
+
+
 def test_template_mode_uses_existing_placeholder_convention(tmp_path):
     from core.template import build_default_template
 

@@ -153,6 +153,16 @@ def scaled(cfg: Config, value: float) -> float:
 
 # Presentation-only workbook layout and styling. These values do not affect engineering rules.
 RENDER = {
+    "doc_sheets": {
+        "LINE_LIST": ("Line List",),
+        "EQUIP_LIST": ("Equipment List",),
+        "INST_INDEX": ("Instrument Index",),
+        "IO_LIST": ("IO List",),
+        "CABLE_SCHED": ("Cable Schedule",),
+        "HOOKUP": ("Hook-up",),
+        "CE_MATRIX": ("Cause & Effect",),
+        "ALARM_TRIP": ("Alarm & Trip",),
+    },
     "sheet_names": (
         "Cover", "Instrument Index", "IO List", "Cause & Effect",
         "Cable Schedule", "Hook-up", "Alarm & Trip", "Line List",
