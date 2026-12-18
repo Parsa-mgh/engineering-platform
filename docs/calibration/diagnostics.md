@@ -385,4 +385,5 @@ guard جدید واحدهای یکپارچه و شکسته را با هم‌پو
 - Wikimedia: تعداد candidateهای parse‌شده از 3 به 4 رسید؛ به‌دلیل نبود ground truth، صحت این candidateها قابل اندازه‌گیری نیست.
 - ibiblio: تعداد candidateها 31 باقی ماند؛ مسیر این نمونه vector است و sweep OCR روی آن اعمال نمی‌شود.
 - زاویهٔ منتخب هر tag OCR در فایل‌های report.json با فیلد rotation_degrees ثبت شده است. مقدار صفر به معنی انتخاب مسیر بدون چرخش است؛ candidateهای vector زاویه ندارند.
+- زاویه‌های ثبت‌شده برای تگ‌های بازیابی‌شده: synthetic-basic، فقط TT-3002 با 9- درجه و پنج تگ دیگر با 0 درجه؛ synthetic-hard، false positive یعنی ZU01 با 0 درجه؛ Wikimedia، MKO14 و MKO15 با 12- درجه و ST11 و IS00W با 0 درجه؛ ibiblio تمام 31 تگ از مسیر vector آمده‌اند و زاویهٔ OCR ندارند.
 - آزمایش در بازهٔ ±15 درجه هیچ تگ ground-truth از synthetic-hard را بازیابی نکرد؛ بنابراین حداکثر skew قابل‌تحمل از این آزمایش قابل استنتاج نیست.
