@@ -218,6 +218,8 @@ def render_workbook(
     unknown = [name for name in selected_sheets if name not in RENDER["sheet_names"]]
     if unknown:
         raise ValueError(f"Unknown renderer worksheet(s): {', '.join(unknown)}")
+    if template_path is not None and sheets is None:
+        return _fill_custom_template(model, template_path, out_path)
     if template_path is not None:
         _fill_custom_template(model, template_path, out_path)
         workbook = load_workbook(out_path)
