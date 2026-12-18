@@ -130,6 +130,7 @@ jobs:
 
 
   measure:
+    # Measurement harness truth JSON newline corrected.
     # Diagnostic-only job: failures never gate test/web/docker.
     continue-on-error: true
     runs-on: ubuntu-latest
