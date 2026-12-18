@@ -1,12 +1,16 @@
 """Measure recall after controlled raster downsampling; production OCR code is unchanged."""
 from __future__ import annotations
 import json
+import sys
 from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 import cv2
 import fitz
 import numpy as np
-from scripts.calibrate import calibrate
-from scripts.diagnose import diagnose
+from calibrate import calibrate
+from diagnose import diagnose
 
 TARGETS = (40, 34, 28, 24, 20, 16)
 
