@@ -115,6 +115,8 @@ RULES = {
                 "ESD_VALVE": "close valve",
                 "VENT_VALVE": "open valve",
                 "STARTER": "stop pump",
+                "PUMP_START": "start",
+                "START_COMMAND": "start",
                 "ALARM": "alarm only"
             },
             "subsystems": {"ESD": "close valve", "SIS": "close valve", "ESD/SIS": "close valve"},
