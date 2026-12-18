@@ -15,16 +15,17 @@
           691
         ],
         "radius": 8,
-        "raw_text": "ZU01",
+        "raw_text": "-ZU01",
         "parsed_tag": "ZU01",
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       }
@@ -32,55 +33,53 @@
   },
   "bubbles": {
     "detected": 53,
-    "with_ocr_text": 47,
+    "with_ocr_text": 45,
     "parsed_tags": 1,
     "unparsed_texts": [
       "-2008",
-      "N",
-      "J/",
-      "-220",
-      "V7",
-      "2",
-      "0",
-      "-0-00",
-      "X72",
-      "7",
-      "C",
-      "9008",
-      "7",
-      "L",
-      "94208",
-      "-0",
-      "4",
+      "J",
       "A",
+      "NN",
+      "9",
+      "07-00",
+      "X72",
+      "LF",
+      "C",
+      "F-002",
+      "NN",
+      "L",
+      "94200",
+      "LN",
+      "-0",
+      "-",
+      "V",
       "XN",
       "NN",
-      "-_",
-      "V",
-      "_2",
-      "NN",
-      "USJ",
-      "IW",
-      "IN",
+      "-__",
+      "N",
+      "_",
+      "XN",
+      "1W1",
+      "X",
       "I",
-      "MT",
+      "M",
       "U",
-      "J",
-      "7N",
+      "/",
+      "NN",
       "ON",
-      "-3",
-      "Y",
-      "P",
-      "XK",
-      "/",
-      "XK",
-      "LL",
-      "T",
-      "1",
-      "4",
-      "/",
       "-",
-      "UO"
+      "V",
+      "P",
+      "X",
+      "/",
+      "X",
+      "L_",
+      "1",
+      "V",
+      "1",
+      "-S4",
+      "A",
+      "T"
     ],
     "items": [
       {
@@ -95,10 +94,11 @@
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -108,18 +108,19 @@
           430
         ],
         "radius": 19,
-        "raw_text": "N",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -127,18 +128,19 @@
           433
         ],
         "radius": 17,
-        "raw_text": "J/",
+        "raw_text": "J",
         "parsed_tag": null,
         "crop_size": [
           68,
           20
         ],
+        "padding_px_per_side": 10,
         "upscale_factor": 2.0,
         "ocr_input_size": [
-          160,
-          64
+          176,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -146,18 +148,19 @@
           429
         ],
         "radius": 16,
-        "raw_text": "",
+        "raw_text": "A",
         "parsed_tag": null,
         "crop_size": [
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -165,18 +168,19 @@
           416
         ],
         "radius": 21,
-        "raw_text": "-220",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -184,16 +188,17 @@
           431
         ],
         "radius": 19,
-        "raw_text": "V7",
+        "raw_text": "NN",
         "parsed_tag": null,
         "crop_size": [
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -203,18 +208,19 @@
           424
         ],
         "radius": 21,
-        "raw_text": "2",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -222,18 +228,19 @@
           421
         ],
         "radius": 21,
-        "raw_text": "0",
+        "raw_text": "9",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -241,18 +248,19 @@
           416
         ],
         "radius": 21,
-        "raw_text": "-0-00",
+        "raw_text": "07-00",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -266,10 +274,11 @@
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": ""
       },
@@ -285,10 +294,11 @@
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -298,16 +308,17 @@
           433
         ],
         "radius": 16,
-        "raw_text": "7",
+        "raw_text": "LF",
         "parsed_tag": null,
         "crop_size": [
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -323,10 +334,11 @@
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -336,16 +348,17 @@
           416
         ],
         "radius": 21,
-        "raw_text": "9008",
+        "raw_text": "F-002",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -355,16 +368,17 @@
           431
         ],
         "radius": 17,
-        "raw_text": "7",
+        "raw_text": "NN",
         "parsed_tag": null,
         "crop_size": [
           68,
           20
         ],
+        "padding_px_per_side": 10,
         "upscale_factor": 2.0,
         "ocr_input_size": [
-          160,
-          64
+          176,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -380,12 +394,13 @@
           52,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          173,
-          64
+          189,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -393,16 +408,17 @@
           421
         ],
         "radius": 15,
-        "raw_text": "94208",
+        "raw_text": "94200",
         "parsed_tag": null,
         "crop_size": [
           60,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -412,18 +428,19 @@
           405
         ],
         "radius": 19,
-        "raw_text": "",
+        "raw_text": "LN",
         "parsed_tag": null,
         "crop_size": [
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -437,10 +454,11 @@
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -450,18 +468,19 @@
           427
         ],
         "radius": 16,
-        "raw_text": "4",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -469,18 +488,19 @@
           410
         ],
         "radius": 16,
-        "raw_text": "A",
+        "raw_text": "-",
         "parsed_tag": null,
         "crop_size": [
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -488,18 +508,19 @@
           411
         ],
         "radius": 15,
-        "raw_text": "",
+        "raw_text": "V",
         "parsed_tag": null,
         "crop_size": [
           60,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_otsu"
       },
       {
         "center": [
@@ -513,10 +534,11 @@
           80,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -532,12 +554,13 @@
           80,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_otsu"
       },
       {
         "center": [
@@ -545,16 +568,17 @@
           428
         ],
         "radius": 15,
-        "raw_text": "-_",
+        "raw_text": "-__",
         "parsed_tag": null,
         "crop_size": [
           60,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -564,18 +588,19 @@
           430
         ],
         "radius": 12,
-        "raw_text": "V",
+        "raw_text": "N",
         "parsed_tag": null,
         "crop_size": [
           48,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          161,
-          64
+          177,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -583,16 +608,17 @@
           677
         ],
         "radius": 17,
-        "raw_text": "_2",
+        "raw_text": "_",
         "parsed_tag": null,
         "crop_size": [
           68,
           20
         ],
+        "padding_px_per_side": 10,
         "upscale_factor": 2.0,
         "ocr_input_size": [
-          160,
-          64
+          176,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -602,18 +628,19 @@
           656
         ],
         "radius": 19,
-        "raw_text": "NN",
+        "raw_text": "XN",
         "parsed_tag": null,
         "crop_size": [
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -621,18 +648,19 @@
           425
         ],
         "radius": 13,
-        "raw_text": "USJ",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           52,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          173,
-          64
+          189,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -640,18 +668,19 @@
           674
         ],
         "radius": 8,
-        "raw_text": "IW",
+        "raw_text": "1W1",
         "parsed_tag": null,
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_otsu"
       },
       {
         "center": [
@@ -659,16 +688,17 @@
           722
         ],
         "radius": 20,
-        "raw_text": "IN",
+        "raw_text": "X",
         "parsed_tag": null,
         "crop_size": [
           80,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -684,10 +714,11 @@
           68,
           20
         ],
+        "padding_px_per_side": 10,
         "upscale_factor": 2.0,
         "ocr_input_size": [
-          160,
-          64
+          176,
+          80
         ],
         "ocr_variant": "original_fallback"
       },
@@ -697,16 +728,17 @@
           925
         ],
         "radius": 8,
-        "raw_text": "MT",
+        "raw_text": "M",
         "parsed_tag": null,
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -722,10 +754,11 @@
           28,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -735,16 +768,17 @@
           722
         ],
         "radius": 20,
-        "raw_text": "J",
+        "raw_text": "/",
         "parsed_tag": null,
         "crop_size": [
           80,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -754,18 +788,19 @@
           401
         ],
         "radius": 16,
-        "raw_text": "7N",
+        "raw_text": "NN",
         "parsed_tag": null,
         "crop_size": [
           64,
           18
         ],
+        "padding_px_per_side": 9,
         "upscale_factor": 2.222,
         "ocr_input_size": [
-          166,
-          64
+          182,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -779,10 +814,11 @@
           48,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          161,
-          64
+          177,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -792,16 +828,17 @@
           419
         ],
         "radius": 12,
-        "raw_text": "-3",
+        "raw_text": "-",
         "parsed_tag": null,
         "crop_size": [
           48,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          161,
-          64
+          177,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -811,16 +848,17 @@
           691
         ],
         "radius": 8,
-        "raw_text": "ZU01",
+        "raw_text": "-ZU01",
         "parsed_tag": "ZU01",
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -830,18 +868,19 @@
           713
         ],
         "radius": 17,
-        "raw_text": "Y",
+        "raw_text": "V",
         "parsed_tag": null,
         "crop_size": [
           68,
           20
         ],
+        "padding_px_per_side": 10,
         "upscale_factor": 2.0,
         "ocr_input_size": [
-          160,
-          64
+          176,
+          80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -855,10 +894,11 @@
           40,
           12
         ],
+        "padding_px_per_side": 6,
         "upscale_factor": 3.333,
         "ocr_input_size": [
-          157,
-          64
+          173,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -868,18 +908,19 @@
           403
         ],
         "radius": 9,
-        "raw_text": "XK",
+        "raw_text": "X",
         "parsed_tag": null,
         "crop_size": [
           36,
           10
         ],
+        "padding_px_per_side": 5,
         "upscale_factor": 4.0,
         "ocr_input_size": [
-          168,
-          64
+          184,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -893,10 +934,11 @@
           76,
           22
         ],
+        "padding_px_per_side": 11,
         "upscale_factor": 1.818,
         "ocr_input_size": [
-          162,
-          64
+          178,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -906,18 +948,19 @@
           403
         ],
         "radius": 9,
-        "raw_text": "XK",
+        "raw_text": "X",
         "parsed_tag": null,
         "crop_size": [
           36,
           10
         ],
+        "padding_px_per_side": 5,
         "upscale_factor": 4.0,
         "ocr_input_size": [
-          168,
-          64
+          184,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -925,18 +968,19 @@
           613
         ],
         "radius": 12,
-        "raw_text": "LL",
+        "raw_text": "L_",
         "parsed_tag": null,
         "crop_size": [
           48,
           14
         ],
+        "padding_px_per_side": 7,
         "upscale_factor": 2.857,
         "ocr_input_size": [
-          161,
-          64
+          177,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -944,18 +988,19 @@
           425
         ],
         "radius": 8,
-        "raw_text": "",
+        "raw_text": "1",
         "parsed_tag": null,
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -963,16 +1008,17 @@
           673
         ],
         "radius": 7,
-        "raw_text": "T",
+        "raw_text": "V",
         "parsed_tag": null,
         "crop_size": [
           28,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -982,18 +1028,19 @@
           926
         ],
         "radius": 6,
-        "raw_text": "1",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           24,
           6
         ],
+        "padding_px_per_side": 3,
         "upscale_factor": 6.667,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -1001,18 +1048,19 @@
           425
         ],
         "radius": 8,
-        "raw_text": "",
+        "raw_text": "1",
         "parsed_tag": null,
         "crop_size": [
           32,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "original_fallback"
       },
       {
         "center": [
@@ -1020,16 +1068,17 @@
           914
         ],
         "radius": 6,
-        "raw_text": "4",
+        "raw_text": "-S4",
         "parsed_tag": null,
         "crop_size": [
           24,
           6
         ],
+        "padding_px_per_side": 3,
         "upscale_factor": 6.667,
         "ocr_input_size": [
-          184,
-          64
+          200,
+          80
         ],
         "ocr_variant": "upscaled_raw"
       },
@@ -1039,18 +1088,19 @@
           659
         ],
         "radius": 21,
-        "raw_text": "/",
+        "raw_text": "A",
         "parsed_tag": null,
         "crop_size": [
           84,
           24
         ],
+        "padding_px_per_side": 12,
         "upscale_factor": 1.667,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "upscaled_raw"
       },
       {
         "center": [
@@ -1058,18 +1108,19 @@
           697
         ],
         "radius": 9,
-        "raw_text": "-",
+        "raw_text": "",
         "parsed_tag": null,
         "crop_size": [
           36,
           10
         ],
+        "padding_px_per_side": 5,
         "upscale_factor": 4.0,
         "ocr_input_size": [
-          168,
-          64
+          184,
+          80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": ""
       },
       {
         "center": [
@@ -1077,18 +1128,19 @@
           425
         ],
         "radius": 7,
-        "raw_text": "UO",
+        "raw_text": "T",
         "parsed_tag": null,
         "crop_size": [
           28,
           8
         ],
+        "padding_px_per_side": 4,
         "upscale_factor": 5.0,
         "ocr_input_size": [
-          164,
-          64
+          180,
+          80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "original_fallback"
       }
     ]
   },

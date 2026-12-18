@@ -9,59 +9,58 @@
 - Detected: 53
 - Tag source: ocr
 - Vector spans: 0
-- With OCR text: 47
+- With OCR text: 45
 - Parsed tags: 1
 - OCR crop target height (300-DPI reference): 80px
 - OCR PSM: 7
-- OCR variants: upscaled raw, then Otsu-binarized upscaled; native crop verifies conflicting valid parses
+- OCR padding: 0.50 × native crop height on each side, before DPI-scaled upscale
+- OCR variants: padded grayscale upscaled raw, then Otsu-binarized upscaled; padded native crop verifies conflicting valid parses
 
 ### Unparsed strings
 - `-2008`
-- `N`
-- `J/`
-- `-220`
-- `V7`
-- `2`
-- `0`
-- `-0-00`
-- `X72`
-- `7`
-- `C`
-- `9008`
-- `7`
-- `L`
-- `94208`
-- `-0`
-- `4`
+- `J`
 - `A`
+- `NN`
+- `9`
+- `07-00`
+- `X72`
+- `LF`
+- `C`
+- `F-002`
+- `NN`
+- `L`
+- `94200`
+- `LN`
+- `-0`
+- `-`
+- `V`
 - `XN`
 - `NN`
-- `-_`
-- `V`
-- `_2`
-- `NN`
-- `USJ`
-- `IW`
-- `IN`
+- `-__`
+- `N`
+- `_`
+- `XN`
+- `1W1`
+- `X`
 - `I`
-- `MT`
+- `M`
 - `U`
-- `J`
-- `7N`
+- `/`
+- `NN`
 - `ON`
-- `-3`
-- `Y`
-- `P`
-- `XK`
-- `/`
-- `XK`
-- `LL`
-- `T`
-- `1`
-- `4`
-- `/`
 - `-`
-- `UO`
+- `V`
+- `P`
+- `X`
+- `/`
+- `X`
+- `L_`
+- `1`
+- `V`
+- `1`
+- `-S4`
+- `A`
+- `T`
 
 ## Free text
 - Total: 1

@@ -13,7 +13,8 @@
 - Parsed tags: 31
 - OCR crop target height (300-DPI reference): 80px
 - OCR PSM: 7
-- OCR variants: upscaled raw, then Otsu-binarized upscaled; native crop verifies conflicting valid parses
+- OCR padding: 0.50 × native crop height on each side, before DPI-scaled upscale
+- OCR variants: padded grayscale upscaled raw, then Otsu-binarized upscaled; padded native crop verifies conflicting valid parses
 
 ### Unparsed strings
 - None
