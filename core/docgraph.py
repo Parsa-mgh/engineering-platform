@@ -130,10 +130,10 @@ def impact_from_revision(revision_id: str, changes: list[dict] | None = None, gr
 
 def _cause_effect_relevant_tags(tags: list[str]) -> list[str]:
     rules = RULES["cause_effect"]
-    cause_tags = set(rules["cause_tags"])
+    cause_tags = set(rules["cause_detection"]["cause_tags"])
     safety_tokens = {
         token
-        for subsystem in rules["safety_subsystems"]
+        for subsystem in rules["cause_detection"]["safety_subsystems"]
         for token in subsystem.upper().replace("/", "-").split("-")
     }
     relevant = []

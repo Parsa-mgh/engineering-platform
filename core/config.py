@@ -106,8 +106,11 @@ RULES = {
         "mapped_confidence": 1.0, "unknown_confidence": 0.0,
     },
     "cause_effect": {
-        "cause_tags": ("PSH", "PSL", "LSH", "LSL", "TSH", "TSL", "FAL", "LAH", "LAL"),
-        "safety_subsystems": ("ESD", "SIS", "ESD/SIS"),
+        "cause_detection": {
+            "cause_tags": ("PSH", "PSL", "LSH", "LSL", "TSH", "TSL", "FAL", "LAH", "LAL"),
+            "safety_subsystems": ("ESD", "SIS", "ESD/SIS"),
+            "source": "assumed"
+        },
         "effect_mapping": {
             "equipment_types": {
                 "PUMP": "stop pump",
@@ -122,10 +125,12 @@ RULES = {
             "subsystems": {"ESD": "close valve", "SIS": "close valve", "ESD/SIS": "close valve"},
             "source": "assumed"
         },
-        "sil_by_prefix": {"SIS-": 2, "ESD-": 2},
-        "sil_min": 1,
-        "sil_max": 3,
-        "sil_source": "assumed",
+        "sil_mapping": {
+            "by_prefix": {"SIS-": 2, "ESD-": 2},
+            "min": 1,
+            "max": 3,
+            "source": "assumed"
+        },
         "logic_selection": {
             "single_cause_max": 1,
             "and_cause_max": 2,
@@ -134,7 +139,6 @@ RULES = {
             "voting_logic": "2oo3",
             "source": "assumed"
         },
-        "cause_source": "assumed",
         "mapped_confidence": 1.0,
         "unknown_confidence": 0.0
     }

@@ -80,8 +80,9 @@ def build_cause_effect(
 ) -> tuple[CauseEffectMatrix, list[Decision]]:
     """Build auditable alarm/trip rows without inventing missing engineering data."""
     rules = RULES["cause_effect"]
-    cause_tags = tuple(rules["cause_tags"])
-    safety_subsystems = {value.upper() for value in rules["safety_subsystems"]}
+    cause_rules = rules["cause_detection"]
+    cause_tags = tuple(cause_rules["cause_tags"])
+    safety_subsystems = {value.upper() for value in cause_rules["safety_subsystems"]}
     mapped_confidence = float(rules["mapped_confidence"])
     unknown_confidence = float(rules["unknown_confidence"])
     candidates = []
@@ -96,12 +97,7 @@ def build_cause_effect(
             candidates.append((instrument, kind, subsystem, "trip" if is_trip else "alarm"))
 
     effect_rules = rules["effect_mapping"]
-    sil_rules = {
-        "by_prefix": rules["sil_by_prefix"],
-        "min": rules["sil_min"],
-        "max": rules["sil_max"],
-        "source": rules["sil_source"],
-    }
+    sil_rules = rules["sil_mapping"]
     logic_rules = rules["logic_selection"]
     prepared = []
 
@@ -125,7 +121,7 @@ def build_cause_effect(
             "CE-001",
             {"tag": instrument.tag, "instrument_type": kind, "subsystem": subsystem},
             {"cause_type": cause_type},
-            [f"cause tag/subsystem classified; {PROVISIONAL_EVIDENCE} (source={rules['cause_source']})"],
+            [f"cause tag/subsystem classified; {PROVISIONAL_EVIDENCE} (source={cause_rules['source']})"],
             mapped_confidence,
         )
         ce002 = Decision(
