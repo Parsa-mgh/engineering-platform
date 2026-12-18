@@ -22,7 +22,7 @@ def test_engineering_rules_do_not_import_rendering_or_ocr_dependencies():
     for path in package.rglob("*.py"):
         imports = _imports(path)
         assert not any(any(term.lower() in name.lower() for term in forbidden) for name in imports), path
-    for filename in ("cable_calculator.py", "hookup_selector.py"):
+    for filename in ("cable_calculator.py", "hookup_selector.py", "cause_effect_engine.py"):
         path = package / filename
         imports = _imports(path)
         assert not any(any(term.lower() in name.lower() for term in forbidden) for name in imports), path
