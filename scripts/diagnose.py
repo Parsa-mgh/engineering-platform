@@ -40,6 +40,13 @@ def _ink_height(crop: np.ndarray) -> int:
     return int(max(rows[end] - rows[start] + 1 for start, end in zip(starts, ends)))
 
 
+def _central_ink_crop(crop: np.ndarray, radius: int, crop_left: int, center_x: int) -> np.ndarray:
+    """Keep only columns satisfying |x-center_x| < 0.6*r."""
+    left = max(0, int(np.floor(center_x - 0.6 * radius)) - crop_left)
+    right = min(crop.shape[1], int(np.ceil(center_x + 0.6 * radius)) - crop_left)
+    return crop[:, left:right]
+
+
 def _raw_spans(pdf_path: str, page_index: int, dpi: int) -> list[dict]:
     scale = dpi / 72.0
     rows = []
@@ -149,7 +156,9 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 interpolation=cv2.INTER_CUBIC,
             )
         raw_crop_size = [int(crop.shape[1]), int(crop.shape[0])]
-        glyph_height_px = _ink_height(crop)
+        glyph_height_full_crop_px = _ink_height(crop)
+        central_crop = _central_ink_crop(crop, radius, x1, x)
+        glyph_height_central_px = _ink_height(central_crop)
         native_pad = max(1, int(round(crop.shape[0] * engine.cfg.ocr_padding_factor))) if crop.size else 0
         padded_crop_size = (
             [int(crop.shape[1] + 2 * native_pad), int(crop.shape[0] + 2 * native_pad)]
@@ -188,7 +197,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "window_size": [x2-x1, y2-y1],
             "raw_crop_size": raw_crop_size,
             "padded_crop_size": padded_crop_size,
-            "glyph_height_px": glyph_height_px,
+            "glyph_height_full_crop_px": glyph_height_full_crop_px,
+            "glyph_height_central_px": glyph_height_central_px,
             "raw_tesseract_input_size": [int(padded_crop.shape[1]), int(padded_crop.shape[0])],
             "pipeline_upscale_factor": round(pipeline_scale, 3),
             "pipeline_upscaled_size": (
@@ -299,7 +309,9 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"window_bbox={row['window_bbox']} size={row['window_size']} "
             f"window_center_offset={row['window_center_offset']} "
             f"radius={row['radius']}px raw_crop={row['raw_crop_size']}px "
-            f"padded_crop={row['padded_crop_size']}px glyph_height={row['glyph_height_px']}px "
+            f"padded_crop={row['padded_crop_size']}px "
+            f"glyph_full={row['glyph_height_full_crop_px']}px "
+            f"glyph_central={row['glyph_height_central_px']}px "
             f"raw_tesseract_input={row['raw_tesseract_input_size']}px "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"pipeline={row['pipeline_ocr']!r} variant={row['pipeline_variant']} "
