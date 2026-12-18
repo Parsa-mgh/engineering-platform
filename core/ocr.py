@@ -137,11 +137,7 @@ class OcrEngine:
                 # If no angle parsed, preserve the unrotated OCR result as the
                 # raw-path candidate while allowing the existing Otsu path.
                 if first_valid is None and zero_degree_result is not None:
-                    text, confidence, candidate_variant = zero_degree_result
-                    if text and (not best_text or len(text) > len(best_text)):
-                        best_text, best_confidence, best_variant = (
-                            text, confidence, candidate_variant
-                        )
+                    best_text, best_confidence, best_variant = zero_degree_result
                 continue
 
             # Preserve the old validation order: Otsu only after all raw
