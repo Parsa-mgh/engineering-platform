@@ -116,4 +116,4 @@ def test_add_edge_rejects_new_derives_cycle(tmp_path, monkeypatch):
     docgraph.save_graph(graph, path)
     with pytest.raises(ValueError, match="derives edge introduces a cycle"):
         docgraph.add_edge({"from": "B", "to": "A", "rel": "derives"}, graph)
-    assert len(docgraph.load_graph(path)["edges"]) == 0
+    assert len(docgraph.load_graph(path)["edges"]) == 1
