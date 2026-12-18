@@ -56,10 +56,37 @@ class Config:
     text_ocr_padding_factor: float = 0.15
     text_region_horizontal_padding_factor: float = 0.1
     text_ocr_psm: int = 7
-    text_ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.\"' "
+    text_ocr_whitelist: str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.\\\"' "
 
 
 DEFAULT = Config()
+
+# Engineering rule parameters are centralized here so rule behavior is auditable.
+RULES = {
+    "signal_inference": {
+        "transmitters": ("PT", "TT", "FT", "LT", "AT"),
+        "controllers": ("FIC", "LIC", "PIC", "TIC"),
+        "switches": ("PSH", "PSL", "LSH", "LSL", "TSH"),
+        "discrete_outputs": ("SOV", "XV", "BDV", "SDV"),
+        "hand_switches": ("HS",),
+        "transmitter_signal": "AI",
+        "transmitter_protocol": "4-20mA HART",
+        "controller_signals": ("AI", "AO"),
+        "controller_protocol": "4-20mA HART",
+        "switch_signal": "DI",
+        "switch_protocol": "Dry Contact",
+        "discrete_output_signal": "DO",
+        "discrete_output_protocol": "24VDC",
+        "hand_switch_signal": "DI",
+        "hand_switch_protocol": "Dry Contact",
+        "unknown_signal": "UNKNOWN",
+        "mapped_confidence": 1.0,
+        "unknown_confidence": 0.0,
+        "safety_prefixes": ("ESD", "SIS"),
+        "default_subsystem": "DCS",
+        "safety_subsystem": "ESD/SIS",
+    }
+}
 
 
 def scaled(cfg: Config, value: float) -> float:

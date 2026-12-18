@@ -1,36 +1,35 @@
-# معماری Scan2CAD
+# Engineering platform architecture
 
-## خط پردازش
+## Layers
 
-`load` → `preprocess` → `lines / bubbles / rects` → `OCR` → `ISA parse` → `DXF / JSON / XLSX`
+```text
+P&ID inputs
+   |
+   v
+core/extractors/       -> extracted tags and drawing elements
+   |
+   v
+core/models/           -> shared engineering data contracts
+   |
+   v
+core/engineering_rules/ -> deterministic engineering decisions
+   |
+   v
+core/templates_engine/ -> customer-specific document rendering
+   |
+   v
+Excel / CAD / Word / PDF deliverables
+```
 
-- **load:** بارگذاری صفحات PDF و تبدیل آن‌ها به تصویر BGR؛ تشخیص تقریبی اسکن یا صفحه دارای متن برداری.
-- **preprocess:** اصلاح کجی، کاهش نویز و باینری‌سازی تصویر.
-- **detection:** استخراج خطوط، حباب‌های ابزاردقیق و کادرهای مستطیلی.
-- **OCR / ISA:** خواندن متن داخل حباب‌ها و تفسیر تگ بر اساس الگوهای ISA.
-- **outputs:** تولید DXF لایه‌بندی‌شده، فایل JSON و در صورت نصب وابستگی لازم، XLSX.
+## Dependency direction
 
-## لایه‌های DXF
+Dependencies flow inward from adapters and renderers toward shared models. Extractors
+produce model-compatible data; engineering rules consume models and must remain pure
+Python; renderers consume model data and must not import engineering-rule internals.
+Shared models never depend on extractors, rules, APIs, or rendering libraries.
 
-| لایه | محتوا |
-|---|---|
-| `PIPING_PROCESS` | خطوط شناسایی‌شده نقشه که فعلاً به‌عنوان خطوط فرآیندی ثبت می‌شوند. |
-| `INSTRUMENT_SIGNALS` | رزرو برای خطوط سیگنال ابزاردقیق؛ تفکیک آن‌ها هنوز پیاده‌سازی نشده است. |
-| `INSTRUMENT_BUBBLES` | دایره‌های تشخیص‌داده‌شده به‌عنوان حباب ابزاردقیق. |
-| `TAG_TEXT` | متن تگ‌های معتبر استخراج‌شده از داخل حباب‌ها. |
-| `EQUIPMENT` | کادرهای مستطیلی تجهیزات و اجزای نقشه. |
-| `TITLE_BLOCK` | رزرو برای کادر عنوان و جدول‌های نقشه؛ تشخیص اختصاصی آن هنوز انجام نشده است. |
+## Models contract
 
-## محدودیت‌های فعلی
-
-- خطوط سیگنال نقطه‌چین/داش هنوز از خطوط پیوسته جدا نمی‌شوند.
-- متن‌های خارج از حباب‌های شناسایی‌شده استخراج نمی‌شوند.
-- تشخیص هندسی و OCR به کیفیت اسکن، DPI و وضوح نقشه وابسته‌اند.
-
-## نقشه راه
-
-- [ ] تفکیک خطوط سیگنال نقطه‌چین از خطوط فرآیندی
-- [ ] پیاده‌سازی موتور مقایسه نقشه‌ها (Diff Engine)
-- [ ] ارائه API با FastAPI
-- [ ] ساخت داشبورد با Next.js
-- [ ] تهیه بسته آفلاین مبتنی بر Docker
+Each model is a standard-library dataclass with explicit type hints, `to_dict()`,
+and `from_dict()`. Serialized values are JSON-compatible dictionaries. Models
+describe facts and decisions; they do not perform I/O or infer missing engineering data.
