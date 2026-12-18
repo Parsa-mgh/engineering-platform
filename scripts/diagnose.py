@@ -212,7 +212,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "pipeline_variant": pipeline_variant,
             "pipeline_rotation_degrees": (
                 int(pipeline_variant.rsplit("_", 1)[-1].replace("deg", ""))
-                if "_rot_" in pipeline_variant else 0 if pipeline_variant == "upscaled_otsu" else None
+                if "_rot_" in pipeline_variant else 0 if pipeline_variant in ("upscaled_otsu", "original_fallback") else None
             ),
             "pipeline_ocr": pipeline_text,
             "pipeline_regex_pass": pipeline_parsed is not None,
