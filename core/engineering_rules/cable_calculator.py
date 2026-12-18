@@ -29,8 +29,8 @@ def build_cables(signals: list[Signal], lengths: dict[str, float] | None = None)
         decisions.extend([
             Decision("CBL-001", {"tag":tag,"kind":kind,"subsystem":subsystem}, {"cable_type":cable.cable_type or None,"shielding":cable.shielding or None}, ["signal kind mapped"] if known else ["unknown kind; not inferred"], float(mapped if known else unknown)),
             Decision("CBL-002", {"tag":tag,"base_cores":base,"reserve_percent":reserve}, {"cores":cores}, ["configured reserve applied"] if known else ["core count unavailable"], float(mapped if known else unknown)),
-            Decision("CBL-003", {"tag":tag,"subsystem":subsystem}, {"segregation_group":group}, ["ESD/SIS and DCS assigned to distinct groups"], float(mapped if subsystem else unknown)),
-            Decision("CBL-004", {"tag":tag,"length_m":length}, {"length_m":length}, ["caller supplied length"] if length is not None else ["length missing; not estimated"], float(mapped if length is not None else unknown)),
+            Decision("CBL-003", {"tag":tag,"subsystem":subsystem}, {"segregation_group":group}, ["ESD/SIS and DCS assigned to distinct groups"], float(mapped if known and subsystem else unknown)),
+            Decision("CBL-004", {"tag":tag,"length_m":length}, {"length_m":length}, ["caller supplied length"] if length is not None else ["length missing; not estimated"], float(mapped if known and length is not None else unknown)),
             Decision("CBL-005", {"tag":tag,"length_m":length}, {"size":size,"needs_review":review}, ["size selected from configured table"] if size else ["insufficient sizing data; review required"], float(unknown if not known else mapped if size else review_conf)),
         ])
     return cables, decisions
