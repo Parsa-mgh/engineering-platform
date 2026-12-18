@@ -7,6 +7,8 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
+from core.config import RULES
+
 GRAPH_PATH = Path(__file__).resolve().parent / "data" / "doc_graph.json"
 REL_SEVERITY = {"derives": "regenerate", "references": "review", "constrains": "validate", "verifies": "retest"}
 REQUIRED_TOP = {"version", "schema", "updated_at", "nodes", "edges"}
@@ -124,6 +126,35 @@ def impact_from_revision(revision_id: str, changes: list[dict] | None = None, gr
     affected = downstream("INST_INDEX", depth=len(graph["nodes"]), graph=graph)
     return {"revision_id": revision_id, "changed_tags": tags,
             "affected_documents": [{"id": "INST_INDEX", "path": ["INST_INDEX"], "severity": "review", "reason": "changed instrument tags"}] + affected}
+
+
+def cause_effect_affected_from_revision(changes: list[dict], graph: dict | None = None) -> dict:
+    """Mark CE_MATRIX affected when a changed tag can participate in cause/effect logic."""
+    rules = RULES["cause_effect"]
+    cause_prefixes = tuple(rules["cause_tags"])
+    safety_prefixes = tuple(prefix.rstrip("-") for prefix in rules["sil_by_prefix"])
+    relevant = sorted({
+        str(row.get("tag", "")).strip()
+        for row in changes
+        if str(row.get("tag", "")).strip()
+        and any(
+            str(row.get("tag", "")).strip().upper().startswith(prefix + "-")
+            or str(row.get("tag", "")).strip().upper().startswith(prefix + "_")
+            for prefix in cause_prefixes + safety_prefixes
+        )
+    })
+    if not relevant:
+        return {"affected": False, "changed_tags": [], "affected_documents": []}
+    graph = graph or load_graph()
+    affected = downstream("CE_MATRIX", depth=len(graph["nodes"]), graph=graph)
+    return {
+        "affected": True,
+        "changed_tags": relevant,
+        "affected_documents": [
+            {"id": "CE_MATRIX", "path": ["CE_MATRIX"], "severity": "review",
+             "reason": "cause/effect-relevant instrument tag changed"}
+        ] + affected,
+    }
 
 
 def add_node(node: dict, graph: dict | None = None) -> dict:
