@@ -27,9 +27,17 @@ def _fake_model():
                      "edges": [{"from": "INST_INDEX", "to": "IO_LIST", "rel": "derives"}]},
         "lines": [{"line_number": "6-PG-101-A1", "service": "Process gas", "size": 6}],
         "equipment": [{"tag": "P-101", "equipment_type": "PUMP", "description": "Feed pump"}],
-        "decisions": [{"rule_id": "SIG-001", "inputs": {"tag": "PT-101"},
-                       "output": {"kind": "AI"}, "evidence": ["Mapped from type"],
-                       "confidence": 1.0}],
+        "decisions": [
+            {"rule_id": "SIG-001", "inputs": {"tag": "PT-101"},
+             "output": {"kind": "AI"}, "evidence": ["Mapped from type"],
+             "confidence": 1.0},
+            {"rule_id": "CE-001", "inputs": {"cause_tag": "PSH-101"},
+             "output": {"cause_type": "alarm"}, "evidence": ["Cause tag mapping"],
+             "confidence": 1.0},
+            {"rule_id": "CE-001", "inputs": {"cause_tag": "PSH-101"},
+             "output": {"cause_type": "alarm"}, "evidence": ["Cause tag mapping"],
+             "confidence": 1.0},
+        ],
         "revisions": [{"revision_id": "REV-001", "revision": "A", "status": "issued"}],
     }
 
@@ -55,7 +63,7 @@ def test_render_workbook_creates_all_sheets_and_preserves_input_row_counts(tmp_p
             "Document Graph": len(model["docgraph"]["nodes"]) + len(model["docgraph"]["edges"]),
             "Decisions": len(model["decisions"]),
             "Revision Log": len(model["revisions"]),
-            "Guide": 4,
+            "Guide": 6,
         }
         for name, count in expected.items():
             sheet = workbook[name]
@@ -79,6 +87,21 @@ def test_missing_values_render_as_needs_review_and_decisions_match_input(tmp_pat
         assert workbook["Cause & Effect"]["E2"].value == "NEEDS REVIEW"
         assert workbook["Decisions"].max_row == len(model["decisions"]) + 1
         assert workbook["Decisions"]["A2"].value == model["decisions"][0]["rule_id"]
+        assert workbook["Decisions"].max_row == len(model["decisions"]) + 1
+        decision_ids = [workbook["Decisions"].cell(row, 1).value
+                        for row in range(2, workbook["Decisions"].max_row + 1)]
+        assert decision_ids.count("CE-001") == 2
+        guide_notes = " ".join(
+            str(workbook["Guide"].cell(row, 2).value)
+            for row in range(2, workbook["Guide"].max_row + 1)
+        )
+        for table_name in (
+            "cause_effect.cause_detection", "cause_effect.effect_mapping",
+            "cause_effect.sil_mapping", "cause_effect.logic_selection",
+        ):
+            assert table_name in guide_notes
+        assert "NOT an execution basis" in guide_notes
+        assert "Design Basis" in guide_notes
     finally:
         workbook.close()
 

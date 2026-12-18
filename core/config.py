@@ -197,6 +197,8 @@ RENDER = {
     "guide_rows": (
         ("Purpose", "Presentation-only workbook export. No engineering calculations are performed."),
         ("Data quality", "Missing or blank model values are displayed as NEEDS REVIEW."),
+        ("Assumed RULES tables", "cause_effect.cause_detection, cause_effect.effect_mapping, cause_effect.sil_mapping, and cause_effect.logic_selection each have source=assumed."),
+        ("Execution status", 'All values from those four assumed tables are provisional. Workbook outputs are NOT an execution basis until the Design Basis confirms them.'),
         ("Engineering rules", 'RULES values marked source="assumed" are provisional until confirmed by the Design Basis.'),
         ("Review", "Verify all generated schedules against approved project documents before engineering use."),
     ),

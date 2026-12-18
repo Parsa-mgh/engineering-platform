@@ -46,8 +46,10 @@ Records may be dictionaries or model objects exposing `to_dict()`. Values are
 copied from the supplied model. Missing or blank values are rendered as
 `NEEDS REVIEW`; numeric values remain numeric.
 
-The Decisions sheet columns are `rule_id`, `scope`, `input`, `output`,
-`evidence`, and `confidence`. Input and output mappings are serialized as JSON
+The Decisions sheet reads directly from `model["decisions"]` and preserves
+every entry, including repeated decisions also attached to Cause & Effect rows.
+It does not flatten or deduplicate row-level decisions. Its columns are
+`rule_id`, `scope`, `input`, `output`, `evidence`, and `confidence`. Input and output mappings are serialized as JSON
 for display; scope is taken from the decision input's `scope`, `tag`, or
 `cause_tag` field.
 
@@ -70,5 +72,13 @@ Unrecognized placeholder text is not interpreted as engineering logic.
 
 ## Provisional engineering rules
 
-The Guide sheet explicitly notes that RULES values marked
-`source="assumed"` are provisional until confirmed by the Design Basis.
+The Guide sheet explicitly identifies all four tables currently marked
+`source="assumed"` in `core/config.py`:
+
+- `cause_effect.cause_detection`
+- `cause_effect.effect_mapping`
+- `cause_effect.sil_mapping`
+- `cause_effect.logic_selection`
+
+Their values are provisional. Workbook outputs based on these tables are **not
+an execution basis** until the Design Basis confirms them.
