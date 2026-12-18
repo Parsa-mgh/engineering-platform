@@ -33,12 +33,15 @@ class OcrEngine:
         if self.backend is None:
             raise RuntimeError("هیچ موتور OCR فعالی پیدا نشد. tesseract یا rapidocr را نصب کن.")
 
-    def read(self, crop: np.ndarray, psm: Optional[int] = None, whitelist: Optional[str] = None, preserve_spaces: bool = False) -> Tuple[str, float]:
+    def read(self, crop: np.ndarray, psm: Optional[int] = None, whitelist: Optional[str] = None, preserve_spaces: bool = False, add_padding: bool = True) -> Tuple[str, float]:
         """Return recognized text and a backend confidence estimate."""
         if crop.size == 0:
             return "", 0.0
-        crop = cv2.copyMakeBorder(crop, 12, 12, 12, 12,
-                                  cv2.BORDER_CONSTANT, value=255)
+        if add_padding:
+            pad = max(1, int(round(crop.shape[0] * self.cfg.ocr_padding_factor)))
+            crop = cv2.copyMakeBorder(
+                crop, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255
+            )
         if self.backend == "tesseract":
             import pytesseract
             selected_psm = self.cfg.ocr_psm if psm is None else psm
@@ -57,14 +60,21 @@ class OcrEngine:
         """Upscale a tag crop to a DPI-scaled minimum height and add Otsu variant."""
         if crop.size == 0:
             return [], 1.0
+        # Add whitespace at native resolution first, then upscale the complete
+        # padded crop. The scale factor is based on glyph/crop height, not the
+        # padded height, so padding does not suppress the existing enlargement.
+        pad = max(1, int(round(crop.shape[0] * self.cfg.ocr_padding_factor)))
+        padded = cv2.copyMakeBorder(
+            crop, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255
+        )
         target_height = max(1, int(round(scaled(self.cfg, self.cfg.ocr_min_crop_height_px))))
         factor = max(1.0, target_height / float(crop.shape[0]))
         if factor > 1.0:
             enlarged = cv2.resize(
-                crop, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC
+                padded, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC
             )
         else:
-            enlarged = crop
+            enlarged = padded
         variants = [("upscaled_raw", enlarged)]
         if self.cfg.ocr_try_otsu_variant:
             gray = enlarged if enlarged.ndim == 2 else cv2.cvtColor(enlarged, cv2.COLOR_BGR2GRAY)
@@ -73,7 +83,7 @@ class OcrEngine:
             )
             variants.append(("upscaled_otsu", binary))
         if factor > 1.0 and self.cfg.ocr_try_original_fallback:
-            variants.append(("original_fallback", crop))
+            variants.append(("original_fallback", padded))
         return variants, factor
 
     def read_tag(
@@ -88,7 +98,7 @@ class OcrEngine:
             # verify it against the native crop to guard interpolation artifacts.
             if first_valid is not None and variant_name == "upscaled_otsu":
                 continue
-            text, confidence = self.read(variant, psm=psm)
+            text, confidence = self.read(variant, psm=psm, add_padding=False)
             if text and (not best_text or len(text) > len(best_text)):
                 best_text, best_confidence, best_variant = text, confidence, variant_name
             parsed = parse_tag(text)
