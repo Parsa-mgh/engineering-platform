@@ -210,6 +210,10 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
                 if variants else []
             ),
             "pipeline_variant": pipeline_variant,
+            "pipeline_rotation_degrees": (
+                int(pipeline_variant.rsplit("_", 1)[-1].replace("deg", ""))
+                if "_rot_" in pipeline_variant else 0 if pipeline_variant == "upscaled_otsu" else None
+            ),
             "pipeline_ocr": pipeline_text,
             "pipeline_regex_pass": pipeline_parsed is not None,
             "window_center_offset": [round((x1+x2)/2-x, 2), round((y1+y2)/2-y, 2)],
@@ -317,6 +321,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             f"raw_tesseract_input={row['raw_tesseract_input_size']}px "
             f"raw={row['raw_ocr']!r} whitelist_output={row['whitelist_ocr']!r} "
             f"pipeline={row['pipeline_ocr']!r} variant={row['pipeline_variant']} "
+            f"rotation={row['pipeline_rotation_degrees']}deg "
             f"upscale={row['pipeline_upscale_factor']} "
             f"pipeline_input={row['pipeline_tesseract_input_size']}px "
             f"class={row['whitelist_class']} regex_pass={row['regex_pass']}"
