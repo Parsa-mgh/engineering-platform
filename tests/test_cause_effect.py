@@ -56,3 +56,13 @@ def test_cause_effect_matrix_round_trip():
     matrix, _ = build_cause_effect([Instrument("PSH-101", "PSH")], [])
     restored = CauseEffectMatrix.from_dict(matrix.to_dict())
     assert restored.to_dict() == matrix.to_dict()
+
+
+def test_ce_004_selects_two_out_of_three_for_three_causes():
+    instruments = [
+        Instrument("PSH-101", "PSH"),
+        Instrument("LSH-101", "LSH"),
+        Instrument("TSH-101", "TSH"),
+    ]
+    matrix, _ = build_cause_effect(instruments, [], equipment={"equipment_type": "ALARM"})
+    assert [row.logic for row in matrix.rows] == ["2oo3", "2oo3", "2oo3"]
