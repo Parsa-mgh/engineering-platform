@@ -17,7 +17,7 @@ def build_cables(signals: list[Signal], lengths: dict[str, float] | None = None)
         reserve = rules["reserve_percent"]
         cores = ceil(base * (1 + reserve / rules["percent_base"])) if base is not None else None
         length = lengths.get(tag)
-        size = next((b["size"] for b in rules["size_bands"] if length is not None and length <= b["max_length"]), None)
+        size = next((b["size"] for b in rules["size_bands"] if known and length is not None and length <= b["max_length"]), None)
         review = size is None or not known
         group = "ESD/SIS" if subsystem in rules["safety_subsystems"] else "DCS"
         cable = Cable(tag=tag, cable_type=rules["cable_types"].get(kind, ""), cores=cores or 0,
