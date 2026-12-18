@@ -102,7 +102,8 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
              dpi: int = 300, ocr_mode: str = "auto", psm: int | None = None,
              window_w_factor: float | None = None,
              window_h_factor: float | None = None,
-             upscale_factor: float = 1.0, compare_psm: bool = False) -> dict:
+             upscale_factor: float = 1.0, compare_psm: bool = False,
+             save_crops_dir: str | None = None) -> dict:
     pages = load_page_images(pdf_path, dpi)
     selected = next((item for item in pages if item[0] == page_number), None)
     if selected is None:
@@ -140,6 +141,10 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
     engine = OcrEngine(ocr_mode, cfg=cfg)
 
     rows = []
+    crops_destination = Path(save_crops_dir) if save_crops_dir else None
+    if crops_destination is not None:
+        crops_destination.mkdir(parents=True, exist_ok=True)
+    sample_label = "hard" if "hard" in Path(pdf_path).stem.lower() else Path(pdf_path).stem.lower()
     psm_valid_counts = {7: 0, 8: 0, 10: 0}
     whitelist_counts = {
         "empty": 0, "pass": 0, "whitelist_only": 0, "regex": 0,
@@ -166,6 +171,19 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
         )
         variants, pipeline_scale = engine.prepare_tag_crop(crop) if path == "ocr" else ([], 1.0)
         padded_crop = variants[0][1] if variants else crop
+        effective_glyph_height = round(glyph_height_central_px * pipeline_scale, 2)
+        if crops_destination is not None and crop.size:
+            # Save the exact first padded/upscaled pipeline variant when available.
+            # For vector-path pages, prepare the same diagnostic crop only on request.
+            save_variants = variants or engine.prepare_tag_crop(crop)[0]
+            if save_variants:
+                save_variant = save_variants[0][1]
+                filename = (
+                    f"{sample_label}_b{index + 1:02d}_r{radius}_"
+                    f"glyph{glyph_height_central_px}_eff{effective_glyph_height:.1f}.png"
+                )
+                if not cv2.imwrite(str(crops_destination / filename), save_variant):
+                    raise OSError(f"Could not write diagnostic crop: {crops_destination / filename}")
         raw_ocr = _raw_ocr(engine, padded_crop, engine.cfg.ocr_psm) if path == "ocr" else ""
         whitelist_ocr = _whitelist_ocr(engine, crop) if path == "ocr" else ""
         pipeline_text, _pipeline_conf, pipeline_parsed, pipeline_variant = (
@@ -199,7 +217,7 @@ def diagnose(pdf_path: str, page_number: int = 1, out_dir: str = "out/diag",
             "padded_crop_size": padded_crop_size,
             "glyph_height_full_crop_px": glyph_height_full_crop_px,
             "glyph_height_central_px": glyph_height_central_px,
-            "effective_glyph_height_px": round(glyph_height_central_px * pipeline_scale, 2),
+            "effective_glyph_height_px": effective_glyph_height,
             "raw_tesseract_input_size": [int(padded_crop.shape[1]), int(padded_crop.shape[0])],
             "pipeline_upscale_factor": round(pipeline_scale, 3),
             "pipeline_upscaled_size": (
@@ -369,10 +387,12 @@ def main(argv=None):
     parser.add_argument("--upscale-factor", type=float, default=1.0)
     parser.add_argument("--compare-psm", action="store_true",
                         help="Compare PSM 7/8/10 on identical DPI-upscaled raw/Otsu crops")
+    parser.add_argument("--save-crops", metavar="DIR",
+                        help="Save each bubble's padded/upscaled diagnostic crop as PNG")
     args = parser.parse_args(argv)
     diagnose(args.pdf, args.page, args.out, args.dpi, args.ocr, args.psm,
              args.window_w_factor, args.window_h_factor, args.upscale_factor,
-             args.compare_psm)
+             args.compare_psm, args.save_crops)
 
 
 if __name__ == "__main__":
