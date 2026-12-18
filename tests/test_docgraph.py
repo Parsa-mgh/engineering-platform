@@ -117,3 +117,19 @@ def test_add_edge_rejects_new_derives_cycle(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="derives edge introduces a cycle"):
         docgraph.add_edge({"from": "B", "to": "A", "rel": "derives"}, graph)
     assert len(docgraph.load_graph(path)["edges"]) == 1
+
+
+def test_cause_effect_revision_marks_matrix_for_relevant_tags():
+    result = docgraph.cause_effect_affected_from_revision([
+        {"tag": "PSH-101", "change_type": "modified"},
+        {"tag": "PT-102", "change_type": "modified"},
+        {"tag": "SIS-ESD-1", "change_type": "added"},
+    ])
+    assert result["affected"] is True
+    assert result["changed_tags"] == ["PSH-101", "SIS-ESD-1"]
+    assert result["affected_documents"][0]["id"] == "CE_MATRIX"
+
+
+def test_cause_effect_revision_ignores_unrelated_tags():
+    result = docgraph.cause_effect_affected_from_revision([{"tag": "PT-101"}])
+    assert result == {"affected": False, "changed_tags": [], "affected_documents": []}
