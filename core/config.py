@@ -104,9 +104,39 @@ RULES = {
         "mounting_types": {"PT": "pipe-mounted", "TT": "thermowell-mounted", "FT": "pipe-mounted", "LT": "vessel-mounted", "DPT": "manifold-mounted", "DP": "manifold-mounted", "PDT": "manifold-mounted", "XV": "line-mounted", "SOV": "panel-mounted", "BDV": "line-mounted", "SDV": "line-mounted"},
         "typical_refs": {"PT": "HK-PT-TYP", "TT": "HK-TT-TYP", "FT": "HK-FT-TYP", "LT": "HK-LT-TYP", "DPT": "HK-DPT-TYP", "DP": "HK-DP-TYP", "PDT": "HK-PDT-TYP", "XV": "HK-XV-TYP", "SOV": "HK-SOV-TYP", "BDV": "HK-BDV-TYP", "SDV": "HK-SDV-TYP"},
         "mapped_confidence": 1.0, "unknown_confidence": 0.0,
+    },
+    "cause_effect": {
+        "cause_tags": ("PSH", "PSL", "LSH", "LSL", "TSH", "TSL", "FAL", "LAH", "LAL"),
+        "safety_subsystems": ("ESD", "SIS", "ESD/SIS"),
+        "effect_mapping": {
+            "equipment_types": {
+                "PUMP": "stop pump",
+                "VALVE": "close valve",
+                "ESD_VALVE": "close valve",
+                "VENT_VALVE": "open valve",
+                "STARTER": "stop pump",
+                "ALARM": "alarm only"
+            },
+            "subsystems": {"ESD": "close valve", "SIS": "close valve", "ESD/SIS": "close valve"},
+            "source": "assumed"
+        },
+        "sil_by_prefix": {"SIS-": 2, "ESD-": 2},
+        "sil_min": 1,
+        "sil_max": 3,
+        "sil_source": "assumed",
+        "logic_selection": {
+            "single_cause_max": 1,
+            "and_cause_max": 2,
+            "single_logic": "OR",
+            "and_logic": "AND",
+            "voting_logic": "2oo3",
+            "source": "assumed"
+        },
+        "cause_source": "assumed",
+        "mapped_confidence": 1.0,
+        "unknown_confidence": 0.0
     }
 }
-
 
 def scaled(cfg: Config, value: float) -> float:
     """Scale a 300-DPI pixel value to the configured rendering DPI."""
