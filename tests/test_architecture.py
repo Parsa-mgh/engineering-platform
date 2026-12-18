@@ -34,3 +34,6 @@ def test_templates_engine_does_not_import_engineering_rule_internals():
         return
     for path in package.rglob("*.py"):
         assert not any(name.startswith("core.engineering_rules") for name in _imports(path)), path
+    renderer = package / "excel_renderer.py"
+    if renderer.exists():
+        assert not any(name.startswith("core.engineering_rules") for name in _imports(renderer)), renderer

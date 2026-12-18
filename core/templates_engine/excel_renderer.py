@@ -1,0 +1,177 @@
+"""Presentation-only Excel workbook renderer for engineering model data."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from openpyxl import Workbook, load_workbook
+from openpyxl.cell.cell import MergedCell
+from openpyxl.styles import Alignment, Font, PatternFill
+
+from core.config import RENDER
+from core.template import fill_template
+
+
+_PLACEHOLDER = re.compile(r"\\{\\{([A-Za-z0-9_]+)\\}\\}")
+
+
+def _plain(value: Any) -> Any:
+    if hasattr(value, "to_dict") and callable(value.to_dict):
+        return value.to_dict()
+    if isinstance(value, dict):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
+def _records(value: Any) -> list[dict]:
+    value = _plain(value)
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        if isinstance(value.get("rows"), list):
+            value = value["rows"]
+        elif isinstance(value.get("nodes"), list) or isinstance(value.get("edges"), list):
+            return (
+                [{"record_type": "node", **_plain(item)} for item in value.get("nodes", [])]
+                + [{"record_type": "edge", **_plain(item)} for item in value.get("edges", [])]
+            )
+        else:
+            value = [value]
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [item if isinstance(item, dict) else {"value": item} for item in value]
+
+
+def _cell_value(record: dict, key: str) -> Any:
+    value = record.get(key)
+    if value is None:
+        for nested in ("attributes", "connections", "parameters"):
+            child = record.get(nested)
+            if isinstance(child, dict) and key in child:
+                value = child[key]
+                break
+    if value is None or value == "":
+        return RENDER["missing_value"]
+    if isinstance(value, (dict, list, tuple)):
+        if not value:
+            return RENDER["missing_value"]
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+    return value
+
+
+def _decision_rows(decisions: Any) -> list[dict]:
+    rows = []
+    for item in _records(decisions):
+        inputs = item.get("inputs") or {}
+        if not isinstance(inputs, dict):
+            inputs = {"value": inputs}
+        scope = inputs.get("scope") or inputs.get("tag") or inputs.get("cause_tag") or RENDER["missing_value"]
+        evidence = item.get("evidence")
+        rows.append({
+            "rule_id": item.get("rule_id"),
+            "scope": scope,
+            "input": inputs,
+            "output": item.get("output"),
+            "evidence": evidence,
+            "confidence": item.get("confidence"),
+        })
+    return rows
+
+
+def _worksheet_rows(model: dict, sheet_name: str) -> list[dict]:
+    if sheet_name == "Cover":
+        metadata = _plain(model.get("metadata") or {})
+        return [{"Field": key, "Value": value} for key, value in metadata.items()] if isinstance(metadata, dict) else []
+    if sheet_name == "Guide":
+        return [{"Topic": topic, "Note": note} for topic, note in RENDER["guide_rows"]]
+    if sheet_name == "Decisions":
+        return _decision_rows(model.get("decisions"))
+    if sheet_name in ("Cause & Effect", "Alarm & Trip"):
+        return _records(model.get("cause_effect"))
+    if sheet_name == "Document Graph":
+        return _records(model.get("docgraph"))
+    key_by_sheet = {
+        "Instrument Index": "instruments",
+        "IO List": "signals",
+        "Cable Schedule": "cables",
+        "Hook-up": "hookups",
+        "Line List": "lines",
+        "Equipment List": "equipment",
+        "Revision Log": "revisions",
+    }
+    return _records(model.get(key_by_sheet.get(sheet_name, "")))
+
+
+def _write_sheet(workbook: Workbook, sheet_name: str, rows: list[dict]) -> None:
+    worksheet = workbook.create_sheet(sheet_name)
+    columns = RENDER["columns"][sheet_name]
+    worksheet.append(list(columns))
+    for record in rows:
+        worksheet.append([_cell_value(record, column) for column in columns])
+    for cell in worksheet[RENDER["header_row"]]:
+        cell.font = Font(bold=RENDER["header_font_bold"], color=RENDER["header_font_color"])
+        cell.fill = PatternFill(fill_type="solid", fgColor=RENDER["header_fill"])
+        cell.alignment = Alignment(vertical="center")
+    worksheet.freeze_panes = RENDER["freeze_panes"]
+    if RENDER["autofilter"]:
+        worksheet.auto_filter.ref = worksheet.dimensions
+    for index, width in enumerate(RENDER["column_widths"][sheet_name], start=1):
+        worksheet.column_dimensions[worksheet.cell(RENDER["header_row"], index).column_letter].width = width
+
+
+def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str:
+    context = {}
+    for key, value in model.items():
+        if isinstance(value, (str, int, float, bool)) or value is None:
+            context[key.upper()] = RENDER["missing_value"] if value is None or value == "" else value
+    metadata = _plain(model.get("metadata") or {})
+    if isinstance(metadata, dict):
+        context.update({str(key).upper(): value for key, value in metadata.items()})
+    fill_template(template_path, out_path, context, rows=_records(model.get("instruments")))
+    workbook = load_workbook(out_path)
+    try:
+        for worksheet in workbook.worksheets:
+            markers = []
+            for row in worksheet.iter_rows():
+                for cell in row:
+                    if isinstance(cell, MergedCell) or not isinstance(cell.value, str):
+                        continue
+                    match = _PLACEHOLDER.fullmatch(cell.value.strip())
+                    if match and match.group(1).endswith("_ROWS"):
+                        markers.append((cell, match.group(1)))
+                        continue
+                    def replace(match):
+                        return str(context.get(match.group(1), RENDER["missing_value"]))
+                    cell.value = _PLACEHOLDER.sub(replace, cell.value)
+            for marker, token in markers:
+                source_key = token[:-5].lower()
+                records = _records(model.get(source_key))
+                marker.value = None
+                if not records:
+                    continue
+                columns = list(records[0])
+                for row_offset, record in enumerate(records):
+                    for column_offset, column in enumerate(columns):
+                        worksheet.cell(marker.row + row_offset, marker.column + column_offset).value = _cell_value(record, column)
+    finally:
+        workbook.save(out_path)
+        workbook.close()
+    return out_path
+
+
+def render_workbook(model: dict, out_path: str, template_path: str | None = None) -> str:
+    """Render supplied model values without applying or deriving engineering rules."""
+    if template_path is not None:
+        return _fill_custom_template(model, template_path, out_path)
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    for sheet_name in RENDER["sheet_names"]:
+        _write_sheet(workbook, sheet_name, _worksheet_rows(model, sheet_name))
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    workbook.save(out_path)
+    workbook.close()
+    return str(out_path)

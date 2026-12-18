@@ -147,3 +147,57 @@ RULES = {
 def scaled(cfg: Config, value: float) -> float:
     """Scale a 300-DPI pixel value to the configured rendering DPI."""
     return value * cfg.dpi / 300.0
+
+
+# Presentation-only workbook layout and styling. These values do not affect engineering rules.
+RENDER = {
+    "sheet_names": (
+        "Cover", "Instrument Index", "IO List", "Cause & Effect",
+        "Cable Schedule", "Hook-up", "Alarm & Trip", "Line List",
+        "Equipment List", "Document Graph", "Decisions", "Revision Log", "Guide",
+    ),
+    "columns": {
+        "Cover": ("Field", "Value"),
+        "Instrument Index": ("tag", "instrument_type", "variable", "service", "subsystem"),
+        "IO List": ("tag", "kind", "protocol", "subsystem", "channels"),
+        "Cause & Effect": ("cause_tag", "cause_type", "effect", "logic", "sil", "needs_review"),
+        "Cable Schedule": ("tag", "cable_type", "cores", "pairs", "shielding", "from_location", "to_location", "length_m", "size", "segregation_group"),
+        "Hook-up": ("tag", "hookup_type", "tapping_orientation", "manifold", "air_required", "air_consumption", "mounting_type", "typical_ref"),
+        "Alarm & Trip": ("cause_tag", "cause_type", "effect", "logic", "sil", "needs_review"),
+        "Line List": ("tag", "line_number", "service", "size", "rating", "material", "from_equipment", "to_equipment"),
+        "Equipment List": ("tag", "equipment_type", "description", "service", "subsystem"),
+        "Document Graph": ("record_type", "id", "code", "title", "discipline", "phase", "format", "owner", "status", "from", "to", "rel"),
+        "Decisions": ("rule_id", "scope", "input", "output", "evidence", "confidence"),
+        "Revision Log": ("revision_id", "revision", "status", "created_at", "author", "summary"),
+        "Guide": ("Topic", "Note"),
+    },
+    "column_widths": {
+        "Cover": (22, 42),
+        "Instrument Index": (20, 18, 22, 24, 16),
+        "IO List": (20, 14, 22, 16, 20),
+        "Cause & Effect": (20, 16, 22, 14, 10, 16),
+        "Cable Schedule": (20, 30, 10, 10, 28, 22, 22, 14, 16, 18),
+        "Hook-up": (20, 20, 22, 16, 16, 18, 22, 20),
+        "Alarm & Trip": (20, 16, 22, 14, 10, 16),
+        "Line List": (18, 20, 22, 12, 14, 18, 22, 22),
+        "Equipment List": (20, 20, 30, 22, 16),
+        "Document Graph": (16, 18, 16, 30, 18, 14, 12, 18, 16, 18, 18, 16),
+        "Decisions": (16, 24, 36, 36, 48, 14),
+        "Revision Log": (18, 14, 16, 24, 22, 36),
+        "Guide": (24, 100),
+    },
+    "header_fill": "1F4E78",
+    "header_font_color": "FFFFFF",
+    "header_font_bold": True,
+    "header_row": 1,
+    "freeze_panes": "A2",
+    "autofilter": True,
+    "missing_value": "NEEDS REVIEW",
+    "guide_note": 'RULES values marked source="assumed" are provisional until confirmed by the Design Basis.',
+    "guide_rows": (
+        ("Purpose", "Presentation-only workbook export. No engineering calculations are performed."),
+        ("Data quality", "Missing or blank model values are displayed as NEEDS REVIEW."),
+        ("Engineering rules", 'RULES values marked source="assumed" are provisional until confirmed by the Design Basis.'),
+        ("Review", "Verify all generated schedules against approved project documents before engineering use."),
+    ),
+}
