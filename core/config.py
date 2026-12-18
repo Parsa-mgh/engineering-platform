@@ -41,6 +41,8 @@ class Config:
     ocr_padding_factor: float = 0.5
     ocr_try_otsu_variant: bool = True
     ocr_try_original_fallback: bool = True
+    # Deterministic bounded deskew sweep for padded, upscaled tag crops.
+    ocr_rotation_angles_deg: tuple[int, ...] = tuple(range(-15, 16, 3))
 
     # Free-text region detection and OCR.
     text_aspect_min: float = 1.5
