@@ -145,6 +145,15 @@ jobs:
           sudo apt-get install -y tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0
       - name: Install Python dependencies
         run: python -m pip install numpy opencv-python-headless ezdxf pymupdf pandas openpyxl pytesseract
+      - name: Check existing Pillow availability
+        run: |
+          python - <<'PILCHECK'
+          try:
+              import PIL
+              print(f"Pillow available: {PIL.__version__}")
+          except ImportError:
+              print("Pillow unavailable in the existing measure environment")
+          PILCHECK
       - name: Prepare four calibration samples
         run: |
           mkdir -p samples/generated out/measure docs/calibration/{basic,hard,ibiblio,wikimedia}
@@ -219,7 +228,8 @@ jobs:
                       f"bubble={row['index']} r={row['radius']}px "
                       f"crop_before={row['raw_crop_size'][0]}x{row['raw_crop_size'][1]}px "
                       f"crop_after_padding={row['padded_crop_size'][0]}x{row['padded_crop_size'][1]}px "
-                      f"glyph_height={row['glyph_height_px']}px raw={row['raw_ocr']!r}"
+                      f"glyph_full_crop={row['glyph_height_full_crop_px']}px "
+                      f"glyph_central={row['glyph_height_central_px']}px raw={row['raw_ocr']!r}"
                   )
           print("===== MEASUREMENTS END =====")
           PY
