@@ -10,11 +10,11 @@
 - Tag source: ocr
 - Vector spans: 0
 - With OCR text: 215
-- Parsed tags: 3
+- Parsed tags: 4
 - OCR crop target height (300-DPI reference): 80px
 - OCR PSM: 7
 - OCR padding: 0.50 × native crop height on each side, before DPI-scaled upscale
-- OCR variants: padded grayscale upscaled raw, then Otsu-binarized upscaled; padded native crop verifies conflicting valid parses
+- OCR variants: raw upscaled rotation sweep (-15, -12, -9, -6, -3, 0, 3, 6, 9, 12, 15), then Otsu; padded native crop verifies conflicting valid parses
 
 ### Unparsed strings
 - `C0`
@@ -82,7 +82,6 @@
 - `_`
 - `C3`
 - `C0`
-- `MKO1A`
 - `42`
 - `C3`
 - `L-`
@@ -229,6 +228,12 @@
 - `CV`
 - `YY`
 - `HH`
+
+### Winning rotation angles
+- ST11: 0°
+- MKO14: -12°
+- MKO15: -12°
+- IS00W: 0°
 
 ## Free text
 - Total: 25

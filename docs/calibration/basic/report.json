@@ -27,7 +27,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -47,7 +48,8 @@
           466,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -67,7 +69,8 @@
           466,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -87,7 +90,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -107,7 +111,8 @@
           473,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_-9deg",
+        "rotation_degrees": -9
       },
       {
         "center": [
@@ -127,7 +132,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       }
     ]
   },
@@ -155,7 +161,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -175,7 +182,8 @@
           466,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -195,7 +203,8 @@
           466,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -215,7 +224,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -235,7 +245,8 @@
           473,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_-9deg",
+        "rotation_degrees": -9
       },
       {
         "center": [
@@ -255,7 +266,8 @@
           468,
           214
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       }
     ]
   },

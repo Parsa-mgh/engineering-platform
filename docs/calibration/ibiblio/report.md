@@ -14,7 +14,7 @@
 - OCR crop target height (300-DPI reference): 80px
 - OCR PSM: 7
 - OCR padding: 0.50 × native crop height on each side, before DPI-scaled upscale
-- OCR variants: padded grayscale upscaled raw, then Otsu-binarized upscaled; padded native crop verifies conflicting valid parses
+- OCR variants: raw upscaled rotation sweep (-15, -12, -9, -6, -3, 0, 3, 6, 9, 12, 15), then Otsu; padded native crop verifies conflicting valid parses
 
 ### Unparsed strings
 - None

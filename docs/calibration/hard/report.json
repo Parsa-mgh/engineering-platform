@@ -27,7 +27,8 @@
           200,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       }
     ]
   },
@@ -100,7 +101,8 @@
           180,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -120,7 +122,8 @@
           178,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -140,7 +143,8 @@
           176,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -160,7 +164,8 @@
           182,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -180,7 +185,8 @@
           180,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -200,7 +206,8 @@
           178,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -220,7 +227,8 @@
           180,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -240,7 +248,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -260,7 +269,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -280,7 +290,8 @@
           180,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -300,7 +311,8 @@
           182,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -320,7 +332,8 @@
           182,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -340,7 +353,8 @@
           180,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -360,7 +374,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -380,7 +395,8 @@
           176,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -400,7 +416,8 @@
           189,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -420,7 +437,8 @@
           173,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -440,7 +458,8 @@
           178,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -460,7 +479,8 @@
           178,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -480,7 +500,8 @@
           182,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -500,7 +521,8 @@
           182,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -520,7 +542,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_otsu",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -540,7 +563,8 @@
           173,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -560,7 +584,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_otsu",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -580,7 +605,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -600,7 +626,8 @@
           177,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -620,7 +647,8 @@
           176,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -640,7 +668,8 @@
           178,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -660,7 +689,8 @@
           189,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -680,7 +710,8 @@
           200,
           80
         ],
-        "ocr_variant": "upscaled_otsu"
+        "ocr_variant": "upscaled_otsu",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -700,7 +731,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -720,7 +752,8 @@
           176,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -740,7 +773,8 @@
           200,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -760,7 +794,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -780,7 +815,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -800,7 +836,8 @@
           182,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -820,7 +857,8 @@
           177,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -840,7 +878,8 @@
           177,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -860,7 +899,8 @@
           200,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -880,7 +920,8 @@
           176,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -900,7 +941,8 @@
           173,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -920,7 +962,8 @@
           184,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -940,7 +983,8 @@
           178,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -960,7 +1004,8 @@
           184,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -980,7 +1025,8 @@
           177,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1000,7 +1046,8 @@
           200,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1020,7 +1067,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1040,7 +1088,8 @@
           200,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1060,7 +1109,8 @@
           200,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1080,7 +1130,8 @@
           200,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1100,7 +1151,8 @@
           180,
           80
         ],
-        "ocr_variant": "upscaled_raw"
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1120,7 +1172,8 @@
           184,
           80
         ],
-        "ocr_variant": ""
+        "ocr_variant": "upscaled_raw_rot_+0deg",
+        "rotation_degrees": 0
       },
       {
         "center": [
@@ -1140,7 +1193,8 @@
           180,
           80
         ],
-        "ocr_variant": "original_fallback"
+        "ocr_variant": "original_fallback",
+        "rotation_degrees": 0
       }
     ]
   },
