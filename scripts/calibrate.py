@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -122,7 +123,11 @@ def calibrate(
                    "ocr_input_size": [
                        int(padded_input.shape[1]), int(padded_input.shape[0])
                    ],
-                   "ocr_variant": variant}
+                   "ocr_variant": variant,
+                   "rotation_degrees": (
+                       int(match.group(1)) if (match := re.search(r"_rot_([+-]?\d+)deg$", variant))
+                       else 0 if variant == "upscaled_otsu" else None
+                   )}
             bubble_rows.append(row)
             if parsed:
                 tag_rows.append(row)
@@ -200,10 +205,16 @@ def calibrate(
         f"- OCR crop target height (300-DPI reference): {cfg.ocr_min_crop_height_px:.0f}px",
         f"- OCR PSM: {cfg.ocr_psm}",
         f"- OCR padding: {cfg.ocr_padding_factor:.2f} × native crop height on each side, before DPI-scaled upscale",
-        f"- OCR variants: padded grayscale upscaled raw, then Otsu-binarized upscaled; padded native crop verifies conflicting valid parses", "",
+        f"- OCR variants: raw upscaled rotation sweep {cfg.ocr_rotation_angles_deg}, then Otsu; padded native crop verifies conflicting valid parses", "",
         "### Unparsed strings",
     ]
     md.extend([f"- `{value}`" for value in report["bubbles"]["unparsed_texts"]] or ["- None"])
+    if tag_source == "ocr":
+        md += ["", "### Winning rotation angles"]
+        md.extend(
+            f"- {row['parsed_tag']}: {row['rotation_degrees']}°"
+            for row in tag_rows
+        )
     md += ["", "## Free text", f"- Total: {len(free_text)}",
            f"- Dropped inside bubbles: {len(rejected)}"]
     md.extend(f"- {kind}: {count}" for kind, count in kinds.items())
