@@ -1,6 +1,6 @@
 """FastAPI endpoints wrapping the Scan2CAD core pipeline."""
 from __future__ import annotations
-import json, os, shutil, tempfile
+import json, os, re, shutil, tempfile
 from typing import Any
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -442,3 +442,133 @@ def api_docgraph_impact(doc:str|None=None,depth:int=4,revision_id:str|None=None,
  raise HTTPException(status_code=400,detail="Provide doc or revision_id")
 @app.post("/api/docgraph/validate")
 def api_docgraph_validate(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.validate()
+
+
+# Only document-graph nodes with a concrete renderer sheet can produce this workbook.
+_DELIVERABLE_SHEETS = {
+    "LINE_LIST": "Line List",
+    "EQUIP_LIST": "Equipment List",
+    "INST_INDEX": "Instrument Index",
+    "IO_LIST": "IO List",
+    "CABLE_SCHED": "Cable Schedule",
+    "HOOKUP": "Hook-up",
+    "CE_MATRIX": "Cause & Effect",
+    "ALARM_TRIP": "Alarm & Trip",
+}
+
+
+def _safe_filename_part(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", str(value)).strip("._")
+    return cleaned or "unknown"
+
+
+@app.get("/api/deliverable/workbook")
+def deliverable_workbook(
+    project_id: str,
+    revision_id: str,
+    doc_id: str,
+    user: dict = Depends(require_user),
+):
+    """Build the current renderer workbook from a stored project revision."""
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    revision = store.get_revision(revision_id)
+    if revision is None or revision["project_id"] != project_id:
+        raise HTTPException(status_code=404, detail="Project revision not found")
+
+    graph = docgraph.load_graph()
+    node = next((item for item in graph["nodes"] if item["id"] == doc_id), None)
+    if node is None:
+        raise HTTPException(status_code=404, detail="Document node not found")
+    if doc_id not in _DELIVERABLE_SHEETS:
+        raise HTTPException(status_code=400, detail="No renderer sheet exists for this document")
+
+    from dataclasses import asdict, is_dataclass
+    from datetime import date
+    from core.models.adapters import instrument_from_extracted
+    from core.engineering_rules.signal_inference import infer_signal
+    from core.engineering_rules.cable_calculator import build_cables
+    from core.engineering_rules.hookup_selector import select_hookup
+    from core.engineering_rules.cause_effect_engine import build_cause_effect
+    from core.templates_engine.excel_renderer import render_workbook
+
+    instruments, signals, hookups, decisions = [], [], [], []
+    pdf_path = store.get_pdf_path(revision_id)
+    if pdf_path and os.path.isfile(pdf_path):
+        with tempfile.TemporaryDirectory(prefix="scan2cad_workbook_extract_") as extract_dir:
+            from scan2cad import run as extract_pdf
+            _pages, extracted = extract_pdf(pdf_path, extract_dir)
+        for record in extracted:
+            raw = asdict(record) if is_dataclass(record) else dict(record)
+            try:
+                instrument = instrument_from_extracted(raw)
+            except ValueError:
+                continue
+            instruments.append(instrument)
+            signal, signal_decisions = infer_signal(instrument)
+            signal.parameters["tag"] = instrument.tag
+            signals.append(signal)
+            decisions.extend(signal_decisions)
+            hookup, hookup_decisions = select_hookup(instrument)
+            hookups.append(hookup)
+            decisions.extend(hookup_decisions)
+
+    cables, cable_decisions = build_cables(signals)
+    decisions.extend(cable_decisions)
+    cause_effect, ce_decisions = build_cause_effect(instruments, signals)
+    decisions.extend(ce_decisions)
+
+    model = {
+        "metadata": {
+            "PROJECT": revision["project_name"],
+            "REV": revision["rev"],
+            "DATE": date.today().isoformat(),
+            "DOCUMENT": node.get("title") or doc_id,
+            "DOCUMENT_CODE": node.get("code") or doc_id,
+        },
+        "instruments": instruments,
+        "signals": signals,
+        "cables": cables,
+        "hookups": hookups,
+        "cause_effect": cause_effect,
+        "docgraph": graph,
+        "lines": [],
+        "equipment": [],
+        "decisions": decisions,
+        "revisions": [
+            {
+                "revision_id": item["id"],
+                "revision": item["rev"],
+                "status": item["status"],
+                "created_at": item["created_at"],
+                "author": item.get("decided_by_email") or item.get("decided_by"),
+                "summary": item.get("compared_to_rev") or "",
+            }
+            for item in store.list_revisions(project_id)
+        ],
+    }
+    # Empty source collections are represented as review rows, never as fabricated values.
+    for key in ("instruments", "signals", "cables", "hookups", "lines", "equipment", "decisions"):
+        if not model[key]:
+            model[key] = [{}]
+    if not cause_effect.rows:
+        model["cause_effect"] = {"rows": [{}]}
+
+    temp_dir = tempfile.mkdtemp(prefix="scan2cad_workbook_")
+    output_path = os.path.join(temp_dir, "deliverable.xlsx")
+    try:
+        render_workbook(model, output_path)
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
+
+    project_part = _safe_filename_part(revision["project_name"])
+    code_part = _safe_filename_part(node.get("code") or doc_id)
+    revision_part = _safe_filename_part(revision["rev"])
+    filename = f"{project_part}_{code_part}_r{revision_part}.xlsx"
+    return FileResponse(
+        output_path,
+        media_type=XLSX_CONTENT_TYPE,
+        filename=filename,
+        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
+    )

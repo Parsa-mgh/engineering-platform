@@ -167,3 +167,39 @@ export function createProjectBaseline(projectId: string, file: File, rev: string
     { method: "POST", body: form },
   );
 }
+
+
+export async function downloadWorkbook(projectId: string, revisionId: string, docId: string): Promise<void> {
+  const params = new URLSearchParams({
+    project_id: projectId,
+    revision_id: revisionId,
+    doc_id: docId,
+  });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl("/api/deliverable/workbook?" + params.toString()), {
+      headers: authHeaders(), cache: "no-store",
+    });
+  } catch {
+    throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید.");
+  }
+  if (!response.ok) {
+    let message = `ساخت فایل اکسل ناموفق بود (HTTP ${response.status})`;
+    try {
+      const body = await response.json();
+      if (typeof body.detail === "string") message = body.detail;
+    } catch { /* Keep HTTP status message. */ }
+    throw new ApiError(message, response.status);
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") || "";
+  const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] || "engineering_deliverable.xlsx";
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}

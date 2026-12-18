@@ -11,7 +11,6 @@ from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Font, PatternFill
 
 from core.config import RENDER
-from core.template import fill_template
 
 
 _PLACEHOLDER = re.compile(r"\{\{([A-Za-z0-9_]+)\}\}")
@@ -123,6 +122,43 @@ def _write_sheet(workbook: Workbook, sheet_name: str, rows: list[dict]) -> None:
         worksheet.column_dimensions[worksheet.cell(RENDER["header_row"], index).column_letter].width = width
 
 
+def _fill_legacy_template(template_path: str, out_path: str, context: dict, rows: list[dict]) -> None:
+    """Apply the original core.template placeholder and TAG_ROWS contract."""
+    workbook = load_workbook(template_path, data_only=False)
+    try:
+        for worksheet in workbook.worksheets:
+            tag_marker = None
+            for row in worksheet.iter_rows():
+                for cell in row:
+                    if isinstance(cell, MergedCell) or not isinstance(cell.value, str):
+                        continue
+                    if "{{TAG_ROWS}}" in cell.value:
+                        if tag_marker is None:
+                            tag_marker = cell
+                        cell.value = cell.value.replace("{{TAG_ROWS}}", "")
+                        if not cell.value.strip():
+                            cell.value = None
+                        continue
+                    cell.value = _PLACEHOLDER.sub(
+                        lambda match: str(context[match.group(1)])
+                        if match.group(1) in context else match.group(0),
+                        cell.value,
+                    )
+            if tag_marker is not None and rows:
+                columns = list(rows[0].keys())
+                for row_offset, record in enumerate(rows):
+                    for column_offset, key in enumerate(columns):
+                        target = worksheet.cell(
+                            row=tag_marker.row + row_offset,
+                            column=tag_marker.column + column_offset,
+                        )
+                        if not isinstance(target, MergedCell):
+                            target.value = record.get(key)
+        workbook.save(out_path)
+    finally:
+        workbook.close()
+
+
 def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str:
     context = {}
     for key, value in model.items():
@@ -131,7 +167,7 @@ def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str
     metadata = _plain(model.get("metadata") or {})
     if isinstance(metadata, dict):
         context.update({str(key).upper(): value for key, value in metadata.items()})
-    fill_template(template_path, out_path, context, rows=_records(model.get("instruments")))
+    _fill_legacy_template(template_path, out_path, context, _records(model.get("instruments")))
     workbook = load_workbook(out_path)
     try:
         for worksheet in workbook.worksheets:
@@ -145,7 +181,11 @@ def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str
                         markers.append((cell, match.group(1)))
                         continue
                     def replace(match):
-                        return str(context.get(match.group(1), RENDER["missing_value"]))
+                        if match.group(1) in context:
+                            return str(context[match.group(1)])
+                        if model.get("_preserve_unknown_placeholders"):
+                            return match.group(0)
+                        return str(RENDER["missing_value"])
                     cell.value = _PLACEHOLDER.sub(replace, cell.value)
             for marker, token in markers:
                 source_key = token[:-5].lower()

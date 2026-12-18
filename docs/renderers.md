@@ -82,3 +82,34 @@ The Guide sheet explicitly identifies all four tables currently marked
 
 Their values are provisional. Workbook outputs based on these tables are **not
 an execution basis** until the Design Basis confirms them.
+
+
+## API workbook endpoint
+
+`GET /api/deliverable/workbook?project_id={project_id}&revision_id={revision_id}&doc_id={doc_id}`
+
+The endpoint requires the same Bearer-token or API-key authentication as the
+other protected API routes and applies the document-graph rate limit. The
+project must belong to the authenticated user, and the revision must belong
+to that project. Unknown projects, revisions, or document nodes return `404`.
+A document without a mapped renderer sheet returns `400`.
+
+The endpoint extracts available instrument tags from the stored revision PDF,
+adapts them through the existing model adapters, gathers the existing
+signal/cable/hook-up/Cause & Effect outputs and decisions, and includes the
+stored revision history and document graph. Missing source data is not
+fabricated: the renderer writes `NEEDS REVIEW` cells. The workbook is generated
+in a system temporary directory and removed after the response is streamed;
+no generated workbook is written into the repository.
+
+The response content type is
+`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
+The download filename convention is
+`<project>_<doc_code>_r<revision>.xlsx`, with unsafe filename characters
+replaced by underscores.
+
+Currently mapped document IDs are `LINE_LIST`, `EQUIP_LIST`, `INST_INDEX`,
+`IO_LIST`, `CABLE_SCHED`, `HOOKUP`, `CE_MATRIX`, and `ALARM_TRIP`. The
+endpoint returns the renderer's complete workbook, including all available
+sheets; `doc_id` validates the requested document and supplies its document
+metadata for the deliverable cover.
