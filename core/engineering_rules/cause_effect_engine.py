@@ -32,7 +32,8 @@ def _subsystem(instrument: Instrument, signal: Signal | None, rules: dict) -> st
     if signal and signal.subsystem.strip():
         return signal.subsystem.strip().upper()
     tag = instrument.tag.strip().upper()
-    if tag.startswith(("ESD-", "ESD_", "SIS-", "SIS_")):
+    segments = set(tag.replace("_", "-").split("-"))
+    if segments.intersection({"ESD", "SIS"}):
         return "ESD/SIS"
     return ""
 
