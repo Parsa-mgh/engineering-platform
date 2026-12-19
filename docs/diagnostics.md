@@ -129,3 +129,28 @@ The six selected hard-tag crops are additionally written as
 `hard_PT-1001.png`, `hard_FT-2005.png`, `hard_LSHH-401.png`,
 `hard_FCV-120.png`, `hard_TT-3002.png`, and `hard_PDT-900.png` under
 the external `--out` directory. Existing per-candidate crop files remain.
+
+
+## Phase 18: trustworthy mapping and DPI-qualified baseline
+
+The hard fixture generator now produces the same six-tag artwork at 150 DPI
+and 340 DPI. The existing `hard_150dpi.pdf` fixture remains unchanged.
+The 150-DPI fixture is below the configured 340-DPI input floor and is kept
+intentionally as a negative test. Its low-resolution OCR recall is expected
+to be poor and must not be treated as a regression. **Read baseline recall
+from the 340-DPI fixture**, which meets the configured minimum.
+
+The diagnostic maps each expected tag to the nearest detected bubble centre
+relative to the fixture's known six tag centres, scaled from the generator's
+150-DPI coordinate system. The mapping tolerance is 1.5 times the designed
+28-pixel bubble radius at the requested DPI. If multiple expected tags
+independently select the same nearest candidate, the mapping is reported as a
+conflict and all tags in that conflict are counted unmatched. A candidate is
+never assigned to more than one tag. Tags with no candidate inside tolerance
+are explicitly marked `no_candidate_within_tolerance`.
+
+The summary's `MAPPING` line reports assigned tags, unique candidate count,
+and unmatched tags. `BINDING` lines show the candidate index for each tag.
+`RECALL` counts only one-to-one assignments whose parsed tag exactly matches
+the expected tag. CI prints separate sections for the 150-DPI negative test
+and the 340-DPI valid-resolution baseline.

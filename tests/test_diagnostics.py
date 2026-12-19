@@ -102,18 +102,19 @@ def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
 def test_duplicate_ocr_text_summary_groups_synthetic_hard_tag_pair():
     result = {
         "candidate_count": 2,
+        "dpi": 150,
         "radius_bucket_counts": {"11-15px": 2},
         "upscale": {"scaled_target_height_px": 40.0},
         "candidates": [
             {
-                "candidate_index": 1, "radius_px": 11, "glyph_height_px": 8,
+                "candidate_index": 1, "center": [260, 420], "radius_px": 11, "glyph_height_px": 8,
                 "effective_height_px": 40.0, "ocr_text": "same-text",
                 "raw_ocr_text": "same-text", "parsed_tag": "PT-1001",
                 "rejection_reason": None, "crop_center_offset_px": 0.0,
                 "crop_clipped": False,
             },
             {
-                "candidate_index": 2, "radius_px": 12, "glyph_height_px": 8,
+                "candidate_index": 2, "center": [302, 420], "radius_px": 12, "glyph_height_px": 8,
                 "effective_height_px": 40.0, "ocr_text": "same-text",
                 "raw_ocr_text": "same-text", "parsed_tag": "FT-2005",
                 "rejection_reason": None, "crop_center_offset_px": 1.5,
@@ -145,10 +146,11 @@ def test_no_calibration_flag_is_accepted(monkeypatch, tmp_path):
 def test_format_summary_returns_compact_plain_text():
     report = {
         "candidate_count": 1,
+        "dpi": 150,
         "radius_bucket_counts": {"6-10px": 1},
         "upscale": {"scaled_target_height_px": 40.0},
         "candidates": [{
-            "candidate_index": 1, "radius_px": 8, "glyph_height_px": 4,
+            "candidate_index": 1, "center": [260, 420], "radius_px": 8, "glyph_height_px": 4,
             "effective_height_px": 8.0, "ocr_text": "PT-1001",
             "parsed_tag": "PT-1001", "rejection_reason": None,
         }],

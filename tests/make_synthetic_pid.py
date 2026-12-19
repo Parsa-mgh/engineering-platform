@@ -88,15 +88,17 @@ def make_pid(path: str, tags: list[str], revision: str = "A") -> str:
 
 
 
-def make_hard_pid(path: str, tags: list[str] | None = None) -> str:
-    """Create a deliberately difficult 150-DPI P&ID raster PDF fixture.
+def make_hard_pid(path: str, tags: list[str] | None = None, dpi: int = 150) -> str:
+    """Create the hard-baseline P&ID at 150, 300, or 340 DPI.
 
     It includes rotated labels, dashed signal lines, two overlapping bubbles,
     small 2-inch pipe-size text, and a dense process/instrument arrangement.
     """
     tags = tags or ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
-    dpi = 150
-    width, height = round(297 / 25.4 * dpi), round(210 / 25.4 * dpi)
+    if dpi not in (150, 300, 340):
+        raise ValueError("Hard baseline supports 150, 300, or 340 DPI")
+    base_dpi = 150
+    width, height = round(297 / 25.4 * base_dpi), round(210 / 25.4 * base_dpi)
     canvas = np.full((height, width, 3), 255, dtype=np.uint8)
 
     # Main equipment and process piping.
@@ -150,6 +152,12 @@ def make_hard_pid(path: str, tags: list[str] | None = None) -> str:
 
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if dpi != base_dpi:
+        scale = dpi / base_dpi
+        canvas = cv2.resize(
+            canvas, (round(width * scale), round(height * scale)),
+            interpolation=cv2.INTER_CUBIC,
+        )
     page_width, page_height = 297 / 25.4 * 72, 210 / 25.4 * 72
     doc = fitz.open()
     page = doc.new_page(width=page_width, height=page_height)

@@ -365,7 +365,7 @@ def build_console_summary(
     lines.append("Expected hard-baseline tags:")
     for item in tag_results:
         if item["candidate"] is None:
-            details = "no candidate"
+            details = item.get("first_rejected_by") or "no_candidate_within_tolerance"
         else:
             details = (
                 f"r={item['radius_px']}px glyph={item['glyph_height_px']}px "
@@ -388,7 +388,8 @@ def build_console_summary(
     duplicate_groups = {}
     for item in tag_results:
         raw = str(item.get("raw_ocr_text", ""))
-        duplicate_groups.setdefault(raw, []).append(item["tag"])
+        if raw:
+            duplicate_groups.setdefault(raw, []).append(item["tag"])
     for raw, tags in duplicate_groups.items():
         if len(tags) > 1:
             lines.append(f"DUPLICATE_OCR_TEXT: {raw} <- {', '.join(tags)}")

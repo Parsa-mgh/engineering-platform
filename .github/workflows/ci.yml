@@ -44,13 +44,17 @@ jobs:
         run: |
           python - <<'PY'
           from tests.make_synthetic_pid import make_hard_pid
-          make_hard_pid("samples/generated/hard_150dpi.pdf")
+          make_hard_pid("samples/generated/hard_150dpi.pdf", dpi=150)
+          make_hard_pid("samples/generated/hard_340dpi.pdf", dpi=340)
           PY
-      - name: Run hard-baseline diagnostics
+      - name: Run hard-baseline diagnostics at both resolutions
         env:
           PYTHONUNBUFFERED: "1"
         run: |
-          python scripts/diagnose_hard.py --no-calibration --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics"
+          echo "===== HARD BASELINE @150dpi (below floor) ====="
+          python scripts/diagnose_hard.py --no-calibration --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics/150dpi"
+          echo "===== HARD BASELINE @340dpi (configured minimum) ====="
+          python scripts/diagnose_hard.py --no-calibration --input samples/generated/hard_340dpi.pdf --dpi 340 --out "$RUNNER_TEMP/hard-bubble-diagnostics/340dpi"
       - name: Upload hard-baseline bubble diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -93,7 +97,8 @@ jobs:
           from tests.make_synthetic_pid import make_pid, make_hard_pid
           tags = ["PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"]
           make_pid("samples/generated/basic.pdf", tags, revision="A")
-          make_hard_pid("samples/generated/hard_150dpi.pdf", tags)
+          make_hard_pid("samples/generated/hard_150dpi.pdf", tags, dpi=150)
+          make_hard_pid("samples/generated/hard_340dpi.pdf", tags, dpi=340)
           PY
           printf '%s\n' '{"expected_tags":["PT-1001","FT-2005","LSHH-401","FCV-120","TT-3002","PDT-900"]}' > samples/generated/basic_truth.json
           if curl -fL --retry 1 --connect-timeout 5 --max-time 20 -o samples/realistic_diagrams.pdf https://www.ibiblio.org/kuphaldt/socratic/sinst/output/realistic_diagrams.pdf; then
