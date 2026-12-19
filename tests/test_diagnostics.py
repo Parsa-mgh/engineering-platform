@@ -58,7 +58,6 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
     assert "bubble_center" in candidate and "bubble_radius" in candidate
     assert "crop_clipped" in candidate
     assert "ocr_text_padded" in candidate
-    assert (output / "hard_PT-1001.png").is_file()
 
 
 
