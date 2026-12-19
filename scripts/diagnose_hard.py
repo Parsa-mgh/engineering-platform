@@ -290,6 +290,68 @@ def diagnose_image(
         variants.append(("inverted_polarity", str(inverted)))
         for name, value in variants:
             experiments.append({"tag":tag,"dpi":dpi,"variant":name,"text":str(value),"empty":not bool(str(value).strip())})
+    # Diagnostic-only measurements of crop geometry, OCR stages and Hough radii.
+    window_measurements, stage_measurements, wider_measurements = [], [], []
+    for tag_index, tag in enumerate(HARD_BASELINE_TAGS):
+        candidate = tag_to_candidate.get(tag)
+        if candidate is not None:
+            cx, cy = candidate["center"]; radius = candidate["radius_px"]
+        else:
+            bx, by = HARD_BASELINE_CENTERS_150DPI[tag_index]
+            scale = dpi / HARD_BASELINE_REFERENCE_DPI
+            cx, cy, radius = int(round(bx*scale)), int(round(by*scale)), max(1,int(round(28*scale)))
+        half_w = int(radius * run_cfg.ocr_window_w_factor / 2)
+        half_h = int(radius * run_cfg.ocr_window_h_factor / 2)
+        x0, x1 = max(0,cx-half_w), min(width,cx+half_w)
+        y0, y1 = max(0,cy-half_h), min(height,cy+half_h)
+        tag_crop = gray[y0:y1,x0:x1]
+        ch, cw = tag_crop.shape[:2] if tag_crop.size else (0,0)
+        ys, xs = np.where(tag_crop < 127.5) if tag_crop.size else (np.array([],dtype=int),np.array([],dtype=int))
+        if xs.size:
+            ix0, iy0, ix1, iy1 = int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)
+            touches = (["left"] if ix0==0 else []) + (["right"] if ix1==cw else []) + (["top"] if iy0==0 else []) + (["bottom"] if iy1==ch else [])
+            ink_w, ink_h, ink_bbox = ix1-ix0, iy1-iy0, [ix0,iy0,ix1,iy1]
+        else: ink_w, ink_h, ink_bbox, touches = 0,0,None,[]
+        window_measurements.append({"tag":tag,"dpi":dpi,"ink_bbox":ink_bbox,"ink_touches_border":touches,
+            "window_size":[cw,ch],"ink_size":[ink_w,ink_h],"ink_width_ratio":float(ink_w/cw) if cw else 0.0,
+            "window_over_radius":float(cw/(2*radius)) if radius else 0.0})
+        if ocr is not None and tag_crop.size and callable(getattr(ocr,"read",None)):
+            raw_text, _ = ocr.read(tag_crop,add_padding=False)
+            stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"raw","text":str(raw_text),"empty":not bool(str(raw_text).strip())})
+            variants, _factor = ocr.prepare_tag_crop(tag_crop)
+            upscaled = next((im for name,im in variants if name=="upscaled_raw"),tag_crop)
+            up_text, _ = ocr.read(upscaled,add_padding=False)
+            stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"after_upscale","text":str(up_text),"empty":not bool(str(up_text).strip())})
+            best_text,best_score,best_angle = str(up_text),0.0,0
+            first_parse = None
+            for angle in run_cfg.ocr_rotation_angles_deg:
+                rotated = upscaled if angle==0 else ocr._rotate_upscaled(upscaled,angle)
+                value, score = ocr.read(rotated,add_padding=False)
+                if value and (not best_text or len(value)>len(best_text)): best_text,best_score,best_angle=str(value),float(score),angle
+                if parse_tag(str(value)) is not None: first_parse=(str(value),float(score),angle); break
+            if first_parse is not None: best_text,best_score,best_angle=first_parse
+            stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"after_rotation_best","text":best_text,"empty":not bool(best_text.strip()),"chosen_angle_deg":best_angle,"score":best_score})
+            otsu = next((im for name,im in variants if name=="upscaled_otsu"),None)
+            if otsu is not None:
+                value,score=ocr.read(otsu,add_padding=False)
+                stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"after_binarise","text":str(value),"empty":not bool(str(value).strip()),"score":float(score)})
+        wider_mult = 1.0 + 2.0*float(run_cfg.ocr_padding_factor)
+        wider_half_w = int(round(half_w*wider_mult))
+        wider_crop = gray[y0:y1,max(0,cx-wider_half_w):min(width,cx+wider_half_w)]
+        wider_text = ocr.read_tag(wider_crop)[0] if ocr is not None and wider_crop.size else ""
+        wider_measurements.append({"tag":tag,"dpi":dpi,"multiplier":wider_mult,"text":str(wider_text),"empty":not bool(str(wider_text).strip())})
+    blur = cv2.GaussianBlur(binary,(5,5),run_cfg.hough_blur_sigma)
+    raw_hough = cv2.HoughCircles(blur,cv2.HOUGH_GRADIENT,dp=run_cfg.hough_dp,
+        minDist=int(scaled(run_cfg,run_cfg.hough_min_dist)),param1=run_cfg.hough_param1,
+        param2=int(scaled(run_cfg,run_cfg.hough_param2)),minRadius=1,maxRadius=max(binary.shape[:2]))
+    raw_radii = np.round(raw_hough[0][:,2]).astype(int).tolist() if raw_hough is not None else []
+    min_r,max_r=int(scaled(run_cfg,run_cfg.bubble_r_min)),int(scaled(run_cfg,run_cfg.bubble_r_max))
+    radius_counts={"below_min_radius":sum(r<min_r for r in raw_radii),"above_max_radius":sum(r>max_r for r in raw_radii),"within_radius_range":sum(min_r<=r<=max_r for r in raw_radii)}
+    radius_distribution=dict(sorted(Counter(_radius_bucket(r) for r in raw_radii).items()))
+    result["window_measurements"]=window_measurements; result["stage_measurements"]=stage_measurements
+    result["wider_window_experiments"]=wider_measurements
+    result["detector_breakdown"]={"unbounded_hough_circle_count":len(raw_radii),"configured_detector_count":len(bubbles),
+        "radius_filter_counts":radius_counts,"radius_distribution_before_filtering":radius_distribution,"configured_radius_range_px":[min_r,max_r]}
     result["ocr_variant_experiments"] = experiments
     summary = build_console_summary(result)
     for row in rows:
@@ -510,6 +572,19 @@ def build_console_summary(
         lines.append(
             f"TAG: raw_ocr_text={raw!r} upscale={factor:.2f}x reason={reason}"
         )
+    detector=result.get("detector_breakdown",{})
+    if detector:
+        counts=detector["radius_filter_counts"]
+        lines.append(f"DETECTOR: unbounded_hough={detector['unbounded_hough_circle_count']} configured_detect_bubbles={detector['configured_detector_count']} rejected_below={counts['below_min_radius']} rejected_above={counts['above_max_radius']} within_radius={counts['within_radius_range']}")
+        lines.append("DETECTOR_RADIUS_DISTRIBUTION: "+", ".join(f"{k}={v}" for k,v in detector["radius_distribution_before_filtering"].items()))
+    for item in result.get("window_measurements",[]):
+        ink=item["ink_size"]; edges=",".join(item["ink_touches_border"]) or "none"
+        lines.append(f"WINDOW: {item['tag']} {item['dpi']} window={item['window_size'][0]}x{item['window_size'][1]} ink={ink[0]}x{ink[1]} touches={edges} ratio={item['ink_width_ratio']:.3f} window_over_radius={item['window_over_radius']:.3f}")
+    for item in result.get("stage_measurements",[]):
+        lines.append(f"STAGE: {item['tag']} {item['dpi']} stage={item['stage']} text={item['text']!r} empty={item['empty']}")
+        if item["stage"]=="after_rotation_best": lines.append(f"ROTATION: {item['tag']} {item['dpi']} chosen_angle={item['chosen_angle_deg']}deg score={item['score']:.4f}")
+    for item in result.get("wider_window_experiments",[]):
+        lines.append(f"WIDER: {item['tag']} {item['dpi']} mult={item['multiplier']:.3f} text={item['text']!r} empty={item['empty']}")
     for exp in result.get("ocr_variant_experiments", []):
         lines.append(f"OCR_VARIANT: {exp['tag']} {exp['dpi']} variant={exp['variant']} text={exp['text']!r} empty={exp['empty']}")
     sections["lines"] = lines

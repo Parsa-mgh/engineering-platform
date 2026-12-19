@@ -175,3 +175,30 @@ The diagnostic-only `OCR_VARIANT` lines compare the current pipeline result,
 a raw source crop, and inverted polarity. These extra reads never affect tag
 selection. The rejection breakdown counts each candidate's first rejection
 reason, quantifying detector/OCR losses without threshold changes.
+
+## Phase 20: crop-window extent and OCR stage measurements
+
+WINDOW compares each expected tag's actual crop window with dark-pixel ink
+bounds. ink_bbox uses crop-relative half-open coordinates. touches=left or
+touches=right means dark pixels reach a horizontal crop edge and is direct
+evidence consistent with a narrow window. The ink mask also includes bubble
+outlines and nearby drawing marks, so inspect the saved crop before concluding
+that a character was clipped.
+
+STAGE reports OCR after the raw crop, after the first upscaled raw variant,
+after the configured rotation sweep, and after Otsu binarisation when enabled.
+ROTATION gives the selected angle and OCR confidence score. These are
+measurement-only reads and do not alter read_tag selection or pipeline settings.
+
+WIDER keeps the bubble centre and crop height fixed while expanding width by
+1 + 2 * ocr_padding_factor. With the current 0.5 per-side padding factor this
+is 2.0x. Improvement supports H1; no improvement weakens it. The production
+window remains unchanged.
+
+DETECTOR reports a separate Hough pass with radius bounds opened up, counts
+circles below, within and above the configured radius range, and prints the
+pre-filter radius distribution alongside the normal configured detector
+count. This quantifies radius-range rejection without changing detector
+settings. H2 is supported when raw OCR survives but a later preprocessing
+stage becomes empty or materially worse. Neither hypothesis is accepted from
+one metric alone.
