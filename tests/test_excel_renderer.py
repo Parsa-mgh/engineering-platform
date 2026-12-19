@@ -117,6 +117,16 @@ def test_sheets_subset_renders_only_selected_sheets(tmp_path):
         workbook.close()
 
 
+def test_doc_id_selects_configured_sheets_when_sheets_is_none(tmp_path):
+    output = tmp_path / "hookup.xlsx"
+    render_workbook(_fake_model(), str(output), doc_id="HOOKUP")
+    workbook = load_workbook(output, data_only=False)
+    try:
+        assert workbook.sheetnames == ["Hook-up"]
+    finally:
+        workbook.close()
+
+
 def test_template_mode_uses_existing_placeholder_convention(tmp_path):
     from core.template import build_default_template
 

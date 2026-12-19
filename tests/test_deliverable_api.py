@@ -11,6 +11,7 @@ from core import store
 
 
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DXF_TYPE = "application/dxf"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -89,3 +90,40 @@ def test_workbook_endpoint_streams_xlsx_and_leaves_no_repo_file(tmp_path, monkey
     assert history.json()[0]["id"] == stored[0]["id"]
     assert history.json()[0]["filename"] == "Unit_100_IN-001_rA.xlsx"
     assert len(store.list_revisions(project_id)) == len(revisions_before)
+
+
+def test_drawing_endpoint_records_dxf_and_record_false_does_not_add_row(tmp_path, monkeypatch):
+    import scan2cad
+    import ezdxf
+    monkeypatch.setattr(scan2cad, "run", lambda *args, **kwargs: ([], []))
+    before = set(ROOT.rglob("*.dxf"))
+    with _client(tmp_path, monkeypatch) as client:
+        project_id, revision_id = _project_with_revision(client, tmp_path)
+        params = {"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP"}
+        response = client.get("/api/deliverable/drawing", params=params)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith(DXF_TYPE)
+        assert b"SECTION" in response.content[:100]
+        assert 'filename="Unit_100_HOOKUP_rA.dxf"' in response.headers["content-disposition"]
+        drawing_path = tmp_path / "response.dxf"
+        drawing_path.write_bytes(response.content)
+        drawing = ezdxf.readfile(drawing_path)
+        assert "ANNOTATIONS" in {layer.dxf.name for layer in drawing.layers}
+        rows = store.list_generated_documents(project_id, "HOOKUP")
+        assert len(rows) == 1 and rows[0]["filename"].endswith(".dxf")
+        no_record = client.get("/api/deliverable/drawing", params={**params, "record": "false"})
+        assert no_record.status_code == 200
+        assert len(store.list_generated_documents(project_id, "HOOKUP")) == 1
+        assert len(store.list_revisions(project_id)) == 1
+    assert set(ROOT.rglob("*.dxf")) == before
+
+
+def test_workbook_record_false_skips_history(tmp_path, monkeypatch):
+    import scan2cad
+    monkeypatch.setattr(scan2cad, "run", lambda *args, **kwargs: ([], []))
+    with _client(tmp_path, monkeypatch) as client:
+        project_id, revision_id = _project_with_revision(client, tmp_path)
+        response = client.get("/api/deliverable/workbook", params={
+            "project_id": project_id, "revision_id": revision_id, "doc_id": "INST_INDEX", "record": "false"})
+        assert response.status_code == 200
+        assert store.list_generated_documents(project_id, "INST_INDEX") == []

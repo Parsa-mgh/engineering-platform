@@ -455,6 +455,7 @@ def deliverable_workbook(
     project_id: str,
     revision_id: str,
     doc_id: str,
+    record: bool = True,
     user: dict = Depends(require_user),
 ):
     """Build the current renderer workbook from a stored project revision."""
@@ -545,7 +546,7 @@ def deliverable_workbook(
     temp_dir = tempfile.mkdtemp(prefix="scan2cad_workbook_")
     output_path = os.path.join(temp_dir, "deliverable.xlsx")
     try:
-        render_workbook(model, output_path, sheets=RENDER["doc_sheets"][doc_id])
+        render_workbook(model, output_path, doc_id=doc_id)
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise
@@ -554,25 +555,97 @@ def deliverable_workbook(
     code_part = _safe_filename_part(node.get("code") or doc_id)
     revision_part = _safe_filename_part(revision["rev"])
     filename = f"{project_part}_{code_part}_r{revision_part}.xlsx"
-    from core.config import rule_set_version
-    try:
-        store.add_generated_document(
-            project_id=project_id,
-            revision_id=revision_id,
-            doc_id=doc_id,
-            filename=filename,
-            rule_set_version=rule_set_version(),
-            created_by=user["user_id"],
-        )
-    except Exception:
-        shutil.rmtree(temp_dir, ignore_errors=True)
-        raise
+    if record:
+        from core.config import rule_set_version
+        try:
+            store.add_generated_document(
+                project_id=project_id,
+                revision_id=revision_id,
+                doc_id=doc_id,
+                filename=filename,
+                rule_set_version=rule_set_version(),
+                created_by=user["user_id"],
+            )
+        except Exception:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            raise
     return FileResponse(
         output_path,
         media_type=XLSX_CONTENT_TYPE,
         filename=filename,
         background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True),
     )
+
+
+
+@app.get("/api/deliverable/capabilities")
+def deliverable_capabilities(user: dict = Depends(require_user)):
+    _docgraph_limit(user)
+    return {"doc_sheets": RENDER["doc_sheets"], "doc_drawings": RENDER["doc_drawings"]}
+
+
+@app.get("/api/deliverable/drawing")
+def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: bool = True,
+                        user: dict = Depends(require_user)):
+    """Render and stream a configured hook-up or loop DXF."""
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    revision = store.get_revision(revision_id)
+    if revision is None or revision["project_id"] != project_id:
+        raise HTTPException(status_code=404, detail="Project revision not found")
+    graph = docgraph.load_graph()
+    node = next((item for item in graph["nodes"] if item["id"] == doc_id), None)
+    if node is None:
+        raise HTTPException(status_code=404, detail="Document node not found")
+    drawing_type = RENDER["doc_drawings"].get(doc_id)
+    if drawing_type not in {"hookup", "loop"}:
+        raise HTTPException(status_code=400, detail="No drawing renderer exists for this document")
+    from dataclasses import asdict, is_dataclass
+    from core.models.adapters import instrument_from_extracted
+    from core.engineering_rules.signal_inference import infer_signal
+    from core.engineering_rules.cable_calculator import build_cables
+    from core.engineering_rules.hookup_selector import select_hookup
+    from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf
+    instruments, signals, hookups = [], [], []
+    pdf_path = store.get_pdf_path(revision_id)
+    if pdf_path and os.path.isfile(pdf_path):
+        with tempfile.TemporaryDirectory(prefix="scan2cad_drawing_extract_") as extract_dir:
+            from scan2cad import run as extract_pdf
+            _pages, extracted = extract_pdf(pdf_path, extract_dir)
+        for item in extracted:
+            raw = asdict(item) if is_dataclass(item) else dict(item)
+            try:
+                instrument = instrument_from_extracted(raw)
+            except ValueError:
+                continue
+            instruments.append(instrument)
+            signal, _ = infer_signal(instrument)
+            signal.parameters["tag"] = instrument.tag
+            signals.append(signal)
+            hookup, _ = select_hookup(instrument)
+            hookups.append(hookup)
+    cables, _ = build_cables(signals)
+    temp_dir = tempfile.mkdtemp(prefix="scan2cad_drawing_")
+    output_path = os.path.join(temp_dir, "deliverable.dxf")
+    try:
+        if drawing_type == "hookup":
+            render_hookup_dxf(hookups or [{}], output_path)
+        else:
+            render_loop_dxf(instruments or [{}], signals, cables, output_path)
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
+    filename = f"{_safe_filename_part(revision['project_name'])}_{_safe_filename_part(doc_id)}_r{_safe_filename_part(revision['rev'])}.dxf"
+    if record:
+        from core.config import rule_set_version
+        try:
+            store.add_generated_document(project_id, revision_id, doc_id, filename,
+                                         rule_set_version(), user["user_id"])
+        except Exception:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            raise
+    return FileResponse(output_path, media_type="application/dxf", filename=filename,
+                         background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True))
 
 
 @app.get("/api/deliverable/history")

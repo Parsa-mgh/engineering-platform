@@ -208,9 +208,15 @@ def render_workbook(
     out_path: str,
     template_path: str | None = None,
     sheets: list[str] | tuple[str, ...] | None = None,
+    doc_id: str | None = None,
 ) -> str:
-    """Render supplied model values, optionally limiting output to named sheets."""
-    selected_sheets = list(RENDER["sheet_names"] if sheets is None else sheets)
+    """Render supplied model values, optionally selecting sheets by document ID."""
+    if sheets is None and doc_id is not None:
+        if doc_id not in RENDER["doc_sheets"]:
+            raise ValueError(f"No renderer sheet mapping exists for document: {doc_id}")
+        selected_sheets = list(RENDER["doc_sheets"][doc_id])
+    else:
+        selected_sheets = list(RENDER["sheet_names"] if sheets is None else sheets)
     if not selected_sheets:
         raise ValueError("At least one worksheet must be selected")
     if len(selected_sheets) != len(set(selected_sheets)):
@@ -218,7 +224,7 @@ def render_workbook(
     unknown = [name for name in selected_sheets if name not in RENDER["sheet_names"]]
     if unknown:
         raise ValueError(f"Unknown renderer worksheet(s): {', '.join(unknown)}")
-    if template_path is not None and sheets is None:
+    if template_path is not None and sheets is None and doc_id is None:
         return _fill_custom_template(model, template_path, out_path)
     if template_path is not None:
         _fill_custom_template(model, template_path, out_path)

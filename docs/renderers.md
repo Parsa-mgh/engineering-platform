@@ -109,11 +109,11 @@ The download filename convention is
 `<project>_<doc_code>_r<revision>.xlsx`, with unsafe filename characters
 replaced by underscores.
 
-Currently mapped document IDs are `LINE_LIST`, `EQUIP_LIST`, `INST_INDEX`,
-`IO_LIST`, `CABLE_SCHED`, `HOOKUP`, `CE_MATRIX`, and `ALARM_TRIP`. The
-endpoint returns the renderer's complete workbook, including all available
-sheets; `doc_id` validates the requested document and supplies its document
-metadata for the deliverable cover.
+The `RENDER["doc_sheets"]` mapping in `core/config.py` selects the worksheet(s)
+for each supported document ID. `render_workbook(..., doc_id=...)` uses this
+mapping when `sheets=None`; an explicit `sheets` argument takes precedence.
+The workbook API therefore returns only the worksheet(s) configured for the
+requested document.
 
 
 ## Generated deliverable API and audit history
@@ -178,6 +178,8 @@ core/config.py. Each supported document ID maps to a list of worksheet names:
 | HOOKUP | Hook-up |
 | CE_MATRIX | Cause & Effect |
 | ALARM_TRIP | Alarm & Trip |
+| HOOKUP | Hook-up |
+| LOOP_DWG | Instrument Index, IO List, Cable Schedule |
 
 The API passes the mapped list to render_workbook(..., sheets=...), so each
 document deliverable contains only its configured worksheet(s). The UI does

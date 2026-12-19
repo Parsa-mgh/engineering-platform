@@ -169,39 +169,31 @@ export function createProjectBaseline(projectId: string, file: File, rev: string
 }
 
 
-export async function downloadWorkbook(projectId: string, revisionId: string, docId: string): Promise<void> {
-  const params = new URLSearchParams({
-    project_id: projectId,
-    revision_id: revisionId,
-    doc_id: docId,
-  });
+
+async function downloadFile(endpoint: string, projectId: string, revisionId: string, docId: string, record: boolean, fallback: string, errorLabel: string): Promise<void> {
+  const params = new URLSearchParams({ project_id: projectId, revision_id: revisionId, doc_id: docId, record: String(record) });
   let response: Response;
-  try {
-    response = await fetch(apiUrl("/api/deliverable/workbook?" + params.toString()), {
-      headers: authHeaders(), cache: "no-store",
-    });
-  } catch {
-    throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید.");
-  }
+  try { response = await fetch(apiUrl(endpoint + "?" + params.toString()), { headers: authHeaders(), cache: "no-store" }); }
+  catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
   if (!response.ok) {
-    let message = `ساخت فایل اکسل ناموفق بود (HTTP ${response.status})`;
-    try {
-      const body = await response.json();
-      if (typeof body.detail === "string") message = body.detail;
-    } catch { /* Keep HTTP status message. */ }
+    let message = errorLabel + " (HTTP " + response.status + ")";
+    try { const body = await response.json(); if (typeof body.detail === "string") message = body.detail; } catch { /* Keep HTTP status message. */ }
     throw new ApiError(message, response.status);
   }
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition") || "";
-  const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] || "engineering_deliverable.xlsx";
+  const filename = disposition.match(/filename="?([^";]+)"?/i)?.[1] || fallback;
   const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(objectUrl);
+  const anchor = document.createElement("a"); anchor.href = objectUrl; anchor.download = filename;
+  document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(objectUrl);
+}
+
+export function downloadWorkbook(projectId: string, revisionId: string, docId: string, record = true): Promise<void> {
+  return downloadFile("/api/deliverable/workbook", projectId, revisionId, docId, record, "engineering_deliverable.xlsx", "ساخت فایل اکسل ناموفق بود");
+}
+
+export function downloadDrawing(projectId: string, revisionId: string, docId: string, record = true): Promise<void> {
+  return downloadFile("/api/deliverable/drawing", projectId, revisionId, docId, record, "engineering_drawing.dxf", "ساخت فایل نقشه ناموفق بود");
 }
 
 
