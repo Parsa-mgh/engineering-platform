@@ -300,13 +300,18 @@ renderer behavior is unchanged.
 
 ## DXF template provenance and validation (Phase 9)
 
-`template_fingerprint` is the first eight hexadecimal characters of
-SHA-256 over the exact DXF template file bytes. It records which template bytes
-were used for a drawing; it is provenance metadata, not a validity score or
-engineering approval. When the drawing endpoint uses the built-in renderer
-seed rather than a customer-supplied template, it records the fingerprint of
-the canonical generated DXF seed. Workbook generations have no DXF template
-and store `NULL`.
+`template_fingerprint` is an eight-character SHA-256 fingerprint of
+canonical DXF content, not the raw file bytes. It includes the remaining DXF
+header variables, layer definitions, and sorted entity type/layer/attribute
+content. It ignores volatile DXF header metadata (`$TDCREATE`, `$TDUPDATE`,
+`$TDINDWG`, `$TDUSRTIMER`, `$FINGERPRINTGUID`, and `$VERSIONGUID`) and
+serialization-only handles/ownership metadata. Therefore identical drawing
+content produces the same fingerprint despite different file timestamps or
+volatile metadata, while geometry changes produce a different fingerprint.
+This is provenance metadata, not a validity score or engineering approval.
+The same content-based calculation applies to built-in seed drawings and
+customer-uploaded DXF templates, preserving stable project-reference
+fingerprints. Workbook generations have no DXF template and store `NULL`.
 
 `generated_documents.template_fingerprint` is nullable and was added with an
 additive SQLite migration, so existing audit rows remain valid. New drawing

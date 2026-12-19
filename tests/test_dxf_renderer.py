@@ -119,14 +119,38 @@ def test_template_hookup_clones_rows_and_template_none_stays_supported(tmp_path)
 
 
 
-def test_template_fingerprint_is_eight_hex_chars_and_tracks_bytes(tmp_path):
+def test_template_fingerprint_is_eight_hex_chars(tmp_path):
     path = tmp_path / "fingerprint.dxf"
-    path.write_bytes(b"first template bytes")
-    first = template_fingerprint(str(path))
-    assert len(first) == 8
-    assert all(character in "0123456789abcdef" for character in first)
-    path.write_bytes(b"changed template bytes")
-    assert template_fingerprint(str(path)) != first
+    doc = ezdxf.new("R2010")
+    doc.modelspace().add_line((0, 0), (10, 0), dxfattribs={"layer": "0"})
+    doc.saveas(path)
+    fingerprint = template_fingerprint(str(path))
+    assert len(fingerprint) == 8
+    assert all(character in "0123456789abcdef" for character in fingerprint)
+
+
+def test_template_fingerprint_ignores_file_mtime_and_volatile_metadata(tmp_path):
+    first_path, second_path = tmp_path / "first.dxf", tmp_path / "second.dxf"
+    doc = ezdxf.new("R2010")
+    doc.modelspace().add_line((0, 0), (10, 0), dxfattribs={"layer": "0"})
+    doc.saveas(first_path)
+    doc.saveas(second_path)
+    import os
+    os.utime(first_path, (1_600_000_000, 1_600_000_000))
+    os.utime(second_path, (1_700_000_000, 1_700_000_000))
+    assert template_fingerprint(str(first_path)) == template_fingerprint(str(second_path))
+
+
+def test_template_fingerprint_changes_when_geometry_changes(tmp_path):
+    path = tmp_path / "geometry.dxf"
+    doc = ezdxf.new("R2010")
+    doc.modelspace().add_line((0, 0), (10, 0), dxfattribs={"layer": "0"})
+    doc.saveas(path)
+    original = template_fingerprint(str(path))
+    changed = ezdxf.readfile(path)
+    changed.modelspace().add_line((0, 0), (20, 0), dxfattribs={"layer": "0"})
+    changed.saveas(path)
+    assert template_fingerprint(str(path)) != original
 
 
 def test_template_validation_rejects_missing_reserved_block(tmp_path):

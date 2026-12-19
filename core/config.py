@@ -256,13 +256,90 @@ def rule_set_version() -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:8]
 
 
+def _fingerprint_value(value):
+    """Convert DXF attribute values to stable JSON-compatible primitives."""
+    if isinstance(value, bytes):
+        return {"bytes": value.hex()}
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    if isinstance(value, dict):
+        return {str(key): _fingerprint_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_fingerprint_value(item) for item in value]
+    if hasattr(value, "x") and hasattr(value, "y"):
+        return [_fingerprint_value(component) for component in value]
+    if hasattr(value, "__iter__"):
+        try:
+            return [_fingerprint_value(item) for item in value]
+        except TypeError:
+            pass
+    return str(value)
+
+
+_VOLATILE_DXF_HEADER_VARS = {
+    "$TDCREATE", "$TDUPDATE", "$TDINDWG", "$TDUSRTIMER",
+    "$FINGERPRINTGUID", "$VERSIONGUID",
+}
+
+
 def template_fingerprint(path: str) -> str:
-    """Return the first eight SHA-256 hex characters of a template file."""
-    digest = hashlib.sha256()
-    with open(path, "rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()[:8]
+    """Return an 8-character SHA-256 fingerprint of DXF content, not file bytes.
+
+    Volatile time/GUID header metadata and DXF handles/ownership bookkeeping are
+    excluded, so identical drawing content fingerprints identically regardless
+    of file timestamps or serialization metadata.
+    """
+    import ezdxf
+
+    doc = ezdxf.readfile(path)
+    header = {
+        key: _fingerprint_value(value)
+        for key, value in doc.header.items()
+        if key.upper() not in _VOLATILE_DXF_HEADER_VARS
+    }
+    layers = sorted(
+        (
+            {
+                "name": layer.dxf.name,
+                "attributes": _fingerprint_value({
+                    key: value
+                    for key, value in layer.dxf.all_existing_dxf_attribs().items()
+                    if key not in {"handle", "owner", "extension_dict", "reactors"}
+                }),
+            }
+            for layer in doc.layers
+        ),
+        key=lambda item: item["name"].casefold(),
+    )
+    ignored_entity_keys = {
+        "handle", "owner", "paperspace", "reactors", "extension_dict",
+    }
+    entities = []
+    for block in doc.blocks:
+        for entity in block:
+            attributes = {
+                key: _fingerprint_value(value)
+                for key, value in entity.dxf.all_existing_dxf_attribs().items()
+                if key not in ignored_entity_keys
+            }
+            entities.append({
+                "layout": block.name,
+                "type": entity.dxftype(),
+                "layer": entity.dxf.get("layer", "0"),
+                "attributes": attributes,
+            })
+    entities.sort(
+        key=lambda item: json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    )
+    canonical = {
+        "header": header,
+        "layers": layers,
+        "entities": entities,
+    }
+    encoded = json.dumps(
+        canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()[:8]
 
 
 # Values that must never be used as an API signing secret in a deployed environment.
