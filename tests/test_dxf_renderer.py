@@ -156,3 +156,16 @@ def test_template_validation_reports_unknown_annotation_placeholder(tmp_path):
 
 def test_default_dxf_template_fingerprint_is_stable():
     assert default_template_fingerprint() == default_template_fingerprint()
+
+
+
+def test_template_validation_reports_unknown_modelspace_annotation_placeholder(tmp_path):
+    path = tmp_path / "unknown-modelspace-placeholder.dxf"
+    _make_template(path)
+    doc = ezdxf.readfile(path)
+    doc.modelspace().add_text(
+        "{{UNKNOWN_MODELSPACE_FIELD}}", dxfattribs={"layer": "ANNOTATIONS"}
+    )
+    doc.saveas(path)
+    problems = validate_template(str(path))
+    assert any("{{UNKNOWN_MODELSPACE_FIELD}}" in problem for problem in problems)

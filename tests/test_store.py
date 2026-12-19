@@ -1,3 +1,4 @@
+import sqlite3
 from core import store
 
 def test_store_round_trip_and_schema(tmp_path):
@@ -49,3 +50,36 @@ def test_generated_document_template_fingerprint_nullable_by_deliverable_type(tm
     with store._connect() as db:
         columns = {row[1] for row in db.execute("PRAGMA table_info(generated_documents)")}
     assert "template_fingerprint" in columns
+
+
+
+def test_generated_documents_fingerprint_migration_is_additive(tmp_path):
+    db_path = tmp_path / "legacy-generated-documents.db"
+    with sqlite3.connect(db_path) as db:
+        db.execute("""
+            CREATE TABLE generated_documents(
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL,
+                revision_id TEXT NOT NULL,
+                doc_id TEXT NOT NULL,
+                filename TEXT NOT NULL,
+                rule_set_version TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                created_by TEXT NOT NULL
+            )
+        """)
+        db.execute("""
+            INSERT INTO generated_documents(
+                id, project_id, revision_id, doc_id, filename,
+                rule_set_version, created_at, created_by
+            ) VALUES('legacy-id','p','r','IO_LIST','io.xlsx','rules','now','user')
+        """)
+    store.init_db(db_path)
+    with store._connect() as db:
+        columns = {row[1] for row in db.execute("PRAGMA table_info(generated_documents)")}
+        row = db.execute(
+            "SELECT id, template_fingerprint FROM generated_documents WHERE id='legacy-id'"
+        ).fetchone()
+    assert "template_fingerprint" in columns
+    assert row["id"] == "legacy-id"
+    assert row["template_fingerprint"] is None

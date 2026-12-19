@@ -316,8 +316,9 @@ A customer DXF template is valid only when it contains each reserved block
 exactly once: `BUBBLE`, `JB_TERMINAL`, `CABLE_ENTRY`, and `TITLE_BLOCK`.
 Every `{{...}}` token in `TEXT` or `MTEXT` entities on layer `ANNOTATIONS`
 must use one of the case-sensitive placeholders documented in the Phase 8
-template contract. Missing blocks, duplicate reserved names, unreadable DXF
-files, and unknown placeholders are reported as validation problems.
+template contract. This check covers both block definitions and modelspace.
+Missing blocks, duplicate reserved names, unreadable DXF files, and unknown
+placeholders are reported as validation problems.
 Rendering rejects an invalid supplied template before creating the drawing.
 
 ### DXF template validation API

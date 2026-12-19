@@ -66,15 +66,17 @@ def validate_template(path: str) -> list[str]:
             problems.append(f"Duplicate reserved block name: {reserved}")
 
     known = set(_TEMPLATE_PLACEHOLDERS)
-    for block in doc.blocks:
-        for entity in block:
+    annotation_containers = [(block.name, block) for block in doc.blocks]
+    annotation_containers.append(("modelspace", doc.modelspace()))
+    for container_name, container in annotation_containers:
+        for entity in container:
             if entity.dxf.layer != "ANNOTATIONS" or entity.dxftype() not in ("TEXT", "MTEXT"):
                 continue
-            for token in re.findall(r"\{\{([^{}]*)\}\}", _entity_text(entity)):
+            for token in re.findall(r"\\{\\{([^{}]*)\\}\\}", _entity_text(entity)):
                 if token not in known:
                     problems.append(
                         f"Unknown placeholder '{{{{{token}}}}}' on ANNOTATIONS "
-                        f"in block {block.name}"
+                        f"in {container_name}"
                     )
     return problems
 
