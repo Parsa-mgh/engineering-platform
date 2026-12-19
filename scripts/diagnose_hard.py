@@ -320,7 +320,7 @@ def diagnose_image(
             stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"raw","text":str(raw_text),"empty":not bool(str(raw_text).strip())})
             variants, _factor = ocr.prepare_tag_crop(tag_crop)
             upscaled = next((im for name,im in variants if name=="upscaled_raw"),tag_crop)
-            up_text, _ = ocr.read(upscaled,add_padding=False)
+            up_text, up_conf = ocr.read(upscaled,add_padding=False)
             stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"after_upscale","text":str(up_text),"empty":not bool(str(up_text).strip())})
             best_text,best_score,best_angle = str(up_text),float(up_conf),0
             first_parse = None
