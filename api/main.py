@@ -8,7 +8,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
 from core import auth, store, ratelimit
-from core.config import RENDER
+from core.config import (
+    RENDER, REFERENCE_KINDS, PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES,
+    project_references_directory, template_fingerprint,
+)
 import sqlite3
 from core.notify import load_config_from_env, notify_all
 from core.template import build_default_template, fill_template
@@ -162,6 +165,80 @@ def create_project(payload: ProjectCreate, user: dict = Depends(require_user)):
     name=payload.name.strip()
     if not name: raise HTTPException(status_code=400,detail="Project name is required")
     return {"project_id":store.create_project(name,user["user_id"])}
+
+@app.post("/api/projects/{project_id}/references")
+async def upload_project_reference(
+    project_id: str,
+    file: UploadFile = File(...),
+    kind: str = Form(...),
+    user: dict = Depends(require_user),
+):
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    if kind not in REFERENCE_KINDS:
+        raise HTTPException(status_code=400, detail={"message": "Invalid reference kind", "allowed": list(REFERENCE_KINDS)})
+    original_name = (file.filename or "").replace("\\", "/").split("/")[-1].strip()
+    if not original_name or original_name in {".", ".."}:
+        raise HTTPException(status_code=400, detail="A valid filename is required")
+    if kind == "dxf_template" and not original_name.lower().endswith(".dxf"):
+        raise HTTPException(status_code=400, detail="dxf_template references must be .dxf files")
+    data = await file.read(PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES + 1)
+    if len(data) > PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=413, detail="File exceeds 50 MB limit")
+    try:
+        directory = project_references_directory(project_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    directory.mkdir(parents=True, exist_ok=True)
+    import uuid
+    upload_token = uuid.uuid4().hex
+    temporary_path = directory / (upload_token + ".upload")
+    try:
+        with open(temporary_path, "wb") as target:
+            target.write(data)
+        fingerprint = template_fingerprint(str(temporary_path))
+        row = store.add_project_reference(
+            project_id, kind, original_name, fingerprint, len(data), user["user_id"],
+        )
+        final_path = directory / f"{row['id']}_{original_name}"
+        temporary_path.replace(final_path)
+        return row
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
+
+
+@app.get("/api/projects/{project_id}/references")
+def list_project_references(project_id: str, user: dict = Depends(require_user)):
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    return store.list_project_references(project_id)
+
+
+@app.get("/api/projects/{project_id}/references/{reference_id}/download")
+def download_project_reference(project_id: str, reference_id: str, user: dict = Depends(require_user)):
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    row = store.get_project_reference(project_id, reference_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Project reference not found")
+    path = project_references_directory(project_id) / f"{row['id']}_{row['filename']}"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Project reference file not found")
+    return FileResponse(path, filename=row["filename"], media_type="application/octet-stream")
+
+
+@app.delete("/api/projects/{project_id}/references/{reference_id}")
+def delete_project_reference(project_id: str, reference_id: str, user: dict = Depends(require_user)):
+    _docgraph_limit(user)
+    _require_project_owner(project_id, user)
+    row = store.delete_project_reference(project_id, reference_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Project reference not found")
+    path = project_references_directory(project_id) / f"{row['id']}_{row['filename']}"
+    path.unlink(missing_ok=True)
+    return {"deleted": True, "id": reference_id}
+
 
 @app.get("/api/projects/{project_id}/revisions")
 def project_revisions(project_id: str,user: dict = Depends(require_user)):
@@ -610,6 +687,7 @@ def deliverable_capabilities(user: dict = Depends(require_user)):
 
 @app.get("/api/deliverable/drawing")
 def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: bool = True,
+                        reference_id: str | None = None,
                         user: dict = Depends(require_user)):
     """Render and stream a configured hook-up or loop DXF."""
     _docgraph_limit(user)
@@ -630,8 +708,23 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
     from core.engineering_rules.cable_calculator import build_cables
     from core.engineering_rules.hookup_selector import select_hookup
     from core.templates_engine.dxf_renderer import (
-        render_hookup_dxf, render_loop_dxf, default_template_fingerprint,
+        render_hookup_dxf, render_loop_dxf, default_template_fingerprint, validate_template,
     )
+    template_path = None
+    selected_template_fingerprint = default_template_fingerprint()
+    if reference_id:
+        reference = store.get_project_reference(project_id, reference_id)
+        if reference is None:
+            raise HTTPException(status_code=400, detail={"message": "Reference not found for this project", "problems": ["Unknown reference_id"]})
+        if reference["kind"] != "dxf_template":
+            raise HTTPException(status_code=400, detail={"message": "Reference is not a DXF template", "problems": ["reference kind must be dxf_template"]})
+        template_path = str(project_references_directory(project_id) / f"{reference['id']}_{reference['filename']}")
+        if not os.path.isfile(template_path):
+            raise HTTPException(status_code=400, detail={"message": "Reference file is unavailable", "problems": ["Stored DXF file is missing"]})
+        problems = validate_template(template_path)
+        if problems:
+            raise HTTPException(status_code=400, detail={"message": "Invalid DXF template", "problems": problems})
+        selected_template_fingerprint = template_fingerprint(template_path)
     instruments, signals, hookups = [], [], []
     pdf_path = store.get_pdf_path(revision_id)
     if pdf_path and os.path.isfile(pdf_path):
@@ -655,9 +748,9 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
     output_path = os.path.join(temp_dir, "deliverable.dxf")
     try:
         if drawing_type == "hookup":
-            render_hookup_dxf(hookups or [{}], output_path)
+            render_hookup_dxf(hookups or [{}], output_path, template_path=template_path)
         else:
-            render_loop_dxf(instruments or [{}], signals, cables, output_path)
+            render_loop_dxf(instruments or [{}], signals, cables, output_path, template_path=template_path)
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise
@@ -668,7 +761,7 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
             store.add_generated_document(
                 project_id, revision_id, doc_id, filename,
                 rule_set_version(), user["user_id"],
-                template_fingerprint=default_template_fingerprint(),
+                template_fingerprint=selected_template_fingerprint,
             )
         except Exception:
             shutil.rmtree(temp_dir, ignore_errors=True)

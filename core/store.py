@@ -58,6 +58,19 @@ def init_db(path=None):
         );
         CREATE INDEX IF NOT EXISTS idx_generated_documents_project_doc
           ON generated_documents(project_id,doc_id,created_at DESC,id DESC);
+        CREATE TABLE IF NOT EXISTS project_references(
+          id TEXT PRIMARY KEY,
+          project_id TEXT NOT NULL,
+          kind TEXT NOT NULL CHECK(kind IN ('dxf_template','standard','design_basis','other')),
+          filename TEXT NOT NULL,
+          fingerprint TEXT NOT NULL,
+          size_bytes INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          created_by TEXT NOT NULL,
+          FOREIGN KEY(project_id) REFERENCES projects(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_project_references_project
+          ON project_references(project_id,created_at DESC,id DESC);
         """)
         generated_columns = {row[1] for row in db.execute("PRAGMA table_info(generated_documents)")}
         if "template_fingerprint" not in generated_columns:
@@ -338,6 +351,64 @@ def list_generated_documents(project_id, doc_id):
             (project_id, doc_id),
         ).fetchall()
     return [dict(row) for row in rows]
+
+ 
+def add_project_reference(project_id, kind, filename, fingerprint, size_bytes, created_by):
+    """Insert metadata for a project-owned reference file."""
+    from core.config import REFERENCE_KINDS
+    if kind not in REFERENCE_KINDS:
+        raise ValueError("Invalid project reference kind")
+    init_db()
+    reference_id = str(uuid.uuid4())
+    created_at = _now()
+    with _connect() as db:
+        db.execute(
+            """INSERT INTO project_references(
+                id,project_id,kind,filename,fingerprint,size_bytes,created_at,created_by
+            ) VALUES(?,?,?,?,?,?,?,?)""",
+            (reference_id, project_id, kind, filename, fingerprint, size_bytes, created_at, created_by),
+        )
+    return {
+        "id": reference_id, "project_id": project_id, "kind": kind,
+        "filename": filename, "fingerprint": fingerprint, "size_bytes": size_bytes,
+        "created_at": created_at, "created_by": created_by,
+    }
+
+
+def list_project_references(project_id):
+    init_db()
+    with _connect() as db:
+        rows = db.execute(
+            """SELECT id,project_id,kind,filename,fingerprint,size_bytes,created_at,created_by
+               FROM project_references WHERE project_id=?
+               ORDER BY created_at DESC,id DESC""", (project_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_project_reference(project_id, reference_id):
+    init_db()
+    with _connect() as db:
+        row = db.execute(
+            """SELECT id,project_id,kind,filename,fingerprint,size_bytes,created_at,created_by
+               FROM project_references WHERE project_id=? AND id=?""",
+            (project_id, reference_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def delete_project_reference(project_id, reference_id):
+    init_db()
+    with _connect() as db:
+        row = db.execute(
+            """SELECT id,project_id,kind,filename,fingerprint,size_bytes,created_at,created_by
+               FROM project_references WHERE project_id=? AND id=?""",
+            (project_id, reference_id),
+        ).fetchone()
+        if row is None:
+            return None
+        db.execute("DELETE FROM project_references WHERE project_id=? AND id=?", (project_id, reference_id))
+    return dict(row)
 
 
 def sha256_file(path):

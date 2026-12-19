@@ -4,6 +4,28 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
+import os
+from pathlib import Path
+
+REFERENCE_KINDS = ("dxf_template", "standard", "design_basis", "other")
+PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024
+PROJECT_REFERENCES_SUBDIR = "references"
+DEFAULT_PID_STORAGE_DIR = str(Path.home() / ".local" / "share" / "engineering-platform")
+
+
+def project_references_directory(project_id: str) -> Path:
+    """Return an external per-project reference directory; never place uploads in the repo."""
+    if not project_id or Path(project_id).name != project_id or "/" in project_id or "\\" in project_id:
+        raise ValueError("Invalid project ID")
+    storage_root = Path(os.getenv("PID_STORAGE_DIR", DEFAULT_PID_STORAGE_DIR)).expanduser().resolve()
+    repository_root = Path(__file__).resolve().parents[1]
+    if storage_root == repository_root or repository_root in storage_root.parents:
+        raise ValueError("PID_STORAGE_DIR must be outside the repository")
+    directory = (storage_root / "projects" / project_id / PROJECT_REFERENCES_SUBDIR).resolve()
+    if storage_root not in directory.parents:
+        raise ValueError("Reference storage path escapes PID_STORAGE_DIR")
+    return directory
+
 
 
 @dataclass(frozen=True)
