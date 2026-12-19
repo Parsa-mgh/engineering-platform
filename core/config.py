@@ -169,7 +169,8 @@ RENDER = {
     "cad": {"px_per_mm": DEFAULT.px_per_mm, "insunits": 4,
         "text_height_mm": 2.5, "note_height_mm": 2.0,
         "grid_columns": 2, "grid_column_spacing_mm": 180.0,
-        "grid_row_spacing_mm": 100.0, "grid_origin_x_mm": 0.0,
+        "grid_row_spacing_mm": 100.0, "row_pitch_mm": 100.0, "col_pitch_mm": 180.0,
+        "placeholder_missing_text": "NEEDS REVIEW", "grid_origin_x_mm": 0.0,
         "grid_origin_y_mm": 0.0, "note_line_spacing_mm": 5.0,
         "geometry_layers": {"line": "PIPING_PROCESS", "circle": "INSTRUMENT_BUBBLES", "rectangle": "EQUIPMENT", "text": "ANNOTATIONS"}},
     "sheet_names": (

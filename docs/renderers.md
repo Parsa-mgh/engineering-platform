@@ -254,3 +254,45 @@ Both `GET /api/deliverable/workbook` and
 
 Neither mode creates or modifies a project revision. Generated files are
 temporary; the history stores metadata, not the file bytes.
+
+
+## DXF customer template contract (Phase 8)
+
+When a template_path is supplied to either DXF renderer, the file must be a
+readable DXF containing these reserved block definitions:
+
+- BUBBLE: cloned once per instrument row (for Hook-up rendering, once per
+  supplied hook-up/instrument row).
+- JB_TERMINAL: cloned once per explicitly supplied junction-box record.
+- CABLE_ENTRY: cloned once per supplied cable row.
+- TITLE_BLOCK: reserved for title-block artwork and placeholder text. It is
+  retained as a template block; it is not multiplied per instrument,
+  junction box, or cable.
+
+Text entities on layer ANNOTATIONS may use these case-sensitive tokens:
+
+| Placeholder | Model value |
+|---|---|
+| {{TAG}} | instrument or hook-up tag |
+| {{SERVICE}} | service |
+| {{CABLE_NO}} | cable number/tag |
+| {{CORE_COUNT}} | cable core count |
+| {{SIGNAL_KIND}} | signal kind |
+| {{LOOP_NO}} | loop number |
+| {{PANEL}} | panel |
+| {{DOC_NO}} | document number |
+| {{REV}} | revision |
+
+Values are copied only from supplied model fields or their attributes,
+parameters, and connections mappings. Junction boxes must be supplied
+explicitly through junction_box or junction_boxes fields; the renderer does
+not infer them by parsing cable endpoint names. Missing or blank values are
+replaced with RENDER[cad][placeholder_missing_text] (NEEDS REVIEW).
+No {{...}} token is left in the saved drawing. Per-row block definitions are
+cloned from the reserved source blocks and inserted into modelspace.
+
+Placement is presentation-only. Clone positions use
+RENDER[cad][row_pitch_mm] and col_pitch_mm, from the configured drawing
+origin; these pitches position template instances and do not calculate
+engineering geometry. With template_path=None, the existing model-geometry
+renderer behavior is unchanged.

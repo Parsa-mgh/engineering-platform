@@ -44,3 +44,69 @@ def test_geometry_uses_scan2cad_scale_and_y_inversion(tmp_path):
     assert line.dxf.start.y < 0
     assert line.dxf.end.x > line.dxf.start.x
     assert line.dxf.end.y < line.dxf.start.y
+
+
+
+def _make_template(path):
+    doc = ezdxf.new("R2010")
+    for name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
+        block = doc.blocks.new(name=name)
+        text = block.add_text("{{TAG}}|{{SERVICE}}|{{CABLE_NO}}|{{CORE_COUNT}}|{{SIGNAL_KIND}}|{{LOOP_NO}}|{{PANEL}}|{{DOC_NO}}|{{REV}}")
+        text.dxf.layer = "ANNOTATIONS"
+    title = doc.blocks["TITLE_BLOCK"]
+    title.add_text("{{DOC_NO}}").dxf.layer = "ANNOTATIONS"
+    doc.saveas(path)
+
+
+def test_template_blocks_clone_and_replace_placeholders(tmp_path):
+    template, output = tmp_path / "template.dxf", tmp_path / "rendered.dxf"
+    _make_template(template)
+    instruments = [
+        Instrument(tag="PT-101", instrument_type="PT", service="Pressure",
+                   attributes={"junction_boxes": ["JB-01"], "loop_no": "L-101", "panel": "DCS", "doc_no": "DWG-1", "rev": "A"}),
+        Instrument(tag="TT-102", instrument_type="TT", service="Temperature",
+                   attributes={"junction_boxes": ["JB-02"], "loop_no": "L-102"}),
+    ]
+    signals = [Signal(kind="AI", protocol="HART", parameters={"tag": "PT-101"})]
+    cables = [
+        Cable(tag="CB-101", cores=2, from_location="JB-01", to_location="DCS",
+              attributes={"junction_box": "JB-01"}),
+        Cable(tag="CB-102", cores=4, from_location="JB-02", to_location="DCS",
+              attributes={"junction_box": "JB-02"}),
+    ]
+    render_loop_dxf(instruments, signals, cables, str(output), str(template))
+    doc = ezdxf.readfile(output)
+    names = [item.dxf.name for item in doc.modelspace().query("INSERT")]
+    assert sum(name.startswith("_RENDER_BUBBLE_") for name in names) == 2
+    assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 4
+    assert sum(name.startswith("_RENDER_CABLE_ENTRY_") for name in names) == 2
+    texts = []
+    for block in doc.blocks:
+        texts.extend(entity.dxf.text for entity in block if entity.dxftype() == "TEXT")
+    texts.extend(entity.dxf.text for entity in doc.modelspace().query("TEXT"))
+    assert any("PT-101" in value and "Pressure" in value for value in texts)
+    assert any("NEEDS REVIEW" in value for value in texts)
+    assert not any("{{" in value for value in texts)
+    first_count = len(list(doc.modelspace()))
+    second = tmp_path / "rendered-again.dxf"
+    render_loop_dxf(instruments, signals, cables, str(second), str(template))
+    assert len(list(ezdxf.readfile(second).modelspace())) == first_count
+
+
+def test_template_hookup_clones_rows_and_template_none_stays_supported(tmp_path):
+    template, output = tmp_path / "hookup-template.dxf", tmp_path / "hookup-template-output.dxf"
+    _make_template(template)
+    hookups = [
+        Hookup(tag="PT-201", hookup_type="HK-PT",
+               connections={"junction_boxes": ["JB-20"], "cables": [{"tag": "CB-20", "cores": 2}]}),
+        Hookup(tag="PT-202", hookup_type="HK-PT"),
+    ]
+    render_hookup_dxf(hookups, str(output), str(template))
+    doc = ezdxf.readfile(output)
+    names = [item.dxf.name for item in doc.modelspace().query("INSERT")]
+    assert sum(name.startswith("_RENDER_BUBBLE_") for name in names) == 2
+    assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 1
+    assert sum(name.startswith("_RENDER_CABLE_ENTRY_") for name in names) == 1
+    plain = tmp_path / "plain.dxf"
+    render_hookup_dxf(hookups[0], str(plain), None)
+    assert plain.exists()

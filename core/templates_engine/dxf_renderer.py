@@ -106,10 +106,118 @@ def _draw_geometry(msp, record: dict, origin: tuple[float, float]) -> bool:
     return True
 
 
+
+
+_TEMPLATE_PLACEHOLDERS = {
+    "TAG": ("tag",), "SERVICE": ("service",),
+    "CABLE_NO": ("cable_no", "tag"), "CORE_COUNT": ("cores",),
+    "SIGNAL_KIND": ("kind",), "LOOP_NO": ("loop_no",),
+    "PANEL": ("panel",), "DOC_NO": ("doc_no",), "REV": ("rev",),
+}
+
+
+def _nested(record: dict, key: str):
+    value = record.get(key)
+    if not _missing(value):
+        return value
+    for container in ("attributes", "parameters", "connections"):
+        candidate = _mapping(record.get(container)).get(key)
+        if not _missing(candidate):
+            return candidate
+    return None
+
+
+def _template_context(*records: dict) -> dict[str, str]:
+    context = {}
+    for placeholder, keys in _TEMPLATE_PLACEHOLDERS.items():
+        value = None
+        for key in keys:
+            for record in records:
+                value = _nested(record, key)
+                if not _missing(value):
+                    break
+            if not _missing(value):
+                break
+        context[placeholder] = str(value) if not _missing(value) else RENDER["cad"]["placeholder_missing_text"]
+    return context
+
+
+def _junction_box_rows(record: dict) -> list[dict]:
+    found = []
+    for container in (record, _mapping(record.get("attributes")), _mapping(record.get("connections"))):
+        for key in ("junction_boxes", "junction_box"):
+            value = container.get(key)
+            if _missing(value):
+                continue
+            values = value if isinstance(value, (list, tuple)) else [value]
+            for item in values:
+                found.append(_mapping(item) if isinstance(item, dict) else {"junction_box": item, "tag": item})
+    return found
+
+
+def _cable_rows(record: dict) -> list[dict]:
+    values = []
+    for container in (record, _mapping(record.get("attributes")), _mapping(record.get("connections"))):
+        candidate = container.get("cables")
+        if candidate is not None:
+            values.extend(_records(candidate))
+    return [_mapping(item) for item in values]
+
+
+def _replace_template_text(entity, context: dict[str, str]) -> None:
+    if entity.dxf.layer != "ANNOTATIONS" or entity.dxftype() not in ("TEXT", "MTEXT"):
+        return
+    value = entity.dxf.text if entity.dxftype() == "TEXT" else entity.text
+    for placeholder, replacement in context.items():
+        value = value.replace("{{" + placeholder + "}}", replacement)
+    import re
+    value = re.sub(r"\{\{[^{}]*\}\}", RENDER["cad"]["placeholder_missing_text"], value)
+    if entity.dxftype() == "TEXT":
+        entity.dxf.text = value
+    else:
+        entity.text = value
+
+
+def _apply_template_blocks(doc, msp, groups: dict[str, list[dict]]) -> None:
+    cad = RENDER["cad"]
+    global_context = next((rows[0] for rows in groups.values() if rows), {})
+    for entity in msp:
+        _replace_template_text(entity, global_context)
+    for reserved_name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY"):
+        rows = groups.get(reserved_name, [])
+        if reserved_name not in doc.blocks:
+            raise ValueError(f"DXF template is missing reserved block: {reserved_name}")
+        source = doc.blocks[reserved_name]
+        for index, context in enumerate(rows):
+            clone_name = f"_RENDER_{reserved_name}_{index + 1:04d}"
+            while clone_name in doc.blocks:
+                clone_name += "_"
+            clone = doc.blocks.new(name=clone_name, base_point=source.block.dxf.base_point)
+            for source_entity in source:
+                copied = source_entity.copy()
+                _replace_template_text(copied, context)
+                clone.add_entity(copied)
+            column = index % cad["grid_columns"]
+            row = index // cad["grid_columns"]
+            x = cad["grid_origin_x_mm"] + column * cad["col_pitch_mm"]
+            y = cad["grid_origin_y_mm"] - row * cad["row_pitch_mm"]
+            msp.add_blockref(clone_name, insert=(x, y))
+    for block in doc.blocks:
+        for entity in block:
+            _replace_template_text(entity, global_context)
+    for entity in msp:
+        _replace_template_text(entity, global_context)
+
+
 def render_hookup_dxf(hookup, out_path: str, template_path: str | None = None) -> str:
     doc = _document(template_path)
     msp = doc.modelspace()
     records = [_mapping(item) for item in _records(hookup)] or [{}]
+    template_groups = {"BUBBLE": [], "JB_TERMINAL": [], "CABLE_ENTRY": []}
+    for record in records:
+        template_groups["BUBBLE"].append(_template_context(record))
+        template_groups["JB_TERMINAL"].extend(_template_context(jb) for jb in _junction_box_rows(record))
+        template_groups["CABLE_ENTRY"].extend(_template_context(cable, record) for cable in _cable_rows(record))
     for index, record in enumerate(records):
         origin = _origin(index)
         notes = [f"HOOK-UP: {record.get('tag') or 'NEEDS REVIEW'}"]
@@ -123,6 +231,8 @@ def render_hookup_dxf(hookup, out_path: str, template_path: str | None = None) -
         else: notes.extend(f"{k}: {v}" for k,v in sorted(connections.items()) if k != "geometry")
         if not _draw_geometry(msp, record, origin): notes.append("geometry: NEEDS REVIEW")
         _add_notes(msp, notes, origin)
+    if template_path is not None:
+        _apply_template_blocks(doc, msp, template_groups)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(out_path)
     return str(out_path)
@@ -134,6 +244,16 @@ def render_loop_dxf(instrument, signals, cables, out_path: str, template_path: s
     cable_records = [_mapping(item) for item in _records(cables)]
     doc = _document(template_path)
     msp = doc.modelspace()
+    template_groups = {"BUBBLE": [], "JB_TERMINAL": [], "CABLE_ENTRY": []}
+    for record in instruments:
+        tag = record.get("tag")
+        related_signals = [s for s in signal_records if tag is None or (_mapping(s.get("parameters")).get("tag") or s.get("tag")) == tag]
+        related_cables = [c for c in cable_records if tag is None or c.get("tag") == tag]
+        template_groups["BUBBLE"].append(_template_context(record, *(related_signals[:1]), *(related_cables[:1])))
+        template_groups["JB_TERMINAL"].extend(_template_context(jb, record) for jb in _junction_box_rows(record))
+    for cable in cable_records:
+        template_groups["JB_TERMINAL"].extend(_template_context(jb, cable) for jb in _junction_box_rows(cable))
+        template_groups["CABLE_ENTRY"].append(_template_context(cable))
     for index, record in enumerate(instruments):
         origin, tag = _origin(index), record.get("tag")
         notes = [f"INSTRUMENT LOOP: {tag or 'NEEDS REVIEW'}"]
@@ -156,6 +276,8 @@ def render_loop_dxf(instrument, signals, cables, out_path: str, template_path: s
             if not _draw_geometry(msp, cable, origin): notes.append("cable.geometry: NEEDS REVIEW")
         if not _draw_geometry(msp, record, origin): notes.append("instrument.geometry: NEEDS REVIEW")
         _add_notes(msp, notes, origin)
+    if template_path is not None:
+        _apply_template_blocks(doc, msp, template_groups)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     doc.saveas(out_path)
     return str(out_path)
