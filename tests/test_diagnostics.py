@@ -217,7 +217,7 @@ def test_ocr_variant_lines_are_emitted_for_synthetic_crop(tmp_path):
     assert any("OCR_VARIANT:" in line and "variant=raw_crop" in line for line in lines)
     assert any("OCR_VARIANT:" in line and "variant=inverted_polarity" in line for line in lines)
 
-def test_window_stage_and_wider_diagnostics_emit_for_synthetic_crop(tmp_path):
+def test_window_stage_and_wider_diagnostics_emit_for_synthetic_crop(tmp_path, monkeypatch):
     class StageFake(_FakeOcr):
         def read(self, crop, **kwargs):
             return ("PT-1001", 0.87)
@@ -227,7 +227,7 @@ def test_window_stage_and_wider_diagnostics_emit_for_synthetic_crop(tmp_path):
     cv2.circle(image, (160, 120), 28, (0, 0, 0), 2, cv2.LINE_AA)
     cv2.putText(image, "PT-1001", (128, 124), cv2.FONT_HERSHEY_SIMPLEX, 0.35,
                 (0, 0, 0), 1, cv2.LINE_AA)
-    report = diagnose_image(image, 300, tmp_path / "window-stage", engine=StageFake())
+    from scripts import diagnose_hard\n    monkeypatch.setattr(diagnose_hard, "HARD_BASELINE_CENTERS_150DPI", ((160, 120),) * 6)\n    report = diagnose_image(image, 150, tmp_path / "window-stage", engine=StageFake())
     lines = build_console_summary(report)["lines"]
     assert any(line.startswith("WINDOW:") for line in lines)
     assert any(line.startswith("STAGE:") and "stage=raw" in line for line in lines)
