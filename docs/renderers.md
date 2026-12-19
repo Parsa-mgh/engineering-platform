@@ -178,7 +178,6 @@ core/config.py. Each supported document ID maps to a list of worksheet names:
 | HOOKUP | Hook-up |
 | CE_MATRIX | Cause & Effect |
 | ALARM_TRIP | Alarm & Trip |
-| HOOKUP | Hook-up |
 | LOOP_DWG | Instrument Index, IO List, Cable Schedule |
 
 The API passes the mapped list to render_workbook(..., sheets=...), so each
@@ -186,3 +185,72 @@ document deliverable contains only its configured worksheet(s). The UI does
 not derive worksheet selection. Since workbook files are intentionally
 temporary and are not retained, its download-again action regenerates the
 workbook through the API rather than linking to a deleted file.
+
+
+## DXF drawing renderer
+
+`core.templates_engine.dxf_renderer` exposes two presentation-only entry
+points:
+
+- `render_hookup_dxf(hookup, out_path, template_path=None)`
+- `render_loop_dxf(instrument, signals, cables, out_path, template_path=None)`
+
+The renderer accepts model objects exposing `to_dict()` or dictionaries.
+Drawing geometry is read only from explicit `geometry` collections on the
+record, or from `attributes.geometry`, `connections.geometry`, or
+`parameters.geometry`. Supported primitives are `line`, `circle`,
+`rectangle`, and `text`. The renderer does not infer connections, dimensions,
+locations, or other engineering values. Missing required model fields and
+missing geometry are annotated as `NEEDS REVIEW` on the `ANNOTATIONS` layer.
+
+The renderer reuses the layer definitions in `core.dxf_writer.LAYERS`, which
+are the same layers used by the Scan2CAD DXF writer. It adds no renderer-specific
+geometry layers. Coordinates use the Scan2CAD pixel-to-mm scale and Y-axis
+inversion. Scale, drawing units, text heights, annotation spacing, grid layout,
+origin, and default geometry-layer assignments are configured under
+`RENDER["cad"]` in `core/config.py`.
+
+### Drawing document mapping
+
+The authoritative `RENDER["doc_drawings"]` mapping in `core/config.py` is:
+
+| doc_id | drawing type |
+|---|---|
+| HOOKUP | hookup |
+| LOOP_DWG | loop |
+
+Only document IDs present in this mapping are eligible for the drawing
+endpoint. The frontend reads the backend capabilities mapping and only offers
+the drawing action for supported IDs.
+
+### Drawing API endpoint
+
+`GET /api/deliverable/drawing?project_id={project_id}&revision_id={revision_id}&doc_id={doc_id}&record=true`
+
+The endpoint uses the same authenticated-user dependency, per-user document
+graph rate limit, project ownership check, and revision/project association
+check as the workbook endpoint. Unknown projects, revisions, or document
+nodes return `404`; document IDs without a configured drawing renderer return
+`400`.
+
+A successful response streams a DXF file with content type
+`application/dxf` and filename
+`<project>_<doc_id>_r<revision>.dxf`. The output is generated in a system
+temporary directory and that directory is removed after streaming. No drawing
+file is written into the repository.
+
+### Generation history and record flag
+
+Both `GET /api/deliverable/workbook` and
+`GET /api/deliverable/drawing` accept the optional boolean query parameter
+`record`, which defaults to `true`.
+
+- `record=true` inserts one `generated_documents` audit row for the
+  generated file. Drawing filenames end in `.dxf`; workbook filenames end
+  in `.xlsx`.
+- `record=false` generates and streams the file without inserting a history
+  row. The frontend uses this mode for its “Download latest” re-download link,
+  so downloading again does not create duplicate audit entries.
+
+Neither mode creates or modifies a project revision. Generated files are
+temporary; the history stores metadata, not the file bytes.
