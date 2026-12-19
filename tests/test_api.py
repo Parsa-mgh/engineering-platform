@@ -71,3 +71,79 @@ def test_dxf_template_validation_endpoint_reports_invalid_template(client, tmp_p
 def test_dxf_template_validation_endpoint_rejects_server_path_parameter(client):
     response = client.get("/api/deliverable/template/validate", params={"path": "/etc/passwd"})
     assert response.status_code == 405
+
+
+def _valid_dxf_template(path):
+    doc = ezdxf.new("R2010")
+    for name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
+        doc.blocks.new(name=name)
+    doc.saveas(path)
+    return path
+
+
+def test_project_reference_upload_list_download_delete_round_trip(client, tmp_path, monkeypatch):
+    from core.config import template_fingerprint
+    storage = tmp_path / "external-storage"
+    monkeypatch.setenv("PID_STORAGE_DIR", str(storage))
+    project_id = client.post("/api/projects", json={"name": "Reference unit"}).json()["project_id"]
+    template_path = _valid_dxf_template(tmp_path / "unit-template.dxf")
+    data = template_path.read_bytes()
+    uploaded = client.post(
+        f"/api/projects/{project_id}/references",
+        data={"kind": "dxf_template"},
+        files={"file": ("unit-template.dxf", data, "application/dxf")},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    row = uploaded.json()
+    assert row["fingerprint"] == template_fingerprint(str(template_path))
+    assert row["size_bytes"] == len(data)
+    listed = client.get(f"/api/projects/{project_id}/references")
+    assert listed.status_code == 200 and listed.json()[0]["id"] == row["id"]
+    assert "content" not in listed.json()[0] and "path" not in listed.json()[0]
+    stored = storage / "projects" / project_id / "references" / f"{row['id']}_unit-template.dxf"
+    assert stored.is_file() and stored.read_bytes() == data
+    assert storage.resolve() != __import__("pathlib").Path(__file__).resolve().parents[1]
+    download = client.get(f"/api/projects/{project_id}/references/{row['id']}/download")
+    assert download.status_code == 200 and download.content == data
+    deleted = client.delete(f"/api/projects/{project_id}/references/{row['id']}")
+    assert deleted.status_code == 200 and not stored.exists()
+    assert client.get(f"/api/projects/{project_id}/references").json() == []
+
+
+def test_project_reference_ownership_enforced_across_projects(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PID_STORAGE_DIR", str(tmp_path / "storage"))
+    owner_project = client.post("/api/projects", json={"name": "Owner"}).json()["project_id"]
+    other = client.post("/api/auth/register", json={"email": "refs-other@example.com", "password": "other-password"}).json()
+    other_project = client.post("/api/projects", json={"name": "Other"}, headers={"X-API-Key": other["api_key"]}).json()["project_id"]
+    path = _valid_dxf_template(tmp_path / "ownership.dxf")
+    created = client.post(f"/api/projects/{owner_project}/references", data={"kind": "dxf_template"}, files={"file": ("ownership.dxf", path.read_bytes(), "application/dxf")})
+    ref_id = created.json()["id"]
+    for method, url in (("get", f"/api/projects/{owner_project}/references"),
+                        ("get", f"/api/projects/{owner_project}/references/{ref_id}/download"),
+                        ("delete", f"/api/projects/{owner_project}/references/{ref_id}")):
+        response = getattr(client, method)(url, headers={"X-API-Key": other["api_key"]})
+        assert response.status_code == 404
+    assert client.get(f"/api/projects/{other_project}/references").json() == []
+
+
+def test_drawing_reference_uses_template_fingerprint_and_invalid_reference_returns_problems(client, tmp_path, monkeypatch):
+    from core import store
+    from api import main as api_main
+    from core.config import template_fingerprint
+    monkeypatch.setenv("PID_STORAGE_DIR", str(tmp_path / "external"))
+    project_id = client.post("/api/projects", json={"name": "Drawing project"}).json()["project_id"]
+    revision_id = store.add_revision(project_id, "A", "pdf-sha", [], status="approved")
+    path = _valid_dxf_template(tmp_path / "drawing-template.dxf")
+    upload = client.post(f"/api/projects/{project_id}/references", data={"kind": "dxf_template"}, files={"file": ("drawing-template.dxf", path.read_bytes(), "application/dxf")})
+    ref_id = upload.json()["id"]
+    monkeypatch.setattr(api_main.docgraph, "load_graph", lambda: {"nodes": [{"id": "HOOKUP", "title": "Hook-up", "code": "HK"}], "edges": []})
+    response = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": ref_id})
+    assert response.status_code == 200, response.text
+    records = store.list_generated_documents(project_id, "HOOKUP")
+    assert records[0]["template_fingerprint"] == template_fingerprint(str(path))
+    wrong_kind = store.add_project_reference(project_id, "standard", "standard.pdf", "12345678", 1, "owner")
+    invalid = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": wrong_kind["id"]})
+    assert invalid.status_code == 400
+    assert "problems" in invalid.json()["detail"]
+    missing = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": "not-a-reference"})
+    assert missing.status_code == 400 and "problems" in missing.json()["detail"]

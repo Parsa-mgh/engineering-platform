@@ -83,3 +83,17 @@ def test_generated_documents_fingerprint_migration_is_additive(tmp_path):
     assert "template_fingerprint" in columns
     assert row["id"] == "legacy-id"
     assert row["template_fingerprint"] is None
+
+
+def test_project_references_round_trip_and_schema(tmp_path):
+    store.init_db(tmp_path / "references.db")
+    project_id = store.create_project("Reference project", "owner")
+    row = store.add_project_reference(project_id, "standard", "IEC.pdf", "a1b2c3d4", 123, "owner")
+    assert row["project_id"] == project_id and row["kind"] == "standard"
+    assert store.list_project_references(project_id)[0]["id"] == row["id"]
+    assert store.get_project_reference(project_id, row["id"])["fingerprint"] == "a1b2c3d4"
+    assert store.delete_project_reference(project_id, row["id"])["id"] == row["id"]
+    assert store.get_project_reference(project_id, row["id"]) is None
+    with store._connect() as db:
+        columns = {r[1] for r in db.execute("PRAGMA table_info(project_references)")}
+    assert {"id", "project_id", "kind", "filename", "fingerprint", "size_bytes", "created_at", "created_by"} <= columns

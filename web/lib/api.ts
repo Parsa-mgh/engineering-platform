@@ -170,8 +170,9 @@ export function createProjectBaseline(projectId: string, file: File, rev: string
 
 
 
-async function downloadFile(endpoint: string, projectId: string, revisionId: string, docId: string, record: boolean, fallback: string, errorLabel: string): Promise<void> {
+async function downloadFile(endpoint: string, projectId: string, revisionId: string, docId: string, record: boolean, fallback: string, errorLabel: string, referenceId?: string): Promise<void> {
   const params = new URLSearchParams({ project_id: projectId, revision_id: revisionId, doc_id: docId, record: String(record) });
+  if (referenceId) params.set("reference_id", referenceId);
   let response: Response;
   try { response = await fetch(apiUrl(endpoint + "?" + params.toString()), { headers: authHeaders(), cache: "no-store" }); }
   catch { throw new Error("ارتباط با API برقرار نشد. وضعیت بک‌اند و آدرس API را بررسی کنید."); }
@@ -192,8 +193,20 @@ export function downloadWorkbook(projectId: string, revisionId: string, docId: s
   return downloadFile("/api/deliverable/workbook", projectId, revisionId, docId, record, "engineering_deliverable.xlsx", "ساخت فایل اکسل ناموفق بود");
 }
 
-export function downloadDrawing(projectId: string, revisionId: string, docId: string, record = true): Promise<void> {
-  return downloadFile("/api/deliverable/drawing", projectId, revisionId, docId, record, "engineering_drawing.dxf", "ساخت فایل نقشه ناموفق بود");
+export function downloadDrawing(projectId: string, revisionId: string, docId: string, record = true, referenceId?: string): Promise<void> {
+  return downloadFile("/api/deliverable/drawing", projectId, revisionId, docId, record, "engineering_drawing.dxf", "ساخت فایل نقشه ناموفق بود", referenceId);
+}
+
+export interface ProjectReference {
+  id: string; project_id: string; kind: "dxf_template" | "standard" | "design_basis" | "other";
+  filename: string; fingerprint: string; size_bytes: number; created_at: string; created_by: string;
+}
+export function getProjectReferences(projectId: string): Promise<ProjectReference[]> {
+  return request<ProjectReference[]>("/api/projects/" + encodeURIComponent(projectId) + "/references", { cache: "no-store" });
+}
+export function uploadProjectReference(projectId: string, file: File, kind: ProjectReference["kind"]): Promise<ProjectReference> {
+  const form = new FormData(); form.append("file", file); form.append("kind", kind);
+  return request<ProjectReference>("/api/projects/" + encodeURIComponent(projectId) + "/references", { method: "POST", body: form });
 }
 
 

@@ -340,3 +340,6 @@ Invalid DXF content is returned as `200` with `ok: false` and its problems.
 Invalid filename/content type and oversized uploads return `400`/`413`.
 Unauthenticated requests are rejected by the normal authentication
 dependency.
+
+
+See [Project reference library](reference_library.md) for the optional drawing `reference_id`, project-scoped storage, validation, and template fingerprint flow.
