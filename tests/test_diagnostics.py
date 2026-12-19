@@ -51,6 +51,14 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
     assert candidate["ocr_confidence"] == 1.0
     assert candidate["upscale_factor"] == candidate["effective_height_px"] / candidate["glyph_height_px"]
     assert (output / candidate["crop_saved"]).is_file()
+    assert "crop_box" in candidate
+    assert "crop_center_offset_px" in candidate
+    assert len(candidate["image_size"]) == 2
+    assert candidate["crop_padding_px"] >= 0
+    assert "bubble_center" in candidate and "bubble_radius" in candidate
+    assert "crop_clipped" in candidate
+    assert "ocr_text_padded" in candidate
+    assert (output / "hard_PT-1001.png").is_file()
 
 
 
@@ -88,6 +96,33 @@ def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
     assert summary["upscale_cap_px"] == 40.0
     assert summary["valid_tag_count"] == 1
     assert any(line.startswith("RECALL 1/2") for line in summary["lines"])
+
+
+
+def test_duplicate_ocr_text_summary_groups_synthetic_hard_tag_pair():
+    result = {
+        "candidate_count": 2,
+        "radius_bucket_counts": {"11-15px": 2},
+        "upscale": {"scaled_target_height_px": 40.0},
+        "candidates": [
+            {
+                "candidate_index": 1, "radius_px": 11, "glyph_height_px": 8,
+                "effective_height_px": 40.0, "ocr_text": "same-text",
+                "raw_ocr_text": "same-text", "parsed_tag": "PT-1001",
+                "rejection_reason": None, "crop_center_offset_px": 0.0,
+                "crop_clipped": False,
+            },
+            {
+                "candidate_index": 2, "radius_px": 12, "glyph_height_px": 8,
+                "effective_height_px": 40.0, "ocr_text": "same-text",
+                "raw_ocr_text": "same-text", "parsed_tag": "FT-2005",
+                "rejection_reason": None, "crop_center_offset_px": 1.5,
+                "crop_clipped": False,
+            },
+        ],
+    }
+    summary = build_console_summary(result, expected_tags=("PT-1001", "FT-2005"))
+    assert "DUPLICATE_OCR_TEXT: same-text <- PT-1001, FT-2005" in summary["lines"]
 
 
 def test_no_calibration_flag_is_accepted(monkeypatch, tmp_path):

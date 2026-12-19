@@ -71,17 +71,43 @@ def diagnose_image(
     for index, (cx, cy, radius) in enumerate(bubbles, start=1):
         half_w = int(radius * run_cfg.ocr_window_w_factor / 2)
         half_h = int(radius * run_cfg.ocr_window_h_factor / 2)
-        x1, x2 = max(0, cx - half_w), min(width, cx + half_w)
-        y1, y2 = max(0, cy - half_h), min(height, cy + half_h)
+        intended_box = (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+        x1, x2 = max(0, intended_box[0]), min(width, intended_box[2])
+        y1, y2 = max(0, intended_box[1]), min(height, intended_box[3])
         crop = gray[y1:y2, x1:x2]
         crop_nonempty = bool(crop.size)
+        crop_center_x = (x1 + x2) / 2.0
+        crop_center_y = (y1 + y2) / 2.0
+        crop_center_offset = float(np.hypot(crop_center_x - cx, crop_center_y - cy))
+        crop_padding = max(1, int(round(crop.shape[0] * run_cfg.ocr_padding_factor))) if crop_nonempty else 0
+        crop_clipped = (
+            intended_box[0] < 0 or intended_box[1] < 0
+            or intended_box[2] > width or intended_box[3] > height
+        )
         glyph_height = _ink_height(crop)
         variants, upscale_factor = ocr.prepare_tag_crop(crop) if crop_nonempty and ocr else ([], 1.0)
         effective_height = round(glyph_height * upscale_factor, 2)
         if crop_nonempty and ocr:
             recognized, confidence, parsed, variant = ocr.read_tag(crop)
+            # Add one existing configured padding width as diagnostic context.
+            padded_crop = cv2.copyMakeBorder(
+                crop, crop_padding, crop_padding, crop_padding, crop_padding,
+                cv2.BORDER_CONSTANT, value=255,
+            )
+            padded_result = ocr.read_tag(padded_crop)
+            ocr_text_padded = str(padded_result[0])
+            binary_variant = next(
+                (variant_image for name, variant_image in variants if name == "upscaled_otsu"),
+                None,
+            )
+            if binary_variant is not None and callable(getattr(ocr, "read", None)):
+                ocr_text_binary = str(ocr.read(binary_variant, add_padding=False)[0])
+            else:
+                ocr_text_binary = None
         else:
             recognized, confidence, parsed, variant = "", None, ""
+            ocr_text_padded = ""
+            ocr_text_binary = None
         recognized = str(recognized)
         ocr_nonempty = bool(recognized.strip())
         if parsed is None and recognized.strip():
@@ -160,6 +186,15 @@ def diagnose_image(
             "ocr_variant": variant,
             "crop_bbox": [int(x1), int(y1), int(x2), int(y2)],
             "crop_size": [int(x2 - x1), int(y2 - y1)],
+            "crop_box": [int(x1), int(y1), int(x2), int(y2)],
+            "bubble_center": [int(cx), int(cy)],
+            "bubble_radius": int(radius),
+            "crop_center_offset_px": round(crop_center_offset, 3),
+            "crop_padding_px": int(crop_padding),
+            "image_size": [int(width), int(height)],
+            "crop_clipped": bool(crop_clipped),
+            "ocr_text_padded": ocr_text_padded,
+            **({"ocr_text_binary": ocr_text_binary} if ocr_text_binary is not None else {}),
         })
 
     effective_values = [row["effective_height_px"] for row in rows]
@@ -196,6 +231,20 @@ def diagnose_image(
         "candidates": rows,
         "pipeline_thresholds_changed": False,
     }
+    summary = build_console_summary(result)
+    candidate_by_index = {row["candidate_index"]: row for row in rows}
+    for item in summary["tag_results"]:
+        candidate = candidate_by_index.get(item.get("candidate"))
+        if candidate is None:
+            continue
+        x0, y0, x1, y1 = candidate["crop_box"]
+        hard_crop = gray[y0:y1, x0:x1]
+        hard_path = destination / f"hard_{item['tag']}.png"
+        if hard_crop.size and not cv2.imwrite(str(hard_path), hard_crop):
+            raise OSError(f"Could not save hard-tag crop: {hard_path}")
+        candidate.setdefault("hard_tag_matches", []).append(item["tag"])
+        candidate["hard_crop_saved"] = hard_path.name if hard_crop.size else None
+
     (destination / "diagnostics.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -325,6 +374,24 @@ def build_console_summary(
             )
         lines.append(f"  {item['tag']}: {details}")
     lines.append(f"RECALL {valid_count}/{len(expected_tags)}")
+    selected_rows = [
+        next((row for row in candidates if row.get("candidate_index") == item["candidate"]), None)
+        for item in tag_results
+    ]
+    selected_rows = [row for row in selected_rows if row is not None]
+    max_offset = max(
+        (float(row.get("crop_center_offset_px", 0.0)) for row in selected_rows),
+        default=0.0,
+    )
+    clipped_count = sum(bool(row.get("crop_clipped")) for row in selected_rows)
+    lines.append(f"CROP_GEOMETRY: max_offset={max_offset:g}px clipped={clipped_count}")
+    duplicate_groups = {}
+    for item in tag_results:
+        raw = str(item.get("raw_ocr_text", ""))
+        duplicate_groups.setdefault(raw, []).append(item["tag"])
+    for raw, tags in duplicate_groups.items():
+        if len(tags) > 1:
+            lines.append(f"DUPLICATE_OCR_TEXT: {raw} <- {', '.join(tags)}")
     input_image = result.get("input_image")
     if input_image:
         lines.append("Input image:")

@@ -97,3 +97,35 @@ The CI summary retains its existing sections and `RECALL n/6` line, then
 prints one `TAG: raw_ocr_text=...` line per expected hard tag and the input
 image dimensions/DPI metadata. Use the raw text and saved crops together to
 distinguish OCR recognition errors from parser-format rejection.
+
+
+## Crop geometry and context evidence (Phase 17)
+
+Each candidate record adds source-image pixel geometry:
+
+- `crop_box`: actual image-clipped `[x0, y0, x1, y1]` crop bounds.
+- `bubble_center` and `bubble_radius`: the Hough-detected bubble geometry.
+- `crop_center_offset_px`: Euclidean distance from the actual crop-box centre
+  to the detected bubble centre. A nonzero value can occur when clipping shifts
+  the crop at an image edge.
+- `crop_padding_px`: existing OCR white-border padding in native pixels,
+  calculated with the configured `ocr_padding_factor`.
+- `image_size`: source image `[width, height]`; `crop_clipped` indicates
+  whether the intended, unclipped crop extended beyond those bounds.
+- `ocr_text_padded`: diagnostic-only OCR read of the same crop after adding
+  one additional border whose width equals the existing configured padding.
+  The normal OCR path and its configured padding remain unchanged.
+- `ocr_text_binary` is present when the existing Otsu/binarized crop variant
+  is available. It records a separate read of that variant and does not change
+  the production variant-selection order.
+
+The summary reports `CROP_GEOMETRY: max_offset=... clipped=...` across the
+six selected hard-tag matches. It also groups identical raw OCR strings as
+`DUPLICATE_OCR_TEXT` lines. These are evidence for reviewing whether crop
+placement or neighbouring context may explain OCR output; duplicate strings
+alone do not prove that the crop is off-centre.
+
+The six selected hard-tag crops are additionally written as
+`hard_PT-1001.png`, `hard_FT-2005.png`, `hard_LSHH-401.png`,
+`hard_FCV-120.png`, `hard_TT-3002.png`, and `hard_PDT-900.png` under
+the external `--out` directory. Existing per-candidate crop files remain.
