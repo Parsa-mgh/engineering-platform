@@ -293,8 +293,8 @@ def template_fingerprint(path: str) -> str:
 
     doc = ezdxf.readfile(path)
     header = {
-        key: _fingerprint_value(value)
-        for key, value in doc.header.items()
+        key: _fingerprint_value(doc.header.get(key))
+        for key in doc.header.varnames()
         if key.upper() not in _VOLATILE_DXF_HEADER_VARS
     }
     layers = sorted(
