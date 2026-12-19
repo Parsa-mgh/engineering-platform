@@ -3,7 +3,7 @@
 Run the diagnostic script against the generated hard baseline:
 
 ```bash
-python tests/make_synthetic_pid.py  # use the fixture helper from Python to create the PDF
+python -c "from tests.make_synthetic_pid import make_hard_pid; make_hard_pid('samples/generated/hard_150dpi.pdf')"
 python scripts/diagnose_hard.py --input samples/generated/hard_150dpi.pdf --dpi 150 --out /tmp/hard-bubble-diagnostics
 ```
 

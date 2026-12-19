@@ -97,7 +97,7 @@ jobs:
           python scripts/calibrate.py samples/pid_commons.pdf --dpi 300 --out docs/calibration/wikimedia
           python scripts/diagnose.py samples/generated/basic.pdf --page 1 --dpi 400 --out out/measure/basic --save-crops out/ocr-crops
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --out out/measure/hard --save-crops out/ocr-crops
-          python scripts/diagnose_hard.py --input samples/generated/hard_150dpi.pdf --dpi 150 --out out/measure/hard-bubbles
+          python scripts/diagnose_hard.py --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics"
           python scripts/diagnose.py samples/realistic_diagrams_pid_page.pdf --page 1 --dpi 300 --out out/measure/ibiblio
           python scripts/diagnose.py samples/pid_commons.pdf --page 1 --dpi 300 --out out/measure/wikimedia
           python scripts/measure_resolution.py
@@ -178,7 +178,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hard-bubble-diagnostics
-          path: out/measure/hard-bubbles/
+          path: ${{ runner.temp }}/hard-bubble-diagnostics/
           if-no-files-found: warn
 
       - name: Upload OCR diagnostic crops
