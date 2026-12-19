@@ -94,7 +94,11 @@ def diagnose_image(
         variants, upscale_factor = ocr.prepare_tag_crop(crop) if crop_nonempty and ocr else ([], 1.0)
         effective_height = round(glyph_height * upscale_factor, 2)
         if crop_nonempty and ocr:
+            if hasattr(ocr, "diagnostic_reads"):
+                ocr.diagnostic_reads.clear()
             recognized, confidence, parsed, variant = ocr.read_tag(crop)
+            ocr_details = dict(getattr(ocr, "last_read_details", None) or {})
+            ocr_input_image = getattr(ocr, "last_read_input", None)
             # Add one existing configured padding width as diagnostic context.
             padded_crop = cv2.copyMakeBorder(
                 crop, crop_padding, crop_padding, crop_padding, crop_padding,
@@ -114,6 +118,8 @@ def diagnose_image(
             recognized, confidence, parsed, variant = "", None, ""
             ocr_text_padded = ""
             ocr_text_binary = None
+            ocr_details = {}
+            ocr_input_image = None
         recognized = str(recognized)
         ocr_nonempty = bool(recognized.strip())
         if parsed is None and recognized.strip():
@@ -190,6 +196,16 @@ def diagnose_image(
             "parse_tag_reason": parse_tag_reason,
             "parsed_tag": parsed.get("tag") if parsed else None,
             "ocr_variant": variant,
+            "ocr_input_size": ocr_details.get("ocr_input_size", list(ocr_text_padded and crop.shape[1::-1] or crop.shape[1::-1])),
+            "ocr_input_mode": ocr_details.get("ocr_input_mode", "L" if crop.ndim == 2 else "RGB"),
+            "ocr_input_mean": ocr_details.get("ocr_input_mean", float(np.mean(crop)) if crop.size else 0.0),
+            "ocr_input_min": ocr_details.get("ocr_input_min", int(np.min(crop)) if crop.size else 0),
+            "ocr_input_max": ocr_details.get("ocr_input_max", int(np.max(crop)) if crop.size else 0),
+            "ocr_input_nonwhite_ratio": ocr_details.get("ocr_input_nonwhite_ratio", float(np.mean(crop < 127.5)) if crop.size else 0.0),
+            "ocr_psm": ocr_details.get("ocr_psm", getattr(getattr(ocr, "cfg", None), "ocr_psm", None)),
+            "ocr_lang": ocr_details.get("ocr_lang", "eng"),
+            "ocr_returned_empty": ocr_details.get("ocr_returned_empty", not bool(str(recognized).strip())),
+            "ocr_error": ocr_details.get("ocr_error"),
             "crop_bbox": [int(x1), int(y1), int(x2), int(y2)],
             "crop_size": [int(x2 - x1), int(y2 - y1)],
             "crop_box": [int(x1), int(y1), int(x2), int(y2)],
@@ -215,6 +231,7 @@ def diagnose_image(
         )
     ]
     radius_counts = dict(sorted(Counter(row["radius_bucket"] for row in rows).items()))
+    rejection_counts = dict(sorted(Counter(row["rejection_reason"] or "accepted" for row in rows).items()))
 
     result = {
         "source": "image-array",
@@ -234,11 +251,48 @@ def diagnose_image(
         },
         "effective_height_histogram": histogram,
         "radius_bucket_counts": radius_counts,
+        "candidate_rejection_counts": rejection_counts,
         "candidates": rows,
         "pipeline_thresholds_changed": False,
     }
-    summary = build_console_summary(result)
     candidate_by_index = {row["candidate_index"]: row for row in rows}
+    tag_to_candidate = {item["tag"]: candidate_by_index.get(item.get("candidate"))
+                        for item in summary["tag_results"]}
+    experiments = []
+    for tag_index, tag in enumerate(HARD_BASELINE_TAGS):
+        candidate = tag_to_candidate.get(tag)
+        if candidate is not None:
+            x0, y0, x1, y1 = candidate["crop_box"]
+            tag_crop = gray[y0:y1, x0:x1]
+            input_image = getattr(ocr, "last_read_input", None) if ocr is not None else None
+        else:
+            bx, by = HARD_BASELINE_CENTERS_150DPI[tag_index]
+            scale = dpi / HARD_BASELINE_REFERENCE_DPI
+            cx, cy, radius = int(round(bx*scale)), int(round(by*scale)), max(1,int(round(28*scale)))
+            hw, hh = int(radius*run_cfg.ocr_window_w_factor/2), int(radius*run_cfg.ocr_window_h_factor/2)
+            tag_crop = gray[max(0,cy-hh):min(height,cy+hh), max(0,cx-hw):min(width,cx+hw)]
+            input_image = None
+        pre_path = destination / f"hard_{tag}_{dpi}_pre_binary.png"
+        if tag_crop.size: cv2.imwrite(str(pre_path), tag_crop)
+        if input_image is None and ocr is not None and tag_crop.size:
+            prepared, _ = ocr.prepare_tag_crop(tag_crop)
+            input_image = prepared[0][1] if prepared else tag_crop
+        if input_image is not None and input_image.size:
+            cv2.imwrite(str(destination / f"hard_{tag}_{dpi}_ocr_input.png"), input_image)
+        current = candidate.get("raw_ocr_text", "") if candidate else ""
+        variants = [("current_preprocessing", current)]
+        raw = ocr.read(tag_crop, add_padding=True)[0] if ocr and callable(getattr(ocr,"read",None)) and tag_crop.size else ""
+        variants.append(("raw_crop", str(raw)))
+        inv = cv2.bitwise_not(tag_crop) if tag_crop.size else tag_crop
+        inverted = ocr.read(inv, add_padding=True)[0] if ocr and callable(getattr(ocr,"read",None)) and inv.size else ""
+        variants.append(("inverted_polarity", str(inverted)))
+        for name, value in variants:
+            experiments.append({"tag":tag,"dpi":dpi,"variant":name,"text":str(value),"empty":not bool(str(value).strip())})
+    result["ocr_variant_experiments"] = experiments
+    summary = build_console_summary(result)
+    for row in rows:
+        row.pop("_ocr_input_image", None)
+
     for item in summary["tag_results"]:
         candidate = candidate_by_index.get(item.get("candidate"))
         if candidate is None:
@@ -391,6 +445,8 @@ def build_console_summary(
         f"Upscale target/cap actually applied: "
         f"{upscale_target if upscale_target is not None else 'unknown'} px"
     )
+    lines.append("Candidate rejection breakdown:")
+    lines.extend(f"  {reason}: {count}" for reason, count in sorted(result.get("candidate_rejection_counts", {}).items()))
     lines.append("Expected hard-baseline tags:")
     for item in tag_results:
         if item["candidate"] is None:
@@ -452,6 +508,8 @@ def build_console_summary(
         lines.append(
             f"TAG: raw_ocr_text={raw!r} upscale={factor:.2f}x reason={reason}"
         )
+    for exp in result.get("ocr_variant_experiments", []):
+        lines.append(f"OCR_VARIANT: {exp['tag']} {exp['dpi']} variant={exp['variant']} text={exp['text']!r} empty={exp['empty']}")
     sections["lines"] = lines
     return sections
 

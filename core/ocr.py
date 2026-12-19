@@ -17,6 +17,9 @@ class OcrEngine:
         self.mode = mode
         self.cfg = cfg
         self.backend = None
+        self.diagnostic_reads = []
+        self.last_read_input = None
+        self.last_read_details = None
         if mode in ("auto", "tesseract"):
             try:
                 import pytesseract  # noqa
@@ -42,19 +45,48 @@ class OcrEngine:
             crop = cv2.copyMakeBorder(
                 crop, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255
             )
-        if self.backend == "tesseract":
-            import pytesseract
-            selected_psm = self.cfg.ocr_psm if psm is None else psm
-            selected_whitelist = self.cfg.ocr_whitelist if whitelist is None else whitelist
-            config = f"--psm {selected_psm} -c {shlex.quote('tessedit_char_whitelist=' + selected_whitelist)}"
-            txt = pytesseract.image_to_string(crop, config=config).strip()
-            return (txt if preserve_spaces else txt.replace(" ", "")), 0.75 if txt else 0.0
-        res, _ = self._rapid(crop)
-        if not res:
-            return "", 0.0
-        best = max(res, key=lambda r: r[2])
-        recognized = best[1].upper()
-        return (recognized if preserve_spaces else recognized.replace(" ", "")), float(best[2])
+        from PIL import Image
+        pil_image = Image.fromarray(crop)
+        height, width = crop.shape[:2]
+        gray = crop if crop.ndim == 2 else cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+        details = {
+            "ocr_input_size": [int(width), int(height)],
+            "ocr_input_mode": pil_image.mode,
+            "ocr_input_mean": float(np.mean(gray)),
+            "ocr_input_min": int(np.min(gray)),
+            "ocr_input_max": int(np.max(gray)),
+            "ocr_input_nonwhite_ratio": float(np.mean(gray < 127.5)),
+            "ocr_psm": self.cfg.ocr_psm if psm is None and self.backend == "tesseract" else psm,
+            "ocr_lang": "eng" if self.backend == "tesseract" else "engine-default",
+            "ocr_returned_empty": False,
+            "ocr_error": None,
+        }
+        self.last_read_input = crop.copy()
+        try:
+            if self.backend == "tesseract":
+                import pytesseract
+                selected_psm = self.cfg.ocr_psm if psm is None else psm
+                selected_whitelist = self.cfg.ocr_whitelist if whitelist is None else whitelist
+                config = f"--psm {selected_psm} -c {shlex.quote('tessedit_char_whitelist=' + selected_whitelist)}"
+                txt = pytesseract.image_to_string(crop, lang="eng", config=config).strip()
+                output = (txt if preserve_spaces else txt.replace(" ", "")), 0.75 if txt else 0.0
+            else:
+                res, _ = self._rapid(crop)
+                if not res:
+                    output = ("", 0.0)
+                else:
+                    best = max(res, key=lambda r: r[2])
+                    recognized = best[1].upper()
+                    output = (recognized if preserve_spaces else recognized.replace(" ", "")), float(best[2])
+            details["ocr_returned_empty"] = not bool(output[0].strip())
+            return output
+        except Exception as exc:
+            stderr = getattr(exc, "stderr", None)
+            details["ocr_error"] = stderr.decode(errors="replace") if isinstance(stderr, bytes) else (stderr if stderr is not None else f"{type(exc).__name__}: {exc}")
+            raise
+        finally:
+            self.last_read_details = details
+            self.diagnostic_reads.append(dict(details))
 
     def prepare_tag_crop(self, crop: np.ndarray) -> tuple[list[tuple[str, np.ndarray]], float]:
         """Upscale a tag crop to a DPI-scaled minimum height and add Otsu variant."""

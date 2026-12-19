@@ -58,6 +58,7 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
     assert "bubble_center" in candidate and "bubble_radius" in candidate
     assert "crop_clipped" in candidate
     assert "ocr_text_padded" in candidate
+    assert {"ocr_input_size", "ocr_input_mode", "ocr_input_mean", "ocr_input_min", "ocr_input_max", "ocr_input_nonwhite_ratio", "ocr_psm", "ocr_lang", "ocr_returned_empty", "ocr_error"} <= candidate.keys()
 
 
 
@@ -202,3 +203,16 @@ def test_hard_fixture_generator_exercises_150_and_340_dpi(tmp_path):
         assert low_pix.width == round(297 / 25.4 * 150)
         assert valid_pix.width == round(297 / 25.4 * 340)
         assert low_doc[0].rect == valid_doc[0].rect
+
+
+def test_ocr_variant_lines_are_emitted_for_synthetic_crop(tmp_path):
+    class DiagnosticFake(_FakeOcr):
+        def read(self, crop, **kwargs):
+            return ("", 0.0)
+    image = np.full((240, 320, 3), 255, dtype=np.uint8)
+    cv2.circle(image, (160, 120), 28, (0, 0, 0), 2, cv2.LINE_AA)
+    cv2.putText(image, "PT-1001", (128, 124), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (0, 0, 0), 1, cv2.LINE_AA)
+    report = diagnose_image(image, 300, tmp_path / "variant-diagnostics", engine=DiagnosticFake())
+    lines = build_console_summary(report)["lines"]
+    assert any("OCR_VARIANT:" in line and "variant=raw_crop" in line for line in lines)
+    assert any("OCR_VARIANT:" in line and "variant=inverted_polarity" in line for line in lines)

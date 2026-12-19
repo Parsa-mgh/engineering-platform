@@ -154,3 +154,24 @@ and unmatched tags. `BINDING` lines show the candidate index for each tag.
 `RECALL` counts only one-to-one assignments whose parsed tag exactly matches
 the expected tag. CI prints separate sections for the 150-DPI negative test
 and the 340-DPI valid-resolution baseline.
+
+
+## Phase 19: OCR engine input evidence
+
+Each candidate records the actual engine-call input dimensions and PIL mode,
+grayscale mean/min/max, the fraction darker than midpoint 127.5, PSM/language,
+whether the returned text was empty, and exception stderr. Tesseract's wrapper
+does not expose stderr for successful subprocesses; when an exception occurs,
+stderr is captured when available, otherwise the exception text is recorded.
+The engine API does not silently swallow subprocess errors in this path.
+
+For each expected tag at both 150 and 340 DPI, the external output directory
+contains `hard_<TAG>_<dpi>_ocr_input.png` and
+`hard_<TAG>_<dpi>_pre_binary.png`. When no Hough candidate maps to a tag,
+the latter uses the fixture's known reference centre; the OCR-input image is
+then the first prepared variant, not an actual OCR call from a missing candidate.
+
+The diagnostic-only `OCR_VARIANT` lines compare the current pipeline result,
+a raw source crop, and inverted polarity. These extra reads never affect tag
+selection. The rejection breakdown counts each candidate's first rejection
+reason, quantifying detector/OCR losses without threshold changes.
