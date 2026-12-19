@@ -24,6 +24,33 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: .
+  diagnostics:
+    # Fast, diagnostic-only job; it never runs the calibration sweep.
+    if: github.actor != 'github-actions[bot]'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0
+      - name: Install diagnostic dependencies
+        run: python -m pip install numpy opencv-python-headless pymupdf pytesseract
+      - name: Prepare hard baseline
+        run: |
+          python - <<'PY'
+          from tests.make_synthetic_pid import make_hard_pid
+          make_hard_pid("samples/generated/hard_150dpi.pdf")
+          PY
+      - name: Run hard-baseline diagnostics
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python scripts/diagnose_hard.py --no-calibration --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics"
   measure:
     # Diagnostic-only job: failures never gate test/web/docker.
     if: github.actor != 'github-actions[bot]'
@@ -100,7 +127,6 @@ jobs:
           python scripts/calibrate.py samples/pid_commons.pdf --dpi 300 --out docs/calibration/wikimedia
           python scripts/diagnose.py samples/generated/basic.pdf --page 1 --dpi 400 --out out/measure/basic --save-crops out/ocr-crops
           python scripts/diagnose.py samples/generated/hard_150dpi.pdf --page 1 --dpi 150 --out out/measure/hard --save-crops out/ocr-crops
-          python scripts/diagnose_hard.py --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics"
           python scripts/diagnose.py samples/realistic_diagrams_pid_page.pdf --page 1 --dpi 300 --out out/measure/ibiblio
           python scripts/diagnose.py samples/pid_commons.pdf --page 1 --dpi 300 --out out/measure/wikimedia
           python scripts/measure_resolution.py

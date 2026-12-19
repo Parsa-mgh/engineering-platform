@@ -314,7 +314,13 @@ def main(argv=None):
                         help="Hard-baseline PDF or raster image")
     parser.add_argument("--dpi", type=int, default=150)
     parser.add_argument("--out", required=True, help="Output directory outside the repository")
+    parser.add_argument(
+        "--no-calibration", action="store_true",
+        help="Run diagnostics only; skip calibration (the default diagnostic path is unchanged)",
+    )
     args = parser.parse_args(argv)
+    # This utility intentionally performs diagnostics only. The flag makes that
+    # intent explicit for the fast CI job; the separate measure job owns sweeps.
     diagnose_input(args.input, args.dpi, args.out)
 
 

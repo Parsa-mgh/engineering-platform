@@ -78,6 +78,23 @@ def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
     assert any(line.startswith("RECALL 1/2") for line in summary["lines"])
 
 
+def test_no_calibration_flag_is_accepted(monkeypatch, tmp_path):
+    from scripts import diagnose_hard
+
+    calls = []
+    monkeypatch.setattr(
+        diagnose_hard, "diagnose_input",
+        lambda input_path, dpi, out_dir: calls.append((input_path, dpi, out_dir)),
+    )
+
+    diagnose_hard.main([
+        "--no-calibration", "--input", "hard.pdf", "--dpi", "150",
+        "--out", str(tmp_path),
+    ])
+
+    assert calls == [("hard.pdf", 150, str(tmp_path))]
+
+
 def test_format_summary_returns_compact_plain_text():
     report = {
         "candidate_count": 1,

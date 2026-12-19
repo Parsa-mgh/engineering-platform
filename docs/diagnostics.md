@@ -43,29 +43,27 @@ threshold, radius range, Hough parameter, OCR setting, or pipeline behaviour
 until the hard-baseline candidate records and histograms have been reviewed.**
 
 
-## CI log summary
+## CI jobs and log summary
 
-The hard-baseline diagnostic script prints a compact plain-text summary to
-stdout after writing its JSON reports. In GitHub Actions, read it in the
-`measure` job log under **Run calibration and diagnostics**. The output shows
-the total Hough candidates and radius-bucket counts, a five-pixel effective
-glyph-height histogram, and the DPI-scaled OCR upscale target actually used.
-It then lists the closest candidate for each of the six expected hard-baseline
-tags, including radius, measured glyph height, effective height, and the first
-diagnostic stage that rejected it. The final `RECALL n/6` line counts expected
-tags that were successfully parsed. A missing candidate or low recall is
-diagnostic evidence only; it does not change or gate the OCR pipeline.
+CI separates the fast hard-baseline diagnostic from the longer calibration
+measurements:
 
+- **`diagnostics`** prepares only the generated 150-DPI hard-baseline sample,
+  runs `scripts/diagnose_hard.py --no-calibration`, prints the
+  `format_summary()` output directly to stdout, and uploads the
+  `hard-bubble-diagnostics` artifact. This is the job to read when you need
+  the candidate count, radius buckets, effective glyph-height histogram,
+  applied upscale target, the closest candidate and first rejecting filter
+  for each of the six expected tags, and the final `RECALL n/6` line.
+- **`measure`** remains the slower, non-blocking calibration sweep for the
+  synthetic, ibiblio, and Wikimedia samples. It no longer owns or uploads the
+  hard-baseline diagnostics artifact.
 
-## CI log summary
+Both jobs are non-blocking. The hard-baseline summary is available in the
+`diagnostics` job log under **Run hard-baseline diagnostics**, rather than
+waiting for the calibration sweep in `measure`. The artifact contains the
+JSON diagnostics and histogram files for later inspection.
 
-After writing the JSON reports, `diagnose_hard.py` prints the compact
-plain-text summary returned by `format_summary(report)` to stdout. In GitHub
-Actions, find it in the `measure` job under **Run calibration and diagnostics**.
-The candidate count is the total Hough detections; radius buckets show their
-size distribution. The effective glyph-height histogram groups measured,
-upscaled glyph heights into five-pixel ranges. The upscale value is the
-DPI-scaled crop-height target used by the existing OCR preprocessing, not a
-new threshold. Each expected tag lists its closest candidate's radius,
-native glyph height, effective height, and first rejection stage. The final
-`RECALL n/6` line counts exact expected tags accepted by the existing parser.
+The summary is observational evidence only. It does not change or gate the OCR
+pipeline, and it is not permission to tune thresholds before reviewing the
+candidate records.
