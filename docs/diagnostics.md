@@ -202,3 +202,6 @@ count. This quantifies radius-range rejection without changing detector
 settings. H2 is supported when raw OCR survives but a later preprocessing
 stage becomes empty or materially worse. Neither hypothesis is accepted from
 one metric alone.
+
+
+Detector interpretation: the unbounded Hough pass is a diagnostic comparison, not the production candidate list. Radius rejection counts classify that pass against the exact scaled min/max radius limits. The compact radius distribution shows only the in-range unbounded circles; the configured Hough call count is reported separately because OpenCV's Hough search itself changes when minRadius and maxRadius are constrained. There are no additional post-Hough radius filters in detect_bubbles, so post_hough_rejected is zero. The unbounded count is not expected to equal the configured detector count.

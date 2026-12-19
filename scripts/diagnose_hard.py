@@ -322,7 +322,7 @@ def diagnose_image(
             upscaled = next((im for name,im in variants if name=="upscaled_raw"),tag_crop)
             up_text, _ = ocr.read(upscaled,add_padding=False)
             stage_measurements.append({"tag":tag,"dpi":dpi,"stage":"after_upscale","text":str(up_text),"empty":not bool(str(up_text).strip())})
-            best_text,best_score,best_angle = str(up_text),0.0,0
+            best_text,best_score,best_angle = str(up_text),float(up_conf),0
             first_parse = None
             for angle in run_cfg.ocr_rotation_angles_deg:
                 rotated = upscaled if angle==0 else getattr(ocr,"_rotate_upscaled",OcrEngine._rotate_upscaled)(upscaled,angle)
@@ -347,11 +347,11 @@ def diagnose_image(
     raw_radii = np.round(raw_hough[0][:,2]).astype(int).tolist() if raw_hough is not None else []
     min_r,max_r=int(scaled(run_cfg,run_cfg.bubble_r_min)),int(scaled(run_cfg,run_cfg.bubble_r_max))
     radius_counts={"below_min_radius":sum(r<min_r for r in raw_radii),"above_max_radius":sum(r>max_r for r in raw_radii),"within_radius_range":sum(min_r<=r<=max_r for r in raw_radii)}
-    radius_distribution=dict(sorted(Counter(_radius_bucket(r) for r in raw_radii).items()))
+    radius_distribution=dict(sorted(Counter(_radius_bucket(r) for r in raw_radii if min_r <= r <= max_r).items(), key=lambda item:int(item[0].split("-")[0])))
     result["window_measurements"]=window_measurements; result["stage_measurements"]=stage_measurements
     result["wider_window_experiments"]=wider_measurements
     result["detector_breakdown"]={"unbounded_hough_circle_count":len(raw_radii),"configured_detector_count":len(bubbles),
-        "radius_filter_counts":radius_counts,"radius_distribution_before_filtering":radius_distribution,"configured_radius_range_px":[min_r,max_r]}
+        "radius_filter_counts":radius_counts,"radius_distribution_before_filtering":radius_distribution,"configured_radius_range_px":[min_r,max_r],"unbounded_hough_count":len(raw_radii)}
     result["ocr_variant_experiments"] = experiments
     summary = build_console_summary(result)
     for row in rows:
@@ -576,10 +576,11 @@ def build_console_summary(
     if detector:
         counts=detector["radius_filter_counts"]
         lines.append(f"DETECTOR: unbounded_hough={detector['unbounded_hough_circle_count']} configured_detect_bubbles={detector['configured_detector_count']} rejected_below={counts['below_min_radius']} rejected_above={counts['above_max_radius']} within_radius={counts['within_radius_range']}")
-        lines.append("DETECTOR_RADIUS_DISTRIBUTION: "+", ".join(f"{k}={v}" for k,v in detector["radius_distribution_before_filtering"].items()))
+        lines.append("DETECTOR_RADIUS_FILTER: unbounded={} below_min={} within={} above_max={} configured_hough={} post_hough_rejected=0 radius_limits={}..{}px".format(detector["unbounded_hough_count"],counts["below_min_radius"],counts["within_radius_range"],counts["above_max_radius"],detector["configured_detector_count"],detector["configured_radius_range_px"][0],detector["configured_radius_range_px"][1]))
+        lines.append("DETECTOR_RADIUS_DISTRIBUTION: "+", ".join("{}={}".format(k,v) for k,v in detector["radius_distribution_before_filtering"].items()))
     for item in result.get("window_measurements",[]):
         ink=item["ink_size"]; edges=",".join(item["ink_touches_border"]) or "none"
-        lines.append(f"WINDOW: {item['tag']} {item['dpi']} window={item['window_size'][0]}x{item['window_size'][1]} ink={ink[0]}x{ink[1]} touches={edges} ratio={item['ink_width_ratio']:.3f} window_over_radius={item['window_over_radius']:.3f}")
+        lines.append("WINDOW: {} {} window={}x{} ink={}x{} bbox={} touches={} ratio={:.3f} window_over_radius={:.3f}".format(item["tag"],item["dpi"],item["window_size"][0],item["window_size"][1],ink[0],ink[1],item["ink_bbox"],edges,item["ink_width_ratio"],item["window_over_radius"]))
     for item in result.get("stage_measurements",[]):
         lines.append(f"STAGE: {item['tag']} {item['dpi']} stage={item['stage']} text={item['text']!r} empty={item['empty']}")
         if item["stage"]=="after_rotation_best": lines.append(f"ROTATION: {item['tag']} {item['dpi']} chosen_angle={item['chosen_angle_deg']}deg score={item['score']:.4f}")
