@@ -165,7 +165,7 @@ def _junction_box_rows(record: dict) -> list[dict]:
 def _dedupe_junction_boxes(rows: list[dict]) -> list[dict]:
     unique = {}
     for row in rows:
-        key = row.get("junction_box") or row.get("tag") or repr(sorted(row.items()))
+        key = row.get("junction_box") or row.get("tag") or row.get("TAG") or repr(sorted(row.items()))
         unique.setdefault(str(key), row)
     return list(unique.values())
 
