@@ -28,7 +28,7 @@ def build_cables(signals: list[Signal], lengths: dict[str, float] | None = None)
         cable.shielding = rules["shielding"].get(kind, "")
         cable.attributes = {"signal_kind": kind if known else rules["unknown_signal_kind"],
             "subsystem": subsystem or None, "segregation_group": group, "length_m": length,
-            "reserve_percent": reserve if known else None, "size": size, "needs_review": review})
+            "reserve_percent": reserve if known else None, "size": size, "needs_review": review}
         cables.append(cable)
         mapped, unknown, review_conf = rules["mapped_confidence"], rules["unknown_confidence"], rules["review_confidence"]
         decisions.extend([
