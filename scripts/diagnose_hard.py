@@ -325,7 +325,7 @@ def diagnose_image(
             best_text,best_score,best_angle = str(up_text),0.0,0
             first_parse = None
             for angle in run_cfg.ocr_rotation_angles_deg:
-                rotated = upscaled if angle==0 else ocr._rotate_upscaled(upscaled,angle)
+                rotated = upscaled if angle==0 else getattr(ocr,"_rotate_upscaled",OcrEngine._rotate_upscaled)(upscaled,angle)
                 value, score = ocr.read(rotated,add_padding=False)
                 if value and (not best_text or len(value)>len(best_text)): best_text,best_score,best_angle=str(value),float(score),angle
                 if parse_tag(str(value)) is not None: first_parse=(str(value),float(score),angle); break
