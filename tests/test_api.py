@@ -102,7 +102,8 @@ def test_project_reference_upload_list_download_delete_round_trip(client, tmp_pa
     assert "content" not in listed.json()[0] and "path" not in listed.json()[0]
     stored = storage / "projects" / project_id / "references" / f"{row['id']}_unit-template.dxf"
     assert stored.is_file() and stored.read_bytes() == data
-    assert storage.resolve() != __import__("pathlib").Path(__file__).resolve().parents[1]
+    repo_root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    assert repo_root not in stored.resolve().parents
     download = client.get(f"/api/projects/{project_id}/references/{row['id']}/download")
     assert download.status_code == 200 and download.content == data
     deleted = client.delete(f"/api/projects/{project_id}/references/{row['id']}")
@@ -145,5 +146,13 @@ def test_drawing_reference_uses_template_fingerprint_and_invalid_reference_retur
     invalid = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": wrong_kind["id"]})
     assert invalid.status_code == 400
     assert "problems" in invalid.json()["detail"]
+    invalid_path = tmp_path / "invalid-template.dxf"
+    invalid_doc = ezdxf.new("R2010")
+    invalid_doc.blocks.new(name="JB_TERMINAL")
+    invalid_doc.saveas(invalid_path)
+    invalid_upload = client.post(f"/api/projects/{project_id}/references", data={"kind": "dxf_template"}, files={"file": ("invalid-template.dxf", invalid_path.read_bytes(), "application/dxf")})
+    invalid_template = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": invalid_upload.json()["id"]})
+    assert invalid_template.status_code == 400
+    assert invalid_template.json()["detail"]["problems"]
     missing = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": "not-a-reference"})
     assert missing.status_code == 400 and "problems" in missing.json()["detail"]
