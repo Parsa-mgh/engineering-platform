@@ -6,7 +6,7 @@ from core.models.cable import Cable
 from core.models.hookup import Hookup
 from core.models.instrument import Instrument
 from core.models.signal import Signal
-from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf, validate_template
+from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf, validate_template, default_template_fingerprint
 
 
 def test_hookup_dxf_has_layers_and_missing_field_note(tmp_path):
@@ -151,3 +151,8 @@ def test_template_validation_reports_unknown_annotation_placeholder(tmp_path):
     doc.saveas(path)
     problems = validate_template(str(path))
     assert any("{{UNKNOWN_FIELD}}" in problem for problem in problems)
+
+
+
+def test_default_dxf_template_fingerprint_is_stable():
+    assert default_template_fingerprint() == default_template_fingerprint()

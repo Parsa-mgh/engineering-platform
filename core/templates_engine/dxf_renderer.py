@@ -92,6 +92,19 @@ def default_template_fingerprint() -> str:
             if name not in doc.layers:
                 doc.layers.add(name, color=color)
         doc.saveas(path)
+        data = path.read_bytes()
+        for variable in (b"$FINGERPRINTGUID", b"$VERSIONGUID"):
+            data = re.sub(
+                rb"(" + re.escape(variable) + rb"\\n\\s*2\\n)\\{[^}]+\\}",
+                rb"\\1{00000000-0000-0000-0000-000000000000}",
+                data,
+            )
+        data = re.sub(
+            rb"(\\n\\s*1\\n)([^@\\r\\n]+) @ \\d{4}-\\d{2}-\\d{2}T[^\\r\\n]+",
+            rb"\\g<1>\\g<2> @ 2000-01-01T00:00:00.000000+00:00",
+            data,
+        )
+        path.write_bytes(data)
         return template_fingerprint(str(path))
 
 
