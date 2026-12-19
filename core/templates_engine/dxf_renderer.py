@@ -72,7 +72,7 @@ def validate_template(path: str) -> list[str]:
         for entity in container:
             if entity.dxf.layer != "ANNOTATIONS" or entity.dxftype() not in ("TEXT", "MTEXT"):
                 continue
-            for token in re.findall(r"\\{\\{([^{}]*)\\}\\}", _entity_text(entity)):
+            for token in re.findall(r"\{\{([^{}]*)\}\}", _entity_text(entity)):
                 if token not in known:
                     problems.append(
                         f"Unknown placeholder '{{{{{token}}}}}' on ANNOTATIONS "
