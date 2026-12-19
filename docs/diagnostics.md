@@ -67,3 +67,33 @@ JSON diagnostics and histogram files for later inspection.
 The summary is observational evidence only. It does not change or gate the OCR
 pipeline, and it is not permission to tune thresholds before reviewing the
 candidate records.
+
+
+## OCR evidence and input image metadata
+
+Each candidate in `diagnostics.json` now includes:
+
+- `raw_ocr_text`: the exact string returned by the existing
+  `OcrEngine.read_tag` call, without diagnostic normalization.
+- `ocr_confidence`: the confidence value returned by the active OCR backend,
+  or `null` when no OCR result was produced.
+- `upscale_factor`: measured effective glyph height divided by native glyph
+  height (1.0 when no glyph height could be measured).
+- `crop_saved`: repository-relative-to-output path of the candidate PNG,
+  such as `crops/candidate_001.png`. All crops are written beneath the
+  external `--out` directory.
+- `parse_tag_reason`: parser-derived diagnostic classification. `no match`
+  means the existing `parse_tag` returned no parsed tag; for a parsed result,
+  `wrong letters` or `wrong digits` identifies the mismatch against the
+  closest expected hard-baseline tag. `null` means the letters and digits
+  match an expected tag.
+
+The top-level `input_image` object records `width_px`, `height_px`,
+`dpi_if_known`, and `configured_minimum_dpi`. The latter reports the
+340-DPI documented input floor from `core/config.py`; it is informational
+only and does not reject or alter the image-processing pipeline.
+
+The CI summary retains its existing sections and `RECALL n/6` line, then
+prints one `TAG: raw_ocr_text=...` line per expected hard tag and the input
+image dimensions/DPI metadata. Use the raw text and saved crops together to
+distinguish OCR recognition errors from parser-format rejection.

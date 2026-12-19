@@ -39,6 +39,18 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
         "diagnostic_checks", "rejection_reason", "passed_pipeline",
     } <= candidate.keys()
     assert result["pipeline_thresholds_changed"] is False
+    assert payload["input_image"]["width_px"] == 320
+    assert payload["input_image"]["height_px"] == 240
+    assert payload["input_image"]["dpi_if_known"] == 300
+    assert payload["input_image"]["configured_minimum_dpi"] == 340
+    assert {
+        "raw_ocr_text", "ocr_confidence", "upscale_factor",
+        "crop_saved", "parse_tag_reason",
+    } <= candidate.keys()
+    assert candidate["raw_ocr_text"] == "PT-1001"
+    assert candidate["ocr_confidence"] == 1.0
+    assert candidate["upscale_factor"] == candidate["effective_height_px"] / candidate["glyph_height_px"]
+    assert (output / candidate["crop_saved"]).is_file()
 
 
 
@@ -113,5 +125,6 @@ def test_format_summary_returns_compact_plain_text():
     assert "Upscale target/cap actually applied:" in summary
     assert "Expected hard-baseline tags:" in summary
     assert "RECALL 1/6" in summary
+    assert "TAG: raw_ocr_text='PT-1001'" in summary
     assert len(summary.splitlines()) <= 60
     assert "\\x1b" not in summary

@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 
 from core.bubbles import detect_bubbles
-from core.config import DEFAULT, Config, scaled
+from core.config import DEFAULT, MINIMUM_INPUT_DPI, Config, scaled
 from core.loader import load_page_images
 from core.ocr import OcrEngine, parse_tag
 from core.preprocess import preprocess
@@ -79,10 +79,45 @@ def diagnose_image(
         variants, upscale_factor = ocr.prepare_tag_crop(crop) if crop_nonempty and ocr else ([], 1.0)
         effective_height = round(glyph_height * upscale_factor, 2)
         if crop_nonempty and ocr:
-            recognized, _confidence, parsed, variant = ocr.read_tag(crop)
+            recognized, confidence, parsed, variant = ocr.read_tag(crop)
         else:
-            recognized, parsed, variant = "", None, ""
-        ocr_nonempty = bool(str(recognized).strip())
+            recognized, confidence, parsed, variant = "", None, ""
+        recognized = str(recognized)
+        ocr_nonempty = bool(recognized.strip())
+        if parsed is None and recognized.strip():
+            parsed = parse_tag(recognized)
+        if glyph_height > 0:
+            measured_upscale_factor = round(effective_height / glyph_height, 4)
+        else:
+            measured_upscale_factor = 1.0
+        if not crop_nonempty:
+            parse_tag_reason = "no match"
+        elif parsed is None:
+            parse_tag_reason = "no match"
+        else:
+            observed_letters = "".join(ch for ch in parsed["tag"] if ch.isalpha())
+            observed_digits = "".join(ch for ch in parsed["tag"] if ch.isdigit())
+            closest_expected = min(
+                HARD_BASELINE_TAGS,
+                key=lambda tag: SequenceMatcher(
+                    None,
+                    "".join(ch for ch in tag if ch.isalnum()),
+                    "".join(ch for ch in parsed["tag"] if ch.isalnum()),
+                ).ratio(),
+            )
+            expected_letters = "".join(ch for ch in closest_expected if ch.isalpha())
+            expected_digits = "".join(ch for ch in closest_expected if ch.isdigit())
+            if observed_letters != expected_letters:
+                parse_tag_reason = "wrong letters"
+            elif observed_digits != expected_digits:
+                parse_tag_reason = "wrong digits"
+            else:
+                parse_tag_reason = None
+        crop_relative = Path("crops") / f"candidate_{index:03d}.png"
+        crop_path = destination / crop_relative
+        crop_path.parent.mkdir(parents=True, exist_ok=True)
+        if crop_nonempty and not cv2.imwrite(str(crop_path), crop):
+            raise OSError(f"Could not save diagnostic crop: {crop_path}")
         regex_pass = parsed is not None or parse_tag(str(recognized)) is not None
 
         checks = {
@@ -111,12 +146,16 @@ def diagnose_image(
             "radius_bucket": _radius_bucket(radius),
             "glyph_height_px": int(glyph_height),
             "effective_height_px": effective_height,
-            "upscale_factor": round(float(upscale_factor), 4),
+            "upscale_factor": measured_upscale_factor,
             "upscale_target_height_px": target_height,
             "diagnostic_checks": checks,
             "passed_pipeline": regex_pass,
             "rejection_reason": rejection,
-            "ocr_text": str(recognized),
+            "ocr_text": recognized,
+            "raw_ocr_text": recognized,
+            "ocr_confidence": float(confidence) if confidence is not None else None,
+            "crop_saved": crop_relative.as_posix() if crop_nonempty else None,
+            "parse_tag_reason": parse_tag_reason,
             "parsed_tag": parsed.get("tag") if parsed else None,
             "ocr_variant": variant,
             "crop_bbox": [int(x1), int(y1), int(x2), int(y2)],
@@ -139,6 +178,12 @@ def diagnose_image(
     result = {
         "source": "image-array",
         "dpi": dpi,
+        "input_image": {
+            "width_px": int(width),
+            "height_px": int(height),
+            "dpi_if_known": int(dpi) if dpi is not None else None,
+            "configured_minimum_dpi": MINIMUM_INPUT_DPI,
+        },
         "deskew_degrees": round(float(deskew_angle), 3),
         "candidate_count": len(rows),
         "upscale": {
@@ -211,6 +256,8 @@ def build_console_summary(
                 "tag": expected, "candidate": None, "radius_px": None,
                 "glyph_height_px": None, "effective_height_px": None,
                 "first_rejected_by": "no candidate detected", "valid": False,
+                "raw_ocr_text": "", "upscale_factor": 1.0,
+                "parse_tag_reason": "no candidate",
             })
         else:
             tag_results.append({
@@ -228,6 +275,13 @@ def build_console_summary(
                     )
                 ),
                 "valid": parsed_matches,
+                "raw_ocr_text": best.get("raw_ocr_text", best.get("ocr_text", "")),
+                "upscale_factor": best.get("upscale_factor", 1.0),
+                "parse_tag_reason": best.get("parse_tag_reason") or (
+                    "accepted" if str(best.get("parsed_tag") or "").upper() == expected
+                    else "wrong letters" if "".join(ch for ch in str(best.get("parsed_tag") or "") if ch.isalpha()) != "".join(ch for ch in expected if ch.isalpha())
+                    else "wrong digits"
+                ),
             })
 
     upscale_target = result.get("upscale", {}).get("scaled_target_height_px")
@@ -271,6 +325,22 @@ def build_console_summary(
             )
         lines.append(f"  {item['tag']}: {details}")
     lines.append(f"RECALL {valid_count}/{len(expected_tags)}")
+    input_image = result.get("input_image")
+    if input_image:
+        lines.append("Input image:")
+        lines.append(
+            f"  width_px={input_image.get('width_px')} "
+            f"height_px={input_image.get('height_px')} "
+            f"dpi_if_known={input_image.get('dpi_if_known')} "
+            f"configured_minimum_dpi={input_image.get('configured_minimum_dpi')}"
+        )
+    for item in tag_results:
+        raw = item.get("raw_ocr_text", "")
+        factor = float(item.get("upscale_factor") or 1.0)
+        reason = item.get("parse_tag_reason") or "accepted"
+        lines.append(
+            f"TAG: raw_ocr_text={raw!r} upscale={factor:.2f}x reason={reason}"
+        )
     sections["lines"] = lines
     return sections
 

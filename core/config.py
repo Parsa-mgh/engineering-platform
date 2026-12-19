@@ -11,6 +11,8 @@ REFERENCE_KINDS = ("dxf_template", "standard", "design_basis", "other")
 PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024
 PROJECT_REFERENCES_SUBDIR = "references"
 APP_VERSION = "0.14.0"
+# Documented source-image floor reported by diagnostics; not an OCR pipeline gate.
+MINIMUM_INPUT_DPI = 340
 SQLITE_PRAGMAS = (
     "journal_mode=WAL",
     "synchronous=NORMAL",
