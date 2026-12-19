@@ -297,3 +297,45 @@ RENDER[cad][row_pitch_mm] and col_pitch_mm, from the configured drawing
 origin; these pitches position template instances and do not calculate
 engineering geometry. With template_path=None, the existing model-geometry
 renderer behavior is unchanged.
+
+## DXF template provenance and validation (Phase 9)
+
+`template_fingerprint` is the first eight hexadecimal characters of
+SHA-256 over the exact DXF template file bytes. It records which template bytes
+were used for a drawing; it is provenance metadata, not a validity score or
+engineering approval. When the drawing endpoint uses the built-in renderer
+seed rather than a customer-supplied template, it records the fingerprint of
+the canonical generated DXF seed. Workbook generations have no DXF template
+and store `NULL`.
+
+`generated_documents.template_fingerprint` is nullable and was added with an
+additive SQLite migration, so existing audit rows remain valid. New drawing
+audit rows carry a non-null fingerprint; workbook audit rows carry `NULL`.
+
+A customer DXF template is valid only when it contains each reserved block
+exactly once: `BUBBLE`, `JB_TERMINAL`, `CABLE_ENTRY`, and `TITLE_BLOCK`.
+Every `{{...}}` token in `TEXT` or `MTEXT` entities on layer `ANNOTATIONS`
+must use one of the case-sensitive placeholders documented in the Phase 8
+template contract. Missing blocks, duplicate reserved names, unreadable DXF
+files, and unknown placeholders are reported as validation problems.
+Rendering rejects an invalid supplied template before creating the drawing.
+
+### DXF template validation API
+
+`POST /api/deliverable/template/validate` accepts one multipart file field
+named `template` containing a `.dxf` file. It uses the standard authenticated
+user dependency and the same per-user document-graph rate limit as the other
+deliverable endpoints. Uploads are limited to 50 MB. The file is written only
+inside a temporary directory and removed before the response; no server path
+is accepted from the client and no uploaded template is persisted.
+
+The response is JSON:
+
+- `ok`: `true` only when the template passes all checks.
+- `problems`: an array of human-readable validation messages; empty when `ok`
+  is `true`.
+
+Invalid DXF content is returned as `200` with `ok: false` and its problems.
+Invalid filename/content type and oversized uploads return `400`/`413`.
+Unauthenticated requests are rejected by the normal authentication
+dependency.

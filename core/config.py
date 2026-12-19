@@ -232,3 +232,12 @@ def rule_set_version() -> str:
     """Return an 8-character fingerprint of the canonical engineering RULES JSON."""
     canonical = json.dumps(RULES, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:8]
+
+
+def template_fingerprint(path: str) -> str:
+    """Return the first eight SHA-256 hex characters of a template file."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:8]

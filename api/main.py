@@ -578,6 +578,30 @@ def deliverable_workbook(
 
 
 
+@app.post("/api/deliverable/template/validate")
+async def validate_deliverable_template(
+    template: UploadFile = File(...),
+    user: dict = Depends(require_user),
+):
+    """Validate an uploaded DXF template; the upload is temporary and never retained."""
+    _docgraph_limit(user)
+    if not (template.filename or "").lower().endswith(".dxf"):
+        raise HTTPException(status_code=400, detail="Expected a .dxf file")
+    content_type = (template.content_type or "").split(";", 1)[0].strip().lower()
+    if content_type not in {"application/dxf", "image/vnd.dxf", "application/octet-stream", "application/x-autocad"}:
+        raise HTTPException(status_code=400, detail="Expected DXF content")
+    data = await template.read(MAX_FILE_SIZE + 1)
+    if len(data) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File exceeds 50 MB limit")
+    from core.templates_engine.dxf_renderer import validate_template
+    with tempfile.TemporaryDirectory(prefix="scan2cad_validate_dxf_") as temp_dir:
+        path = os.path.join(temp_dir, "uploaded_template.dxf")
+        with open(path, "wb") as target:
+            target.write(data)
+        problems = validate_template(path)
+    return {"ok": not problems, "problems": problems}
+
+
 @app.get("/api/deliverable/capabilities")
 def deliverable_capabilities(user: dict = Depends(require_user)):
     _docgraph_limit(user)
@@ -605,7 +629,9 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
     from core.engineering_rules.signal_inference import infer_signal
     from core.engineering_rules.cable_calculator import build_cables
     from core.engineering_rules.hookup_selector import select_hookup
-    from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf
+    from core.templates_engine.dxf_renderer import (
+        render_hookup_dxf, render_loop_dxf, default_template_fingerprint,
+    )
     instruments, signals, hookups = [], [], []
     pdf_path = store.get_pdf_path(revision_id)
     if pdf_path and os.path.isfile(pdf_path):
@@ -639,8 +665,11 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
     if record:
         from core.config import rule_set_version
         try:
-            store.add_generated_document(project_id, revision_id, doc_id, filename,
-                                         rule_set_version(), user["user_id"])
+            store.add_generated_document(
+                project_id, revision_id, doc_id, filename,
+                rule_set_version(), user["user_id"],
+                template_fingerprint=default_template_fingerprint(),
+            )
         except Exception:
             shutil.rmtree(temp_dir, ignore_errors=True)
             raise

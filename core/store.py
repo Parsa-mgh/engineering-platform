@@ -50,6 +50,7 @@ def init_db(path=None):
           doc_id TEXT NOT NULL,
           filename TEXT NOT NULL,
           rule_set_version TEXT NOT NULL,
+          template_fingerprint TEXT NULL,
           created_at TEXT NOT NULL,
           created_by TEXT NOT NULL,
           FOREIGN KEY(project_id) REFERENCES projects(id),
@@ -58,6 +59,9 @@ def init_db(path=None):
         CREATE INDEX IF NOT EXISTS idx_generated_documents_project_doc
           ON generated_documents(project_id,doc_id,created_at DESC,id DESC);
         """)
+        generated_columns = {row[1] for row in db.execute("PRAGMA table_info(generated_documents)")}
+        if "template_fingerprint" not in generated_columns:
+            db.execute("ALTER TABLE generated_documents ADD COLUMN template_fingerprint TEXT NULL")
         revision_columns = {row[1] for row in db.execute("PRAGMA table_info(revisions)")}
         if "pdf_path" not in revision_columns:
             db.execute("ALTER TABLE revisions ADD COLUMN pdf_path TEXT")
@@ -299,7 +303,8 @@ def get_changes(revision_id):
     return [dict(row) for row in rows]
 
 
-def add_generated_document(project_id, revision_id, doc_id, filename, rule_set_version, created_by):
+def add_generated_document(project_id, revision_id, doc_id, filename, rule_set_version, created_by,
+                           template_fingerprint=None):
     """Record a generated deliverable without creating or changing a revision."""
     init_db()
     document_id = str(uuid.uuid4())
@@ -307,14 +312,16 @@ def add_generated_document(project_id, revision_id, doc_id, filename, rule_set_v
     with _connect() as db:
         db.execute(
             """INSERT INTO generated_documents(
-                id,project_id,revision_id,doc_id,filename,rule_set_version,created_at,created_by
-            ) VALUES(?,?,?,?,?,?,?,?)""",
+                id,project_id,revision_id,doc_id,filename,rule_set_version,
+                template_fingerprint,created_at,created_by
+            ) VALUES(?,?,?,?,?,?,?,?,?)""",
             (document_id, project_id, revision_id, doc_id, filename,
-             rule_set_version, created_at, created_by),
+             rule_set_version, template_fingerprint, created_at, created_by),
         )
     return {
         "id": document_id, "project_id": project_id, "revision_id": revision_id,
         "doc_id": doc_id, "filename": filename, "rule_set_version": rule_set_version,
+        "template_fingerprint": template_fingerprint,
         "created_at": created_at, "created_by": created_by,
     }
 
@@ -324,7 +331,7 @@ def list_generated_documents(project_id, doc_id):
     init_db()
     with _connect() as db:
         rows = db.execute(
-            """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,created_at,created_by
+            """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,template_fingerprint,created_at,created_by
                FROM generated_documents
                WHERE project_id=? AND doc_id=?
                ORDER BY created_at DESC,id DESC""",

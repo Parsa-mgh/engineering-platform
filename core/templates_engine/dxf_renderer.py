@@ -6,8 +6,10 @@ from __future__ import annotations
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
+import re
+import tempfile
 import ezdxf
-from core.config import RENDER
+from core.config import RENDER, template_fingerprint
 from core.dxf_writer import LAYERS
 
 
@@ -35,8 +37,72 @@ def _missing(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
+_RESERVED_TEMPLATE_BLOCKS = ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK")
+
+
+def _entity_text(entity) -> str:
+    if entity.dxftype() == "TEXT":
+        return entity.dxf.text
+    if entity.dxftype() == "MTEXT":
+        return entity.text
+    return ""
+
+
+def validate_template(path: str) -> list[str]:
+    """Validate a customer DXF template without modifying or persisting it."""
+    try:
+        doc = ezdxf.readfile(path)
+    except Exception as exc:
+        return [f"Unable to read DXF template: {exc}"]
+
+    problems: list[str] = []
+    block_names = [block.name for block in doc.blocks]
+    folded_names = [name.casefold() for name in block_names]
+    for reserved in _RESERVED_TEMPLATE_BLOCKS:
+        count = folded_names.count(reserved.casefold())
+        if count == 0:
+            problems.append(f"Missing reserved block: {reserved}")
+        elif count > 1:
+            problems.append(f"Duplicate reserved block name: {reserved}")
+
+    known = set(_TEMPLATE_PLACEHOLDERS)
+    for block in doc.blocks:
+        for entity in block:
+            if entity.dxf.layer != "ANNOTATIONS" or entity.dxftype() not in ("TEXT", "MTEXT"):
+                continue
+            for token in re.findall(r"\\{\\{([^{}]*)\\}\\}", _entity_text(entity)):
+                if token not in known:
+                    problems.append(
+                        f"Unknown placeholder '{{{{{token}}}}}' on ANNOTATIONS "
+                        f"in block {block.name}"
+                    )
+    return problems
+
+
+def default_template_fingerprint() -> str:
+    """Fingerprint the canonical in-memory DXF seed used when no customer template is supplied."""
+    with tempfile.TemporaryDirectory(prefix="scan2cad_default_dxf_seed_") as directory:
+        path = Path(directory) / "default_seed.dxf"
+        doc = ezdxf.new("R2010", setup=True)
+        doc.header["$TDCREATE"] = 2451545.0
+        doc.header["$TDUPDATE"] = 2451545.0
+        cad = RENDER["cad"]
+        doc.header["$INSUNITS"] = cad["insunits"]
+        for name, color in LAYERS.items():
+            if name not in doc.layers:
+                doc.layers.add(name, color=color)
+        doc.saveas(path)
+        return template_fingerprint(str(path))
+
+
 def _document(template_path: str | None):
-    doc = ezdxf.readfile(template_path) if template_path else ezdxf.new("R2010", setup=True)
+    if template_path:
+        problems = validate_template(template_path)
+        if problems:
+            raise ValueError("Invalid DXF template: " + "; ".join(problems))
+        doc = ezdxf.readfile(template_path)
+    else:
+        doc = ezdxf.new("R2010", setup=True)
     cad = RENDER["cad"]
     doc.header["$INSUNITS"] = cad["insunits"]
     for name, color in LAYERS.items():

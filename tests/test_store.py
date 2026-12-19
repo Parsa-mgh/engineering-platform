@@ -25,3 +25,27 @@ def test_sql_injection_like_name_is_literal(tmp_path):
     with store._connect() as db:
         row = db.execute("SELECT name FROM projects WHERE id=?", (project_id,)).fetchone()
     assert row["name"] == name
+
+
+
+def test_generated_document_template_fingerprint_nullable_by_deliverable_type(tmp_path):
+    store.init_db(tmp_path / "generated-documents.db")
+    project_id = store.create_project("Template provenance")
+    revision_id = store.add_revision(project_id, "A", "sha256", [])
+    drawing = store.add_generated_document(
+        project_id, revision_id, "LOOP_DWG", "loop.dxf", "rules123",
+        "user-1", template_fingerprint="a1b2c3d4",
+    )
+    workbook = store.add_generated_document(
+        project_id, revision_id, "IO_LIST", "io.xlsx", "rules123", "user-1"
+    )
+    rows = {row["doc_id"]: row for row in
+            store.list_generated_documents(project_id, "LOOP_DWG") +
+            store.list_generated_documents(project_id, "IO_LIST")}
+    assert drawing["template_fingerprint"] == "a1b2c3d4"
+    assert workbook["template_fingerprint"] is None
+    assert rows["LOOP_DWG"]["template_fingerprint"] == "a1b2c3d4"
+    assert rows["IO_LIST"]["template_fingerprint"] is None
+    with store._connect() as db:
+        columns = {row[1] for row in db.execute("PRAGMA table_info(generated_documents)")}
+    assert "template_fingerprint" in columns

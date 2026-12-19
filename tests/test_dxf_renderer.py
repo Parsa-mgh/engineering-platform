@@ -1,10 +1,12 @@
 import ezdxf
+import pytest
+from core.config import template_fingerprint
 from core.dxf_writer import LAYERS
 from core.models.cable import Cable
 from core.models.hookup import Hookup
 from core.models.instrument import Instrument
 from core.models.signal import Signal
-from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf
+from core.templates_engine.dxf_renderer import render_hookup_dxf, render_loop_dxf, validate_template
 
 
 def test_hookup_dxf_has_layers_and_missing_field_note(tmp_path):
@@ -114,3 +116,38 @@ def test_template_hookup_clones_rows_and_template_none_stays_supported(tmp_path)
     plain = tmp_path / "plain.dxf"
     render_hookup_dxf(hookups[0], str(plain), None)
     assert plain.exists()
+
+
+
+def test_template_fingerprint_is_eight_hex_chars_and_tracks_bytes(tmp_path):
+    path = tmp_path / "fingerprint.dxf"
+    path.write_bytes(b"first template bytes")
+    first = template_fingerprint(str(path))
+    assert len(first) == 8
+    assert all(character in "0123456789abcdef" for character in first)
+    path.write_bytes(b"changed template bytes")
+    assert template_fingerprint(str(path)) != first
+
+
+def test_template_validation_rejects_missing_reserved_block(tmp_path):
+    path = tmp_path / "missing-bubble.dxf"
+    doc = ezdxf.new("R2010")
+    for name in ("JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
+        doc.blocks.new(name=name)
+    doc.saveas(path)
+    problems = validate_template(str(path))
+    assert any("Missing reserved block: BUBBLE" in problem for problem in problems)
+    with pytest.raises(ValueError, match="BUBBLE"):
+        render_hookup_dxf({}, str(tmp_path / "rejected.dxf"), str(path))
+
+
+def test_template_validation_reports_unknown_annotation_placeholder(tmp_path):
+    path = tmp_path / "unknown-placeholder.dxf"
+    _make_template(path)
+    doc = ezdxf.readfile(path)
+    doc.blocks["BUBBLE"].add_text(
+        "{{UNKNOWN_FIELD}}", dxfattribs={"layer": "ANNOTATIONS"}
+    )
+    doc.saveas(path)
+    problems = validate_template(str(path))
+    assert any("{{UNKNOWN_FIELD}}" in problem for problem in problems)

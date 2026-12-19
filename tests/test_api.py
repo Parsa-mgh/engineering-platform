@@ -1,4 +1,5 @@
 import io
+import ezdxf
 from fastapi.testclient import TestClient
 from api.main import app
 from core import store
@@ -49,3 +50,24 @@ def test_projects_list_is_owner_scoped(client):
     assert response.json()[0]["name"] == "Owner project"
     assert response.json()[0]["revision_count"] == 0
     assert other_project not in {item["project_id"] for item in response.json()}
+
+
+
+def test_dxf_template_validation_endpoint_reports_invalid_template(client, tmp_path):
+    path = tmp_path / "invalid-template.dxf"
+    doc = ezdxf.new("R2010")
+    for name in ("JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
+        doc.blocks.new(name=name)
+    doc.saveas(path)
+    response = client.post(
+        "/api/deliverable/template/validate",
+        files={"template": ("invalid-template.dxf", path.read_bytes(), "application/dxf")},
+    )
+    assert response.status_code == 200
+    assert response.json()["ok"] is False
+    assert any("Missing reserved block: BUBBLE" in item for item in response.json()["problems"])
+
+
+def test_dxf_template_validation_endpoint_rejects_server_path_parameter(client):
+    response = client.get("/api/deliverable/template/validate", params={"path": "/etc/passwd"})
+    assert response.status_code == 405
