@@ -41,3 +41,17 @@ factor, not a claim that every glyph itself becomes exactly 40 px high.
 These reports are evidence, not tuning instructions. **Do not change any
 threshold, radius range, Hough parameter, OCR setting, or pipeline behaviour
 until the hard-baseline candidate records and histograms have been reviewed.**
+
+
+## CI log summary
+
+The hard-baseline diagnostic script prints a compact plain-text summary to
+stdout after writing its JSON reports. In GitHub Actions, read it in the
+`measure` job log under **Run calibration and diagnostics**. The output shows
+the total Hough candidates and radius-bucket counts, a five-pixel effective
+glyph-height histogram, and the DPI-scaled OCR upscale target actually used.
+It then lists the closest candidate for each of the six expected hard-baseline
+tags, including radius, measured glyph height, effective height, and the first
+diagnostic stage that rejected it. The final `RECALL n/6` line counts expected
+tags that were successfully parsed. A missing candidate or low recall is
+diagnostic evidence only; it does not change or gate the OCR pipeline.

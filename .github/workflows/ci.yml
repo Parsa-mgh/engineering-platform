@@ -89,6 +89,9 @@ jobs:
             exit 1
           fi
       - name: Run calibration and diagnostics
+        # Keep stdout attached to the Actions log; measure remains non-blocking.
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
           set -e
           python scripts/calibrate.py samples/generated/basic.pdf --dpi 400 --truth samples/generated/basic_truth.json --out docs/calibration/basic

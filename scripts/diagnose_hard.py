@@ -4,10 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from difflib import SequenceMatcher
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HARD_BASELINE_TAGS = ("PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900")
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -122,15 +124,16 @@ def diagnose_image(
         })
 
     effective_values = [row["effective_height_px"] for row in rows]
-    if effective_values:
-        counts, edges = np.histogram(effective_values, bins="auto")
-        histogram = [
-            {"range_px": [round(float(edges[i]), 2), round(float(edges[i + 1]), 2)],
-             "count": int(counts[i])}
-            for i in range(len(counts))
-        ]
-    else:
-        histogram = []
+    histogram_counts = Counter(
+        f"{int(value // 5) * 5}-{int(value // 5) * 5 + 4}px"
+        for value in effective_values
+    )
+    histogram = [
+        {"range_px": bucket, "count": count}
+        for bucket, count in sorted(
+            histogram_counts.items(), key=lambda item: int(item[0].split("-")[0])
+        )
+    ]
     radius_counts = dict(sorted(Counter(row["radius_bucket"] for row in rows).items()))
 
     result = {
@@ -160,6 +163,118 @@ def diagnose_image(
     return result
 
 
+
+def build_console_summary(
+    result: dict, expected_tags: tuple[str, ...] = HARD_BASELINE_TAGS
+) -> dict:
+    """Build compact CI-log sections from diagnostic JSON data."""
+    candidates = result.get("candidates", [])
+    histogram_counts = Counter()
+    for row in candidates:
+        value = float(row.get("effective_height_px", 0))
+        lower = int(value // 5) * 5
+        histogram_counts[f"{lower}-{lower + 4}px"] += 1
+    histogram = [
+        {"range_px": bucket, "count": count}
+        for bucket, count in sorted(
+            histogram_counts.items(), key=lambda item: int(item[0].split("-")[0])
+        )
+    ]
+
+    tag_results = []
+    valid_expected = set()
+    for expected in expected_tags:
+        expected_norm = "".join(ch for ch in expected.upper() if ch.isalnum())
+        ranked = []
+        for candidate in candidates:
+            parsed = candidate.get("parsed_tag") or ""
+            raw = candidate.get("ocr_text") or ""
+            observed = parsed if parsed else raw
+            observed_norm = "".join(ch for ch in str(observed).upper() if ch.isalnum())
+            similarity = SequenceMatcher(None, expected_norm, observed_norm).ratio()
+            exact = bool(parsed and str(parsed).upper() == expected)
+            ranked.append((
+                int(exact), similarity,
+                float(candidate.get("effective_height_px", 0)),
+                float(candidate.get("glyph_height_px", 0)),
+                candidate,
+            ))
+        best = max(ranked, key=lambda item: item[:4])[4] if ranked else None
+        parsed_matches = any(
+            str(row.get("parsed_tag") or "").upper() == expected
+            for row in candidates
+        )
+        if parsed_matches:
+            valid_expected.add(expected)
+        if best is None:
+            tag_results.append({
+                "tag": expected, "candidate": None, "radius_px": None,
+                "glyph_height_px": None, "effective_height_px": None,
+                "first_rejected_by": "no candidate detected", "valid": False,
+            })
+        else:
+            tag_results.append({
+                "tag": expected,
+                "candidate": best.get("candidate_index"),
+                "radius_px": best.get("radius_px"),
+                "glyph_height_px": best.get("glyph_height_px"),
+                "effective_height_px": best.get("effective_height_px"),
+                "first_rejected_by": best.get("rejection_reason") or "none (valid tag)",
+                "valid": parsed_matches,
+            })
+
+    upscale_target = result.get("upscale", {}).get("scaled_target_height_px")
+    valid_count = len(valid_expected)
+    sections = {
+        "candidate_count": len(candidates),
+        "radius_bucket_counts": result.get("radius_bucket_counts", {}),
+        "effective_height_histogram": histogram,
+        "upscale_cap_px": upscale_target,
+        "tag_results": tag_results,
+        "valid_tag_count": valid_count,
+        "expected_tag_count": len(expected_tags),
+    }
+    lines = [
+        "HARD BASELINE DIAGNOSTICS",
+        f"Candidates: {sections['candidate_count']}",
+        "Radius buckets:",
+    ]
+    lines.extend(
+        f"  {bucket}: {count}"
+        for bucket, count in sorted(sections["radius_bucket_counts"].items())
+    )
+    lines.append("Effective glyph height (5 px buckets):")
+    lines.extend(
+        f"  {item['range_px']}: {item['count']}"
+        for item in histogram
+    )
+    lines.append(
+        f"Upscale target/cap actually applied: "
+        f"{upscale_target if upscale_target is not None else 'unknown'} px"
+    )
+    lines.append("Expected hard-baseline tags:")
+    for item in tag_results:
+        if item["candidate"] is None:
+            details = "no candidate"
+        else:
+            details = (
+                f"r={item['radius_px']}px glyph={item['glyph_height_px']}px "
+                f"effective={item['effective_height_px']}px "
+                f"first_rejected_by={item['first_rejected_by']}"
+            )
+        lines.append(f"  {item['tag']}: {details}")
+    lines.append(f"RECALL {valid_count}/{len(expected_tags)}")
+    sections["lines"] = lines
+    return sections
+
+
+def print_console_summary(result: dict) -> dict:
+    """Print the compact plain-text summary used in CI logs."""
+    summary = build_console_summary(result)
+    print("\\n".join(summary["lines"]), flush=True)
+    return summary
+
+
 def diagnose_input(input_path: str, dpi: int, out_dir: str | Path) -> dict:
     source = Path(input_path)
     if source.suffix.lower() == ".pdf":
@@ -177,11 +292,7 @@ def diagnose_input(input_path: str, dpi: int, out_dir: str | Path) -> dict:
     (destination / "diagnostics.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(
-        f"Candidates: {result['candidate_count']} | "
-        f"radius buckets: {result['radius_bucket_counts']} | "
-        f"scaled OCR target: {result['upscale']['scaled_target_height_px']:.1f}px"
-    )
+    print_console_summary(result)
     return result
 
 

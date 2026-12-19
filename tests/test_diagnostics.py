@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from core.ocr import parse_tag
-from scripts.diagnose_hard import diagnose_image
+from scripts.diagnose_hard import build_console_summary, diagnose_image
 
 
 class _FakeOcr:
@@ -39,3 +39,40 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
         "diagnostic_checks", "rejection_reason", "passed_pipeline",
     } <= candidate.keys()
     assert result["pipeline_thresholds_changed"] is False
+
+
+
+def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
+    result = {
+        "candidate_count": 2,
+        "radius_bucket_counts": {"6-10px": 2},
+        "upscale": {"scaled_target_height_px": 40.0},
+        "candidates": [
+            {
+                "candidate_index": 1, "radius_px": 8, "glyph_height_px": 5,
+                "effective_height_px": 10.0, "ocr_text": "PT-1001",
+                "parsed_tag": "PT-1001", "rejection_reason": None,
+            },
+            {
+                "candidate_index": 2, "radius_px": 9, "glyph_height_px": 3,
+                "effective_height_px": 6.0, "ocr_text": "",
+                "parsed_tag": None, "rejection_reason": "OCR returned no text",
+            },
+        ],
+    }
+    summary = build_console_summary(result, expected_tags=("PT-1001", "FT-2005"))
+
+    assert {
+        "candidate_count", "radius_bucket_counts", "effective_height_histogram",
+        "upscale_cap_px", "tag_results", "valid_tag_count", "expected_tag_count",
+        "lines",
+    } <= summary.keys()
+    assert summary["candidate_count"] == 2
+    assert summary["radius_bucket_counts"] == {"6-10px": 2}
+    assert summary["effective_height_histogram"] == [
+        {"range_px": "5-9px", "count": 1},
+        {"range_px": "10-14px", "count": 1},
+    ]
+    assert summary["upscale_cap_px"] == 40.0
+    assert summary["valid_tag_count"] == 1
+    assert any(line.startswith("RECALL 1/2") for line in summary["lines"])
