@@ -65,16 +65,17 @@ def test_hard_diagnostics_script_writes_expected_json(tmp_path):
 def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
     result = {
         "candidate_count": 2,
+        "dpi": 150,
         "radius_bucket_counts": {"6-10px": 2},
         "upscale": {"scaled_target_height_px": 40.0},
         "candidates": [
             {
-                "candidate_index": 1, "radius_px": 8, "glyph_height_px": 5,
+                "candidate_index": 1, "center": [260, 420], "radius_px": 8, "glyph_height_px": 5,
                 "effective_height_px": 10.0, "ocr_text": "PT-1001",
                 "parsed_tag": "PT-1001", "rejection_reason": None,
             },
             {
-                "candidate_index": 2, "radius_px": 9, "glyph_height_px": 3,
+                "candidate_index": 2, "center": [302, 420], "radius_px": 9, "glyph_height_px": 3,
                 "effective_height_px": 6.0, "ocr_text": "",
                 "parsed_tag": None, "rejection_reason": "OCR returned no text",
             },

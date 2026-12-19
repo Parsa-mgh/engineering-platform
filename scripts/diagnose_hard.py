@@ -10,6 +10,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HARD_BASELINE_TAGS = ("PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900")
+HARD_BASELINE_CENTERS_150DPI = (
+    (260, 420), (302, 420), (560, 420),
+    (850, 420), (1140, 420), (1430, 420),
+)
+HARD_BASELINE_REFERENCE_DPI = 150
+HARD_BASELINE_MAPPING_RADIUS_FACTOR = 1.5
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -275,66 +281,85 @@ def build_console_summary(
         )
     ]
 
+    dpi = float(result.get("dpi") or HARD_BASELINE_REFERENCE_DPI)
+    coordinate_scale = dpi / HARD_BASELINE_REFERENCE_DPI
+    tolerance_px = 28.0 * coordinate_scale * HARD_BASELINE_MAPPING_RADIUS_FACTOR
+    nearest_by_tag = {}
+    for expected, (base_x, base_y) in zip(expected_tags, HARD_BASELINE_CENTERS_150DPI):
+        target_x, target_y = base_x * coordinate_scale, base_y * coordinate_scale
+        ranked_centres = []
+        for candidate in candidates:
+            center = candidate.get("center") or (None, None)
+            if center[0] is None or center[1] is None:
+                continue
+            distance = float(np.hypot(float(center[0]) - target_x, float(center[1]) - target_y))
+            ranked_centres.append((distance, int(candidate.get("candidate_index", 0)), candidate))
+        nearest = min(ranked_centres, key=lambda item: (item[0], item[1])) if ranked_centres else None
+        nearest_by_tag[expected] = (
+            nearest[2] if nearest and nearest[0] <= tolerance_px else None,
+            nearest[0] if nearest and nearest[0] <= tolerance_px else None,
+        )
+
+    candidate_claims = {}
+    for expected, (candidate, distance) in nearest_by_tag.items():
+        if candidate is not None:
+            candidate_claims.setdefault(candidate["candidate_index"], []).append(expected)
+    conflicts = {
+        index: sorted(tags)
+        for index, tags in candidate_claims.items()
+        if len(tags) > 1
+    }
+    conflicted_tags = {tag for tags in conflicts.values() for tag in tags}
+
     tag_results = []
     valid_expected = set()
     for expected in expected_tags:
-        expected_norm = "".join(ch for ch in expected.upper() if ch.isalnum())
-        ranked = []
-        for candidate in candidates:
-            parsed = candidate.get("parsed_tag") or ""
-            raw = candidate.get("ocr_text") or ""
-            observed = parsed if parsed else raw
-            observed_norm = "".join(ch for ch in str(observed).upper() if ch.isalnum())
-            similarity = SequenceMatcher(None, expected_norm, observed_norm).ratio()
-            exact = bool(parsed and str(parsed).upper() == expected)
-            ranked.append((
-                int(exact), similarity,
-                float(candidate.get("effective_height_px", 0)),
-                float(candidate.get("glyph_height_px", 0)),
-                candidate,
-            ))
-        best = max(ranked, key=lambda item: item[:4])[4] if ranked else None
-        parsed_matches = any(
-            str(row.get("parsed_tag") or "").upper() == expected
-            for row in candidates
-        )
-        if parsed_matches:
-            valid_expected.add(expected)
+        best, distance = nearest_by_tag[expected]
+        if expected in conflicted_tags:
+            candidate_index = next(index for index, tags in conflicts.items() if expected in tags)
+            tag_results.append({
+                "tag": expected, "candidate": None, "candidate_index": candidate_index,
+                "radius_px": None, "glyph_height_px": None, "effective_height_px": None,
+                "first_rejected_by": f"mapping conflict at candidate {candidate_index}",
+                "valid": False, "raw_ocr_text": "", "upscale_factor": 1.0,
+                "parse_tag_reason": "mapping conflict",
+                "mapping_distance_px": round(float(distance), 3),
+            })
+            continue
         if best is None:
             tag_results.append({
-                "tag": expected, "candidate": None, "radius_px": None,
-                "glyph_height_px": None, "effective_height_px": None,
-                "first_rejected_by": "no candidate detected", "valid": False,
-                "raw_ocr_text": "", "upscale_factor": 1.0,
-                "parse_tag_reason": "no candidate",
+                "tag": expected, "candidate": None, "candidate_index": None,
+                "radius_px": None, "glyph_height_px": None, "effective_height_px": None,
+                "first_rejected_by": "no_candidate_within_tolerance",
+                "valid": False, "raw_ocr_text": "", "upscale_factor": 1.0,
+                "parse_tag_reason": "no candidate", "mapping_distance_px": None,
             })
-        else:
-            tag_results.append({
-                "tag": expected,
-                "candidate": best.get("candidate_index"),
-                "radius_px": best.get("radius_px"),
-                "glyph_height_px": best.get("glyph_height_px"),
-                "effective_height_px": best.get("effective_height_px"),
-                "first_rejected_by": (
-                    best.get("rejection_reason")
-                    or (
-                        "none (valid tag)"
-                        if str(best.get("parsed_tag") or "").upper() == expected
-                        else f"parsed tag mismatch ({best.get('parsed_tag')})"
-                    )
-                ),
-                "valid": parsed_matches,
-                "raw_ocr_text": best.get("raw_ocr_text", best.get("ocr_text", "")),
-                "upscale_factor": best.get("upscale_factor", 1.0),
-                "parse_tag_reason": best.get("parse_tag_reason") or (
-                    "accepted" if str(best.get("parsed_tag") or "").upper() == expected
-                    else "wrong letters" if "".join(ch for ch in str(best.get("parsed_tag") or "") if ch.isalpha()) != "".join(ch for ch in expected if ch.isalpha())
-                    else "wrong digits"
-                ),
-            })
+            continue
+        exact_match = str(best.get("parsed_tag") or "").upper() == expected.upper()
+        if exact_match:
+            valid_expected.add(expected)
+        tag_results.append({
+            "tag": expected,
+            "candidate": best.get("candidate_index"),
+            "candidate_index": best.get("candidate_index"),
+            "radius_px": best.get("radius_px"),
+            "glyph_height_px": best.get("glyph_height_px"),
+            "effective_height_px": best.get("effective_height_px"),
+            "first_rejected_by": (
+                best.get("rejection_reason") or
+                ("none (valid tag)" if exact_match else f"parsed tag mismatch ({best.get('parsed_tag')})")
+            ),
+            "valid": exact_match,
+            "raw_ocr_text": best.get("raw_ocr_text", best.get("ocr_text", "")),
+            "upscale_factor": best.get("upscale_factor", 1.0),
+            "parse_tag_reason": best.get("parse_tag_reason") or ("accepted" if exact_match else "wrong tag"),
+            "mapping_distance_px": round(float(distance), 3),
+        })
 
     upscale_target = result.get("upscale", {}).get("scaled_target_height_px")
     valid_count = len(valid_expected)
+    mapped_items = [item for item in tag_results if item["candidate"] is not None]
+    unmatched_tags = [item["tag"] for item in tag_results if item["candidate"] is None]
     sections = {
         "candidate_count": len(candidates),
         "radius_bucket_counts": result.get("radius_bucket_counts", {}),
@@ -343,6 +368,10 @@ def build_console_summary(
         "tag_results": tag_results,
         "valid_tag_count": valid_count,
         "expected_tag_count": len(expected_tags),
+        "mapping_matched_count": len(mapped_items),
+        "mapping_unique_candidate_count": len({item["candidate"] for item in mapped_items}),
+        "mapping_unmatched_tags": unmatched_tags,
+        "mapping_conflicts": conflicts,
     }
     lines = [
         "HARD BASELINE DIAGNOSTICS",
@@ -373,10 +402,24 @@ def build_console_summary(
                 f"first_rejected_by={item['first_rejected_by']}"
             )
         lines.append(f"  {item['tag']}: {details}")
-    lines.append(f"RECALL {valid_count}/{len(expected_tags)}")
+    lines.append(
+        f"MAPPING: matched={len(mapped_items)}/{len(expected_tags)} "
+        f"unique_candidates={len({item['candidate'] for item in mapped_items})} "
+        f"unmatched={','.join(unmatched_tags) if unmatched_tags else 'none'}"
+    )
+    for item in tag_results:
+        if item["candidate"] is not None:
+            lines.append(f"  BINDING: {item['tag']} -> candidate {item['candidate']}")
+        elif item.get("candidate_index") is not None:
+            lines.append(f"  BINDING: {item['tag']} -> conflict candidate {item['candidate_index']}")
+        else:
+            lines.append(f"  BINDING: {item['tag']} -> no_candidate_within_tolerance")
+    for candidate_index, tags in sorted(conflicts.items()):
+        lines.append(f"MAPPING_CONFLICT: {','.join(tags)} -> candidate {candidate_index}")
+    lines.append(f"RECALL {valid_count}/{len(expected_tags)} (one-to-one exact parsed-tag matches only)")
     selected_rows = [
         next((row for row in candidates if row.get("candidate_index") == item["candidate"]), None)
-        for item in tag_results
+        for item in tag_results if item.get("candidate") is not None
     ]
     selected_rows = [row for row in selected_rows if row is not None]
     max_offset = max(
