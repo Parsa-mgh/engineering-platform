@@ -78,7 +78,7 @@ def test_template_blocks_clone_and_replace_placeholders(tmp_path):
     doc = ezdxf.readfile(output)
     names = [item.dxf.name for item in doc.modelspace().query("INSERT")]
     assert sum(name.startswith("_RENDER_BUBBLE_") for name in names) == 2
-    assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 4
+    assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 2
     assert sum(name.startswith("_RENDER_CABLE_ENTRY_") for name in names) == 2
     texts = []
     for block in doc.blocks:

@@ -131,7 +131,14 @@ def _template_context(*records: dict) -> dict[str, str]:
     context = {}
     for placeholder, keys in _TEMPLATE_PLACEHOLDERS.items():
         value = None
-        for key in keys:
+        if placeholder == "CABLE_NO":
+            for record in reversed(records):
+                value = _nested(record, "cable_no")
+                if _missing(value) and ("cores" in record or "cable_type" in record):
+                    value = record.get("tag")
+                if not _missing(value):
+                    break
+        for key in (() if not _missing(value) else keys):
             for record in records:
                 value = _nested(record, key)
                 if not _missing(value):
@@ -153,6 +160,14 @@ def _junction_box_rows(record: dict) -> list[dict]:
             for item in values:
                 found.append(_mapping(item) if isinstance(item, dict) else {"junction_box": item, "tag": item})
     return found
+
+
+def _dedupe_junction_boxes(rows: list[dict]) -> list[dict]:
+    unique = {}
+    for row in rows:
+        key = row.get("junction_box") or row.get("tag") or repr(sorted(row.items()))
+        unique.setdefault(str(key), row)
+    return list(unique.values())
 
 
 def _cable_rows(record: dict) -> list[dict]:
@@ -183,7 +198,7 @@ def _apply_template_blocks(doc, msp, groups: dict[str, list[dict]]) -> None:
     global_context = next((rows[0] for rows in groups.values() if rows), {})
     for entity in msp:
         _replace_template_text(entity, global_context)
-    for reserved_name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY"):
+    for reserved_name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
         rows = groups.get(reserved_name, [])
         if reserved_name not in doc.blocks:
             raise ValueError(f"DXF template is missing reserved block: {reserved_name}")
@@ -217,7 +232,8 @@ def render_hookup_dxf(hookup, out_path: str, template_path: str | None = None) -
     for record in records:
         template_groups["BUBBLE"].append(_template_context(record))
         template_groups["JB_TERMINAL"].extend(_template_context(jb) for jb in _junction_box_rows(record))
-        template_groups["CABLE_ENTRY"].extend(_template_context(cable, record) for cable in _cable_rows(record))
+        template_groups["CABLE_ENTRY"].extend(_template_context(cable) for cable in _cable_rows(record))
+    template_groups["JB_TERMINAL"] = _dedupe_junction_boxes(template_groups["JB_TERMINAL"])
     for index, record in enumerate(records):
         origin = _origin(index)
         notes = [f"HOOK-UP: {record.get('tag') or 'NEEDS REVIEW'}"]
@@ -254,6 +270,7 @@ def render_loop_dxf(instrument, signals, cables, out_path: str, template_path: s
     for cable in cable_records:
         template_groups["JB_TERMINAL"].extend(_template_context(jb, cable) for jb in _junction_box_rows(cable))
         template_groups["CABLE_ENTRY"].append(_template_context(cable))
+    template_groups["JB_TERMINAL"] = _dedupe_junction_boxes(template_groups["JB_TERMINAL"])
     for index, record in enumerate(instruments):
         origin, tag = _origin(index), record.get("tag")
         notes = [f"INSTRUMENT LOOP: {tag or 'NEEDS REVIEW'}"]
