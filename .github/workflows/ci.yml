@@ -51,6 +51,14 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           python scripts/diagnose_hard.py --no-calibration --input samples/generated/hard_150dpi.pdf --dpi 150 --out "$RUNNER_TEMP/hard-bubble-diagnostics"
+      - name: Upload hard-baseline bubble diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hard-bubble-diagnostics
+          path: ${{ runner.temp }}/hard-bubble-diagnostics/
+          if-no-files-found: warn
+
   measure:
     # Diagnostic-only job: failures never gate test/web/docker.
     if: github.actor != 'github-actions[bot]'
@@ -200,14 +208,6 @@ jobs:
           path: |
             out/
             docs/calibration/
-          if-no-files-found: warn
-
-      - name: Upload hard-baseline bubble diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: hard-bubble-diagnostics
-          path: ${{ runner.temp }}/hard-bubble-diagnostics/
           if-no-files-found: warn
 
       - name: Upload OCR diagnostic crops
