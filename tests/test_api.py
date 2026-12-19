@@ -172,3 +172,54 @@ def test_api_startup_rejects_default_secret(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "init_db", lambda: (_ for _ in ()).throw(AssertionError("database must not initialize")))
     with pytest.raises(RuntimeError, match="insecure default"):
         startup()
+
+
+def test_api_version_is_public_and_contains_build_provenance(client):
+    import re
+    response = client.get("/api/version")
+    assert response.status_code == 200
+    payload = response.json()
+    assert {
+        "app_version", "rule_set_version", "template_fingerprint_default",
+        "git_sha", "python",
+    } == set(payload)
+    assert payload["app_version"] == "0.14.0"
+    assert re.fullmatch(r"[0-9a-f]{8}", payload["rule_set_version"])
+    assert isinstance(payload["template_fingerprint_default"], str)
+    assert payload["python"]
+
+
+def test_response_has_generated_request_id(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.headers.get("X-Request-ID")
+
+
+def test_request_id_header_is_echoed(client):
+    response = client.get("/health", headers={"X-Request-ID": "abc123"})
+    assert response.headers.get("X-Request-ID") == "abc123"
+
+
+def test_deliverable_history_pagination_preserves_default_and_returns_total(client, monkeypatch):
+    from api import main as api_main
+    project_id = client.post("/api/projects", json={"name": "History"}).json()["project_id"]
+    revision_id = store.add_revision(project_id, "A", "history-sha", [], status="approved")
+    store.add_generated_document(project_id, revision_id, "HOOKUP", "one.dxf", "rules123", "owner")
+    store.add_generated_document(project_id, revision_id, "HOOKUP", "two.dxf", "rules123", "owner")
+    monkeypatch.setattr(api_main.docgraph, "load_graph", lambda: {
+        "nodes": [{"id": "HOOKUP"}], "edges": [],
+    })
+    default = client.get("/api/deliverable/history", params={
+        "project_id": project_id, "doc_id": "HOOKUP",
+    })
+    assert default.status_code == 200
+    assert isinstance(default.json(), list)
+    paged = client.get("/api/deliverable/history", params={
+        "project_id": project_id, "doc_id": "HOOKUP", "limit": 1,
+    })
+    assert paged.status_code == 200
+    payload = paged.json()
+    assert len(payload["items"]) == 1
+    assert payload["total"] == 2
+    assert payload["limit"] == 1
+    assert payload["offset"] == 0

@@ -55,6 +55,7 @@ Compose از دو production image استفاده می‌کند. API با Uvicor
 
 | Variable | Value |
 |---|---|
+| `PID_GIT_SHA` | اختیاری | شناسه commit مستقرشده؛ در پاسخ `GET /api/version` نمایش داده می‌شود. |
 | `PID_SECRET_KEY` | خروجی یک secret تصادفی جدید، حداقل 48 بایت entropy |
 | `PID_DB_PATH` | `/data/pid.db` |
 | `PID_STORAGE_DIR` | `/data` |
@@ -105,3 +106,32 @@ docker compose -f docker-compose.prod.yml logs -f web
 ```bash
 docker compose -f docker-compose.prod.yml down
 ```
+
+
+## Backup and restore
+
+Run the backup script on the API host while the service is running. SQLite is
+copied with its online backup API, and `PID_STORAGE_DIR/projects/` is copied
+into the same backup directory.
+
+```bash
+python scripts/backup.py --db /data/pid.db --storage /data --out /tmp/backup
+```
+
+The output contains `pid.db`, `storage/projects/`, and `manifest.json`.
+Verify the manifest and retain the complete backup directory off-host.
+
+To restore, stop the API first, replace the database, restore the project
+storage tree from that same backup, and restart the API:
+
+```bash
+# Stop the API service/container first.
+cp /tmp/backup/pid.db /data/pid.db
+mkdir -p /data/projects
+cp -a /tmp/backup/storage/projects/. /data/projects/
+# Restart the API service/container.
+```
+
+Restore the database and storage files from the same backup set. Do not restore
+while the API is running, and preserve ownership and permissions required by
+the service account.

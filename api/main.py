@@ -1,6 +1,7 @@
 """FastAPI endpoints wrapping the Scan2CAD core pipeline."""
 from __future__ import annotations
-import json, os, re, shutil, tempfile
+import json, os, re, shutil, tempfile, sys, time, uuid, logging
+from datetime import datetime, timezone
 from typing import Any
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,8 +10,8 @@ from pydantic import BaseModel
 from starlette.background import BackgroundTask
 from core import auth, store, ratelimit
 from core.config import (
-    RENDER, REFERENCE_KINDS, PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES,
-    project_references_directory, template_fingerprint,
+    APP_VERSION, RENDER, REFERENCE_KINDS, PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES,
+    project_references_directory, template_fingerprint, rule_set_version,
 )
 import sqlite3
 from core.notify import load_config_from_env, notify_all
@@ -28,7 +29,37 @@ def _cors_origins() -> list[str]:
     configured = os.getenv("PID_CORS_ORIGINS", "http://localhost:3000")
     return [origin.strip() for origin in configured.split(",") if origin.strip()]
 
-app = FastAPI(title="Scan2CAD API", version="0.1.0")
+app = FastAPI(title="Scan2CAD API", version=APP_VERSION)
+_access_logger = logging.getLogger("api.access")
+_access_logger.setLevel(logging.INFO)
+_access_handler = logging.StreamHandler(sys.stderr)
+_access_handler.setLevel(logging.INFO)
+_access_logger.addHandler(_access_handler)
+_access_logger.propagate = False
+
+
+@app.middleware("http")
+async def request_observability(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        _access_logger.info(json.dumps({
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status": status_code,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+        }, separators=(",", ":"), ensure_ascii=False))
+
+
 app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(),
     allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
@@ -143,6 +174,19 @@ def _notification_payload(revision_id: str):
     summary={"added":len(counts["added"]),"removed":len(counts["removed"]),
              "modified":len(counts["modified"]),"total_changes":sum(len(v) for v in counts.values())}
     return summary,diff
+
+@app.get("/api/version")
+def api_version():
+    """Expose build and engineering-rule provenance without requiring authentication."""
+    from core.templates_engine.dxf_renderer import default_template_fingerprint
+    return {
+        "app_version": APP_VERSION,
+        "rule_set_version": rule_set_version(),
+        "template_fingerprint_default": default_template_fingerprint(),
+        "git_sha": os.getenv("PID_GIT_SHA") or None,
+        "python": ".".join(str(part) for part in sys.version_info[:3]),
+    }
+
 
 @app.get("/health")
 def health():
@@ -698,6 +742,7 @@ def deliverable_capabilities(user: dict = Depends(require_user)):
 
 
 @app.get("/api/deliverable/drawing")
+@app.post("/api/deliverable/drawing")
 def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: bool = True,
                         reference_id: str | None = None,
                         user: dict = Depends(require_user)):
@@ -786,12 +831,32 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
 def deliverable_history(
     project_id: str,
     doc_id: str,
+    limit: int | None = None,
+    offset: int | None = None,
     user: dict = Depends(require_user),
 ):
-    """List generated workbook metadata for a project document, newest first."""
+    """List generated deliverables newest first.
+
+    With neither pagination parameter supplied, preserve the legacy bare-list
+    response. Supplying limit or offset returns {items,total,limit,offset}.
+    """
     _docgraph_limit(user)
     _require_project_owner(project_id, user)
     graph = docgraph.load_graph()
     if not any(item["id"] == doc_id for item in graph["nodes"]):
         raise HTTPException(status_code=404, detail="Document node not found")
-    return store.list_generated_documents(project_id, doc_id)
+    rows = store.list_generated_documents(project_id, doc_id)
+    if limit is None and offset is None:
+        return rows
+    effective_limit = 50 if limit is None else limit
+    effective_offset = 0 if offset is None else offset
+    if effective_limit < 1 or effective_limit > 200:
+        raise HTTPException(status_code=422, detail="limit must be between 1 and 200")
+    if effective_offset < 0:
+        raise HTTPException(status_code=422, detail="offset must be non-negative")
+    return {
+        "items": rows[effective_offset:effective_offset + effective_limit],
+        "total": len(rows),
+        "limit": effective_limit,
+        "offset": effective_offset,
+    }

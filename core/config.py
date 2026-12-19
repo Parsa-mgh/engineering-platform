@@ -10,6 +10,13 @@ from pathlib import Path
 REFERENCE_KINDS = ("dxf_template", "standard", "design_basis", "other")
 PROJECT_REFERENCE_MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024
 PROJECT_REFERENCES_SUBDIR = "references"
+APP_VERSION = "0.14.0"
+SQLITE_PRAGMAS = (
+    "journal_mode=WAL",
+    "synchronous=NORMAL",
+    "busy_timeout=5000",
+    "foreign_keys=ON",
+)
 DEFAULT_PID_STORAGE_DIR = str(Path.home() / ".local" / "share" / "engineering-platform")
 
 

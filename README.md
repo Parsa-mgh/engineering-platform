@@ -173,6 +173,12 @@ GitHub Actions سه job مستقل اجرا می‌کند:
 
 فهرست دسته‌بندی‌شده مستندات: [docs/README.md](docs/README.md).
 
+## Operations
+
+- [استقرار، نگهداری و Backup/Restore](docs/deploy.md)
+- [تشخیص و گزارش‌های diagnostics](docs/diagnostics.md)
+- اطلاعات نسخه و provenance استقرار از endpoint عمومی `GET /api/version` قابل دریافت است.
+
 ## محرمانگی
 
 نقشه‌ها و مدارک واقعی پروژه را در مخزن Git قرار ندهید. فایل‌های ورودی مهندسی و داده‌های عملیاتی باید خارج از repository و در فضای ذخیره‌سازی کنترل‌شده نگهداری شوند.

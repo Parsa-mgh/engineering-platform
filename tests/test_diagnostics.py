@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from core.ocr import parse_tag
-from scripts.diagnose_hard import build_console_summary, diagnose_image
+from scripts.diagnose_hard import build_console_summary, diagnose_image, format_summary
 
 
 class _FakeOcr:
@@ -76,3 +76,25 @@ def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
     assert summary["upscale_cap_px"] == 40.0
     assert summary["valid_tag_count"] == 1
     assert any(line.startswith("RECALL 1/2") for line in summary["lines"])
+
+
+def test_format_summary_returns_compact_plain_text():
+    report = {
+        "candidate_count": 1,
+        "radius_bucket_counts": {"6-10px": 1},
+        "upscale": {"scaled_target_height_px": 40.0},
+        "candidates": [{
+            "candidate_index": 1, "radius_px": 8, "glyph_height_px": 4,
+            "effective_height_px": 8.0, "ocr_text": "PT-1001",
+            "parsed_tag": "PT-1001", "rejection_reason": None,
+        }],
+    }
+    summary = format_summary(report)
+    assert "HARD BASELINE DIAGNOSTICS" in summary
+    assert "Radius buckets:" in summary
+    assert "Effective glyph height (5 px buckets):" in summary
+    assert "Upscale target/cap actually applied:" in summary
+    assert "Expected hard-baseline tags:" in summary
+    assert "RECALL 1/6" in summary
+    assert len(summary.splitlines()) <= 60
+    assert "\\x1b" not in summary

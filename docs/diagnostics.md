@@ -55,3 +55,17 @@ tags, including radius, measured glyph height, effective height, and the first
 diagnostic stage that rejected it. The final `RECALL n/6` line counts expected
 tags that were successfully parsed. A missing candidate or low recall is
 diagnostic evidence only; it does not change or gate the OCR pipeline.
+
+
+## CI log summary
+
+After writing the JSON reports, `diagnose_hard.py` prints the compact
+plain-text summary returned by `format_summary(report)` to stdout. In GitHub
+Actions, find it in the `measure` job under **Run calibration and diagnostics**.
+The candidate count is the total Hough detections; radius buckets show their
+size distribution. The effective glyph-height histogram groups measured,
+upscaled glyph heights into five-pixel ranges. The upscale value is the
+DPI-scaled crop-height target used by the existing OCR preprocessing, not a
+new threshold. Each expected tag lists its closest candidate's radius,
+native glyph height, effective height, and first rejection stage. The final
+`RECALL n/6` line counts exact expected tags accepted by the existing parser.

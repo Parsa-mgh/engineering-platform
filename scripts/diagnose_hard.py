@@ -275,10 +275,15 @@ def build_console_summary(
     return sections
 
 
+def format_summary(report: dict) -> str:
+    """Return the compact plain-text CI summary (at most 60 lines)."""
+    return "\n".join(build_console_summary(report)["lines"])
+
+
 def print_console_summary(result: dict) -> dict:
     """Print the compact plain-text summary used in CI logs."""
     summary = build_console_summary(result)
-    print("\\n".join(summary["lines"]), flush=True)
+    print(format_summary(result), flush=True)
     return summary
 
 

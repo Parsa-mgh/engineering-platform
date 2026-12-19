@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from core.config import SQLITE_PRAGMAS
+
 _STATUSES = {"draft", "pending", "approved", "rejected"}
 _DB_PATH: str | None = None
 
@@ -19,11 +21,19 @@ def _path():
     return _DB_PATH or os.getenv("PID_DB_PATH", "./data/pid.db")
 
 
-def _connect():
-    connection = sqlite3.connect(_path(), timeout=30)
+def connect_database(path, timeout=30):
+    """Open SQLite with the shared durability and integrity pragmas."""
+    db_path = Path(path).expanduser()
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(str(db_path), timeout=timeout)
     connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys=ON")
+    for pragma in SQLITE_PRAGMAS:
+        connection.execute(f"PRAGMA {pragma}")
     return connection
+
+
+def _connect():
+    return connect_database(_path())
 
 
 def init_db(path=None):
@@ -32,7 +42,7 @@ def init_db(path=None):
         _DB_PATH = str(path)
     db_path = _path()
     Path(db_path).expanduser().parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path, timeout=30) as db:
+    with connect_database(db_path, timeout=30) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS revisions(id TEXT PRIMARY KEY,project_id TEXT NOT NULL,rev TEXT NOT NULL,
