@@ -219,7 +219,14 @@ def build_console_summary(
                 "radius_px": best.get("radius_px"),
                 "glyph_height_px": best.get("glyph_height_px"),
                 "effective_height_px": best.get("effective_height_px"),
-                "first_rejected_by": best.get("rejection_reason") or "none (valid tag)",
+                "first_rejected_by": (
+                    best.get("rejection_reason")
+                    or (
+                        "none (valid tag)"
+                        if str(best.get("parsed_tag") or "").upper() == expected
+                        else f"parsed tag mismatch ({best.get('parsed_tag')})"
+                    )
+                ),
                 "valid": parsed_matches,
             })
 
