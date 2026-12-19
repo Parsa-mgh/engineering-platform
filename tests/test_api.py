@@ -123,7 +123,7 @@ def test_project_reference_ownership_enforced_across_projects(client, tmp_path, 
                         ("delete", f"/api/projects/{owner_project}/references/{ref_id}")):
         response = getattr(client, method)(url, headers={"X-API-Key": other["api_key"]})
         assert response.status_code == 404
-    assert client.get(f"/api/projects/{other_project}/references").json() == []
+    assert client.get(f"/api/projects/{other_project}/references").status_code == 404
 
 
 def test_drawing_reference_uses_template_fingerprint_and_invalid_reference_returns_problems(client, tmp_path, monkeypatch):
