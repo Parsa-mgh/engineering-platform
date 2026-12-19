@@ -171,7 +171,8 @@ RENDER = {
         "grid_columns": 2, "grid_column_spacing_mm": 180.0,
         "grid_row_spacing_mm": 100.0, "row_pitch_mm": 100.0, "col_pitch_mm": 180.0,
         "placeholder_missing_text": "NEEDS REVIEW", "grid_origin_x_mm": 0.0,
-        "grid_origin_y_mm": 0.0, "note_line_spacing_mm": 5.0,
+        "grid_origin_y_mm": 0.0, "title_block_origin_x_mm": 0.0,
+        "title_block_origin_y_mm": 0.0, "note_line_spacing_mm": 5.0,
         "geometry_layers": {"line": "PIPING_PROCESS", "circle": "INSTRUMENT_BUBBLES", "rectangle": "EQUIPMENT", "text": "ANNOTATIONS"}},
     "sheet_names": (
         "Cover", "Instrument Index", "IO List", "Cause & Effect",

@@ -265,9 +265,10 @@ readable DXF containing these reserved block definitions:
   supplied hook-up/instrument row).
 - JB_TERMINAL: cloned once per explicitly supplied junction-box record.
 - CABLE_ENTRY: cloned once per supplied cable row.
-- TITLE_BLOCK: reserved for title-block artwork and placeholder text. It is
-  retained as a template block; it is not multiplied per instrument,
-  junction box, or cable.
+- TITLE_BLOCK: inserted exactly once as the drawing title block. Its insertion
+  point is controlled by title_block_origin_x_mm and
+  title_block_origin_y_mm under RENDER[cad]. It is not multiplied per
+  instrument, junction box, or cable.
 
 Text entities on layer ANNOTATIONS may use these case-sensitive tokens:
 

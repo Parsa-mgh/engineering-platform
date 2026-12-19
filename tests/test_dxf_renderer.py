@@ -80,10 +80,13 @@ def test_template_blocks_clone_and_replace_placeholders(tmp_path):
     assert sum(name.startswith("_RENDER_BUBBLE_") for name in names) == 2
     assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 2
     assert sum(name.startswith("_RENDER_CABLE_ENTRY_") for name in names) == 2
+    assert names.count("TITLE_BLOCK") == 1
     texts = []
     for block in doc.blocks:
         texts.extend(entity.dxf.text for entity in block if entity.dxftype() == "TEXT")
     texts.extend(entity.dxf.text for entity in doc.modelspace().query("TEXT"))
+    texts.extend(entity.text for entity in doc.modelspace().query("MTEXT"))
+    texts.extend(entity.text for block in doc.blocks for entity in block if entity.dxftype() == "MTEXT")
     assert any("PT-101" in value and "Pressure" in value for value in texts)
     assert any("NEEDS REVIEW" in value for value in texts)
     assert not any("{{" in value for value in texts)
@@ -107,6 +110,7 @@ def test_template_hookup_clones_rows_and_template_none_stays_supported(tmp_path)
     assert sum(name.startswith("_RENDER_BUBBLE_") for name in names) == 2
     assert sum(name.startswith("_RENDER_JB_TERMINAL_") for name in names) == 1
     assert sum(name.startswith("_RENDER_CABLE_ENTRY_") for name in names) == 1
+    assert names.count("TITLE_BLOCK") == 1
     plain = tmp_path / "plain.dxf"
     render_hookup_dxf(hookups[0], str(plain), None)
     assert plain.exists()

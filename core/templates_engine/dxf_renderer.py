@@ -110,7 +110,7 @@ def _draw_geometry(msp, record: dict, origin: tuple[float, float]) -> bool:
 
 _TEMPLATE_PLACEHOLDERS = {
     "TAG": ("tag",), "SERVICE": ("service",),
-    "CABLE_NO": ("cable_no", "tag"), "CORE_COUNT": ("cores",),
+    "CABLE_NO": ("cable_no",), "CORE_COUNT": ("cores",),
     "SIGNAL_KIND": ("kind",), "LOOP_NO": ("loop_no",),
     "PANEL": ("panel",), "DOC_NO": ("doc_no",), "REV": ("rev",),
 }
@@ -198,7 +198,13 @@ def _apply_template_blocks(doc, msp, groups: dict[str, list[dict]]) -> None:
     global_context = next((rows[0] for rows in groups.values() if rows), {})
     for entity in msp:
         _replace_template_text(entity, global_context)
-    for reserved_name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY", "TITLE_BLOCK"):
+    if "TITLE_BLOCK" not in doc.blocks:
+        raise ValueError("DXF template is missing reserved block: TITLE_BLOCK")
+    msp.add_blockref(
+        "TITLE_BLOCK",
+        insert=(cad["title_block_origin_x_mm"], cad["title_block_origin_y_mm"]),
+    )
+    for reserved_name in ("BUBBLE", "JB_TERMINAL", "CABLE_ENTRY"):
         rows = groups.get(reserved_name, [])
         if reserved_name not in doc.blocks:
             raise ValueError(f"DXF template is missing reserved block: {reserved_name}")
