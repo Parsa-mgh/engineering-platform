@@ -206,6 +206,7 @@ def diagnose_image(
             "ocr_lang": ocr_details.get("ocr_lang", "eng"),
             "ocr_returned_empty": ocr_details.get("ocr_returned_empty", not bool(str(recognized).strip())),
             "ocr_error": ocr_details.get("ocr_error"),
+            "_ocr_input_image": ocr_input_image,
             "crop_bbox": [int(x1), int(y1), int(x2), int(y2)],
             "crop_size": [int(x2 - x1), int(y2 - y1)],
             "crop_box": [int(x1), int(y1), int(x2), int(y2)],
@@ -255,6 +256,7 @@ def diagnose_image(
         "candidates": rows,
         "pipeline_thresholds_changed": False,
     }
+    summary = build_console_summary(result)
     candidate_by_index = {row["candidate_index"]: row for row in rows}
     tag_to_candidate = {item["tag"]: candidate_by_index.get(item.get("candidate"))
                         for item in summary["tag_results"]}
@@ -264,7 +266,7 @@ def diagnose_image(
         if candidate is not None:
             x0, y0, x1, y1 = candidate["crop_box"]
             tag_crop = gray[y0:y1, x0:x1]
-            input_image = getattr(ocr, "last_read_input", None) if ocr is not None else None
+            input_image = candidate.get("_ocr_input_image")
         else:
             bx, by = HARD_BASELINE_CENTERS_150DPI[tag_index]
             scale = dpi / HARD_BASELINE_REFERENCE_DPI
@@ -281,10 +283,10 @@ def diagnose_image(
             cv2.imwrite(str(destination / f"hard_{tag}_{dpi}_ocr_input.png"), input_image)
         current = candidate.get("raw_ocr_text", "") if candidate else ""
         variants = [("current_preprocessing", current)]
-        raw = ocr.read(tag_crop, add_padding=True)[0] if ocr and callable(getattr(ocr,"read",None)) and tag_crop.size else ""
+        raw = ocr.read(tag_crop, add_padding=False)[0] if ocr and callable(getattr(ocr,"read",None)) and tag_crop.size else ""
         variants.append(("raw_crop", str(raw)))
         inv = cv2.bitwise_not(tag_crop) if tag_crop.size else tag_crop
-        inverted = ocr.read(inv, add_padding=True)[0] if ocr and callable(getattr(ocr,"read",None)) and inv.size else ""
+        inverted = ocr.read(inv, add_padding=False)[0] if ocr and callable(getattr(ocr,"read",None)) and inv.size else ""
         variants.append(("inverted_polarity", str(inverted)))
         for name, value in variants:
             experiments.append({"tag":tag,"dpi":dpi,"variant":name,"text":str(value),"empty":not bool(str(value).strip())})
