@@ -30,10 +30,18 @@ def _cors_origins() -> list[str]:
     return [origin.strip() for origin in configured.split(",") if origin.strip()]
 
 app = FastAPI(title="Scan2CAD API", version=APP_VERSION)
+class _JsonAccessFormatter(logging.Formatter):
+    """Serialize access records as one compact JSON object per line."""
+
+    def format(self, record):
+        return json.dumps(record.msg, separators=(",", ":"), ensure_ascii=False)
+
+
 _access_logger = logging.getLogger("api.access")
 _access_logger.setLevel(logging.INFO)
 _access_handler = logging.StreamHandler(sys.stderr)
 _access_handler.setLevel(logging.INFO)
+_access_handler.setFormatter(_JsonAccessFormatter())
 _access_logger.addHandler(_access_handler)
 _access_logger.propagate = False
 
@@ -50,14 +58,14 @@ async def request_observability(request: Request, call_next):
         response.headers["X-Request-ID"] = request_id
         return response
     finally:
-        _access_logger.info(json.dumps({
+        _access_logger.info({
             "ts": datetime.now(timezone.utc).isoformat(),
             "request_id": request_id,
             "method": request.method,
             "path": request.url.path,
             "status": status_code,
             "duration_ms": round((time.perf_counter() - started) * 1000, 3),
-        }, separators=(",", ":"), ensure_ascii=False))
+        })
 
 
 app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(),
@@ -190,7 +198,7 @@ def api_version():
 
 @app.get("/health")
 def health():
-    return {"status":"ok","version":"0.1.0"}
+    return {"status":"ok","version":APP_VERSION}
 
 @app.post("/api/auth/register")
 def register(payload: AuthPayload, request: Request):
