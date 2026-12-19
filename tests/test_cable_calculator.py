@@ -42,3 +42,14 @@ def test_unknown_kind_no_invented_values():
 def test_unknown_kind_zero_confidence_for_every_rule_even_with_length():
     _, ds = build_cables([Signal("MYSTERY", subsystem="DCS", parameters={"tag": "X2"})], {"X2": 10})
     assert all(d.confidence == 0.0 for d in ds)
+
+
+def test_cable_model_signal_kind_serialization():
+    from core.models import Cable
+
+    legacy = Cable.from_dict({"tag": "legacy"})
+    assert legacy.signal_kind is None
+
+    explicit = Cable.from_dict({"tag": "explicit", "signal_kind": "AI"})
+    assert explicit.signal_kind == "AI"
+    assert Cable.from_dict(explicit.to_dict()).to_dict() == explicit.to_dict()
