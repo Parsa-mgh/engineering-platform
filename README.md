@@ -28,7 +28,7 @@ docker compose up --build -d
 - API: http://localhost:8000
 - بررسی سلامت API: http://localhost:8000/health
 
-Compose دیتابیس SQLite را در volume نام‌دار `pid_data` نگه می‌دارد. جزئیات پشتیبان‌گیری و استقرار آفلاین در [راهنمای استقرار](docs/deploy.md) آمده است.
+Compose دیتابیس SQLite را در volume نام‌دار `pid_data` نگه می‌دارد. جزئیات پشتیبان‌گیری و جزئیات اجرای Production محلی و استقرار آنلاین Vercel + API host در [راهنمای استقرار](docs/deploy.md) آمده است.
 
 ### توسعه محلی: API و وب
 

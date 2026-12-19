@@ -156,3 +156,19 @@ def test_drawing_reference_uses_template_fingerprint_and_invalid_reference_retur
     assert invalid_template.json()["detail"]["problems"]
     missing = client.get("/api/deliverable/drawing", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "reference_id": "not-a-reference"})
     assert missing.status_code == 400 and "problems" in missing.json()["detail"]
+
+
+def test_api_startup_rejects_missing_secret(tmp_path, monkeypatch):
+    from api.main import startup
+    monkeypatch.delenv("PID_SECRET_KEY", raising=False)
+    monkeypatch.setattr(store, "init_db", lambda: (_ for _ in ()).throw(AssertionError("database must not initialize")))
+    with pytest.raises(RuntimeError, match="PID_SECRET_KEY is missing"):
+        startup()
+
+
+def test_api_startup_rejects_default_secret(tmp_path, monkeypatch):
+    from api.main import startup
+    monkeypatch.setenv("PID_SECRET_KEY", "replace-with-a-random-secret")
+    monkeypatch.setattr(store, "init_db", lambda: (_ for _ in ()).throw(AssertionError("database must not initialize")))
+    with pytest.raises(RuntimeError, match="insecure default"):
+        startup()

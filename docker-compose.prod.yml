@@ -1,0 +1,37 @@
+services:
+  api:
+    image: pid-api:prod
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      PID_DB_PATH: /data/pid.db
+      PID_STORAGE_DIR: /data
+      TMPDIR: /data/tmp
+      PID_SECRET_KEY: ${PID_SECRET_KEY:?Set PID_SECRET_KEY in .env}
+      PID_CORS_ORIGINS: ${PID_CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - pid_data:/data
+    restart: unless-stopped
+
+  web:
+    image: pid-web:prod
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-/api}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+
+volumes:
+  pid_data:

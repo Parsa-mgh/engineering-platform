@@ -1,78 +1,107 @@
-# استقرار و تحویل P&ID Intelligence
+# راهنمای استقرار Production
 
-## دو روش استقرار
+این راهنما دو مسیر پشتیبانی‌شده دارد: اجرای محلی با Docker Compose یا میزبانی آنلاین فرانت‌اند روی Vercel و API روی یک میزبان دارای دیسک پایدار.
 
-- **آنلاین / SaaS:** بک‌اند و فرانت‌اند را روی سرور دارای دسترسی شبکه مستقر کنید. مقدار `NEXT_PUBLIC_API_BASE` را به آدرس قابل‌دسترسی API تنظیم کنید (برای نمونه `https://api.example.com`) و originهای فرانت‌اند را در `PID_CORS_ORIGINS` قرار دهید؛ نمونه تنظیم در بخش پورت‌ها و تنظیمات آمده است.
-- **آفلاین / On-prem:** ایمیج‌ها را روی یک ماشین متصل به اینترنت بسازید، فایل tar و فایل‌های استقرار را به سرور ایزوله منتقل کنید و بدون نیاز به اینترنت در زمان اجرا راه‌اندازی کنید.
+## پیش‌نیاز امنیتی
 
-## بسته آفلاین
-
-روی ماشین سازنده که Docker و Docker Compose و دسترسی اینترنت دارد، در ریشه مخزن اجرا کنید:
+برای هر محیط یک secret یکتا تولید کنید:
 
 ```bash
-chmod +x scripts/build_offline.sh
-./scripts/build_offline.sh
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-خروجی `dist/pid-platform-images.tar` شامل imageهای `pid-api` و `pid-web` است. این فایل را به همراه مخزن (حداقل `docker-compose.yml`، پوشه `data/` و فایل تنظیمات `.env`) به سرور air-gapped منتقل کنید. اگر `.env` ندارید، از `.env.example` کپی کنید، برای `PID_SECRET_KEY` یک مقدار تصادفی قوی بسازید و مقادیر لازم را وارد کنید. روی سرور مشتری، در ریشه همان مخزن:
+مقدار را فقط در متغیر محیطی یا فایل `.env` محلی قرار دهید. مقدار placeholder موجود در `.env.example` عمداً توسط API رد می‌شود. هیچ secret واقعی را در Git commit نکنید.
+
+## مسیر A: اجرای محلی با Docker Compose
+
+در ریشه repository:
 
 ```bash
 cp .env.example .env
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-# مقدار تولیدشده را در PID_SECRET_KEY داخل .env قرار دهید.
-mkdir -p data
-docker load -i dist/pid-platform-images.tar
-docker compose up -d
 ```
 
-Compose از imageهای محلی استفاده می‌کند؛ در سرور مشتری نیازی به pull یا build نیست. Tesseract و بسته زبان انگلیسی داخل image بک‌اند نصب شده‌اند؛ OCR در زمان اجرا برای Tesseract به اینترنت نیاز ندارد.
-
-## پورت‌ها و تنظیمات
-
-به‌صورت پیش‌فرض API روی پورت `8000` و وب روی `3000` منتشر می‌شوند. برای تغییر پورت میزبان، در فایل ریشه `.env` مقادیر `API_PORT=8080` یا `WEB_PORT=8088` را قرار دهید؛ پورت داخلی کانتینرها ثابت می‌ماند.
-
-برای CORS، متغیر `PID_CORS_ORIGINS` را در `.env` به‌صورت فهرست originها با جداکننده کاما تنظیم کنید. فاصله‌های اطراف هر مقدار حذف و ورودی‌های خالی نادیده گرفته می‌شوند. مقدار پیش‌فرض `http://localhost:3000` است. نمونه برای دو دامنه واقعی:
+مقدار `PID_SECRET_KEY` را در `.env` با خروجی دستور تولید secret جایگزین کنید. برای دسترسی محلی، مقدارهای زیر کافی‌اند:
 
 ```dotenv
-PID_CORS_ORIGINS=https://app.example.com,https://admin.example.com
+PID_DB_PATH=/data/pid.db
+PID_STORAGE_DIR=/data
+TMPDIR=/data/tmp
+PID_CORS_ORIGINS=http://localhost:3000
+NEXT_PUBLIC_API_BASE=/api
+API_INTERNAL_URL=http://api:8000
 ```
 
-فقط originهای موردنیاز را وارد کنید؛ scheme و port در صورت وجود باید دقیقاً با origin مرورگر مطابقت داشته باشند.
-
-متغیرهای اعلان مطابق `docs/notifications.md` در `.env` قرار می‌گیرند: `SMTP_HOST`، `SMTP_PORT`، `SMTP_USER`، `SMTP_PASS`، `MAIL_FROM`، `MAIL_TO`، `TELEGRAM_TOKEN`، `TELEGRAM_CHAT_ID` و `WEBHOOK_URL`. مقدار امن پیش‌فرض `NOTIFY_DRY_RUN=true` است. فایل واقعی `.env` را هرگز commit نکنید.
-
-برای استقرار آفلاین، آدرس API فرانت‌اند هنگام build روی `/api` تنظیم می‌شود و Next.js درخواست‌ها را از طریق شبکه داخلی Compose به سرویس API هدایت می‌کند. در استقرار مستقل می‌توانید `NEXT_PUBLIC_API_BASE` را هنگام build به آدرس API موردنظر تغییر دهید.
-
-فایل PDF هر بازنگری تأییدشده و pending در مسیر `PID_STORAGE_DIR` نگهداری می‌شود. مقدار پیش‌فرض `./data/pdfs` است؛ در Docker مسیر `/app/data/pdfs` را تنظیم کنید. این پوشه زیر `data/` قرار دارد و به‌همراه فایل‌های PDF در Git نادیده گرفته می‌شود. در استقرار سفارشی نیز مسیر ذخیره‌سازی را خارج از مخزن یا در پوشه‌ای gitignored قرار دهید.
-
-## داده‌ها کجا ذخیره می‌شوند
-
-پایگاه داده SQLite با مسیر `PID_DB_PATH=/app/data/pid.db` داخل کانتینر API ذخیره می‌شود. در Docker Compose این مسیر روی volume نام‌دار `pid_data` mount شده است؛ بنابراین حذف و ساخت مجدد کانتینر، به‌تنهایی دیتابیس را حذف نمی‌کند. مسیر `/data` که به `./data` روی میزبان متصل است برای فایل‌های موقت و کاری باقی می‌ماند و محل دیتابیس اصلی نیست.
-
-برای تهیه نسخه پشتیبان از فایل دیتابیس:
+سپس اجرا کنید:
 
 ```bash
-mkdir -p backups
-docker compose cp api:/app/data/pid.db ./backups/pid.db
+docker compose -f docker-compose.prod.yml up --build
 ```
 
-برای آرشیو کامل volume، ابتدا نام واقعی volume را با `docker volume ls` پیدا کنید (معمولاً نام پروژه به ابتدای `pid_data` اضافه می‌شود)، سپس نام آن را جایگزین مقدار نمونه کنید:
+- Web: `http://localhost:3000`
+- API: `http://localhost:8000`
+- Health: `http://localhost:8000/health`
+
+Compose از دو production image استفاده می‌کند. API با Uvicorn بدون `--reload` اجرا می‌شود و وب با `next start` اجرا می‌شود. هیچ source directory از میزبان داخل کانتینر bind-mount نمی‌شود. volume نام‌دار `pid_data` در مسیر `/data` هم SQLite و هم فایل‌های revision و project reference را نگه می‌دارد؛ حذف و ساخت مجدد کانتینرها این volume را حذف نمی‌کند. برای حذف عمدی داده‌ها از `docker compose down -v` استفاده نکنید.
+
+فایل `docker-compose.yml` برای توسعه محلی موجود است و در این مرحله تغییر نکرده است.
+
+## مسیر B: استقرار آنلاین، Vercel + API host
+
+### 1. API روی Fly.io یا Railway
+
+یک سرویس Docker از repository بسازید و برای آن یک persistent volume/disk متصل به مسیر `/data` تعریف کنید. دیسک باید در تمام restartها و deployهای جدید به همان سرویس متصل بماند. پورت داخلی سرویس `8000` است و health check را روی `/health` قرار دهید.
+
+متغیرهای محیطی API:
+
+| Variable | Value |
+|---|---|
+| `PID_SECRET_KEY` | خروجی یک secret تصادفی جدید، حداقل 48 بایت entropy |
+| `PID_DB_PATH` | `/data/pid.db` |
+| `PID_STORAGE_DIR` | `/data` |
+| `TMPDIR` | `/data/tmp` |
+| `PID_CORS_ORIGINS` | origin دقیق Vercel، مانند `https://your-project.vercel.app` |
+| `PORT` | `8000` در صورتی که پلتفرم برای تعیین پورت به آن نیاز دارد |
+
+در صورت استفاده از اعلان‌ها، متغیرهای اختیاری `PID_NOTIFY_ON_PENDING`، `SMTP_HOST`، `SMTP_PORT`، `SMTP_USER`، `SMTP_PASS`، `MAIL_FROM`، `MAIL_TO`، `TELEGRAM_TOKEN`، `TELEGRAM_CHAT_ID`، `WEBHOOK_URL` و `NOTIFY_DRY_RUN` را نیز مطابق نیاز تنظیم کنید.
+
+**دیسک پایدار الزامی است.** هر دو `PID_DB_PATH` و `PID_STORAGE_DIR` باید روی همان persistent volume قرار بگیرند؛ فضای filesystem موقت یا ephemeral برای این سرویس مناسب نیست.
+
+### 2. Web روی Vercel
+
+پروژه را از repository به Vercel متصل کنید. Root Directory را `web` قرار دهید و این متغیر را در Vercel Project Settings → Environment Variables برای Production (و Preview در صورت نیاز) تنظیم کنید:
+
+```dotenv
+NEXT_PUBLIC_API_BASE=https://your-api-host.example.com
+```
+
+این متغیر هنگام build فرانت‌اند مصرف می‌شود؛ پس بعد از تغییر آن باید redeploy انجام شود. مقدار آن باید URL عمومی API و بدون مسیر اضافی باشد.
+
+در API host مقدار `PID_CORS_ORIGINS` را دقیقاً برابر origin فرانت‌اند Vercel قرار دهید، برای مثال:
+
+```dotenv
+PID_CORS_ORIGINS=https://your-project.vercel.app
+```
+
+اگر دامنه سفارشی متصل کردید، origin دامنه سفارشی را جایگزین یا به فهرست comma-separated اضافه کنید. فقط originهای واقعی موردنیاز را مجاز کنید.
+
+### چرا API روی Vercel مستقر نمی‌شود؟
+
+**Vercel محل میزبانی API این پروژه نیست.** API به SQLite و فایل‌های مرجع پروژه و اسناد آپلودشده نیاز دارد که باید روی دیسک پایدار باقی بمانند. محیط serverless و filesystem موقت Vercel جایگزین persistent disk نیست. بنابراین Vercel فقط برای Next.js web استفاده می‌شود و API باید روی Fly.io، Railway یا میزبان دیگری با persistent volume اجرا شود.
+
+## پشتیبان‌گیری و نگهداری
+
+پشتیبان‌گیری منظم از کل volume شامل `pid.db` و فایل‌های زیر `projects/` ضروری است. پشتیبان SQLite و پوشه فایل‌ها را در یک چرخه سازگار تهیه کنید. پیش از هر upgrade مهم، یک snapshot از volume بگیرید.
+
+در Compose محلی:
 
 ```bash
-docker run --rm \
-  -v <compose-project>_pid_data:/source:ro \
-  -v "$PWD/backups:/backup" \
-  alpine sh -c 'tar czf /backup/pid_data.tar.gz -C /source .'
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs -f api
+docker compose -f docker-compose.prod.yml logs -f web
 ```
 
-اگر volume نام‌دار را حذف کنید یا دیتابیس را بدون volume پایدار اجرا کنید، داده‌های SQLite با حذف کانتینر/فضای ذخیره‌سازی موقت از بین می‌روند. از `docker compose down -v` فقط وقتی استفاده کنید که حذف volume و دیتابیس را عمداً می‌خواهید.
-
-## بررسی وضعیت و لاگ‌ها
+برای توقف سرویس‌ها بدون حذف داده‌ها:
 
 ```bash
-docker compose ps
-docker compose logs -f api
-docker compose logs -f web
+docker compose -f docker-compose.prod.yml down
 ```
-
-برای مشاهده لاگ هر دو سرویس از `docker compose logs -f` استفاده کنید.

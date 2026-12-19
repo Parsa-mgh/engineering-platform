@@ -263,3 +263,17 @@ def template_fingerprint(path: str) -> str:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()[:8]
+
+
+# Values that must never be used as an API signing secret in a deployed environment.
+INSECURE_PID_SECRET_KEY_VALUES = frozenset({
+    "change-me",
+    "changeme",
+    "default",
+    "dev-secret",
+    "development-secret",
+    "replace-me",
+    "replace-with-a-random-secret",
+    "secret",
+    "your-secret-key",
+})

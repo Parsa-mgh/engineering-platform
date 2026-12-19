@@ -34,6 +34,18 @@ app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(),
 
 @app.on_event("startup")
 def startup():
+    secret = os.getenv("PID_SECRET_KEY", "").strip()
+    if not secret:
+        raise RuntimeError(
+            "PID_SECRET_KEY is missing. Set a unique random secret before starting the API "
+            "(for example: python -c \"import secrets; print(secrets.token_urlsafe(48))\")."
+        )
+    from core.config import INSECURE_PID_SECRET_KEY_VALUES
+    if secret.casefold() in INSECURE_PID_SECRET_KEY_VALUES:
+        raise RuntimeError(
+            "PID_SECRET_KEY is still set to an insecure default value. Generate and configure "
+            "a unique random secret before starting the API."
+        )
     store.init_db()
     ratelimit.reset()
 
