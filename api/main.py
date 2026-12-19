@@ -830,7 +830,7 @@ def deliverable_drawing(project_id: str, revision_id: str, doc_id: str, record: 
 @app.get("/api/deliverable/history")
 def deliverable_history(
     project_id: str,
-    doc_id: str,
+    doc_id: str | None = None,
     limit: int | None = None,
     offset: int | None = None,
     user: dict = Depends(require_user),
@@ -842,9 +842,10 @@ def deliverable_history(
     """
     _docgraph_limit(user)
     _require_project_owner(project_id, user)
-    graph = docgraph.load_graph()
-    if not any(item["id"] == doc_id for item in graph["nodes"]):
-        raise HTTPException(status_code=404, detail="Document node not found")
+    if doc_id is not None:
+        graph = docgraph.load_graph()
+        if not any(item["id"] == doc_id for item in graph["nodes"]):
+            raise HTTPException(status_code=404, detail="Document node not found")
     rows = store.list_generated_documents(project_id, doc_id)
     if limit is None and offset is None:
         return rows

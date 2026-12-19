@@ -55,7 +55,7 @@ def test_project_resources_are_isolated_between_users(tmp_path, monkeypatch):
             ("GET", f"/api/projects/{project_a}/references/{reference_a}/download", {}),
             ("DELETE", f"/api/projects/{project_a}/references/{reference_a}", {}),
             ("GET", "/api/deliverable/history", {
-                "params": {"project_id": project_a, "doc_id": "HOOKUP"},
+                "params": {"project_id": project_a},
             }),
             ("POST", "/api/deliverable/drawing", {
                 "params": {"project_id": project_a, "revision_id": revision_a,

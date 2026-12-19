@@ -349,17 +349,26 @@ def add_generated_document(project_id, revision_id, doc_id, filename, rule_set_v
     }
 
 
-def list_generated_documents(project_id, doc_id):
-    """Return generated deliverable metadata for one document node, newest first."""
+def list_generated_documents(project_id, doc_id=None):
+    """Return project deliverable metadata, optionally filtered by document node."""
     init_db()
     with _connect() as db:
-        rows = db.execute(
-            """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,template_fingerprint,created_at,created_by
-               FROM generated_documents
-               WHERE project_id=? AND doc_id=?
-               ORDER BY created_at DESC,id DESC""",
-            (project_id, doc_id),
-        ).fetchall()
+        if doc_id is None:
+            rows = db.execute(
+                """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,template_fingerprint,created_at,created_by
+                   FROM generated_documents
+                   WHERE project_id=?
+                   ORDER BY created_at DESC,id DESC""",
+                (project_id,),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                """SELECT id,project_id,revision_id,doc_id,filename,rule_set_version,template_fingerprint,created_at,created_by
+                   FROM generated_documents
+                   WHERE project_id=? AND doc_id=?
+                   ORDER BY created_at DESC,id DESC""",
+                (project_id, doc_id),
+            ).fetchall()
     return [dict(row) for row in rows]
 
  
