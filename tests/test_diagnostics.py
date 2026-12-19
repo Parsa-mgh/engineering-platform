@@ -96,7 +96,10 @@ def test_console_summary_has_expected_sections_for_tiny_synthetic_result():
     ]
     assert summary["upscale_cap_px"] == 40.0
     assert summary["valid_tag_count"] == 1
-    assert any(line.startswith("RECALL 1/2") for line in summary["lines"])
+    assert "MAPPING: matched=2/2 unique_candidates=2 unmatched=none" in summary["lines"]
+    assert "  BINDING: PT-1001 -> candidate 1" in summary["lines"]
+    assert "  BINDING: FT-2005 -> candidate 2" in summary["lines"]
+    assert "RECALL 1/2 (one-to-one exact parsed-tag matches only)" in summary["lines"]
 
 
 
@@ -166,3 +169,37 @@ def test_format_summary_returns_compact_plain_text():
     assert "TAG: raw_ocr_text='PT-1001'" in summary
     assert len(summary.splitlines()) <= 60
     assert "\\x1b" not in summary
+
+
+def test_one_to_one_mapping_reports_conflict_as_unmatched():
+    result = {
+        "dpi": 150, "radius_bucket_counts": {},
+        "upscale": {"scaled_target_height_px": 40.0},
+        "candidates": [{
+            "candidate_index": 7, "center": [281, 420], "radius_px": 28,
+            "glyph_height_px": 8, "effective_height_px": 40,
+            "ocr_text": "PT-1001", "parsed_tag": "PT-1001",
+            "rejection_reason": None, "crop_center_offset_px": 0,
+            "crop_clipped": False,
+        }],
+    }
+    summary = build_console_summary(result, expected_tags=("PT-1001", "FT-2005"))
+    assert "MAPPING: matched=0/2 unique_candidates=0 unmatched=PT-1001,FT-2005" in summary["lines"]
+    assert "MAPPING_CONFLICT: FT-2005,PT-1001 -> candidate 7" in summary["lines"]
+    assert "RECALL 0/2 (one-to-one exact parsed-tag matches only)" in summary["lines"]
+
+
+def test_hard_fixture_generator_exercises_150_and_340_dpi(tmp_path):
+    import fitz
+    from tests.make_synthetic_pid import make_hard_pid
+
+    low = tmp_path / "hard_150dpi.pdf"
+    valid = tmp_path / "hard_340dpi.pdf"
+    make_hard_pid(str(low), dpi=150)
+    make_hard_pid(str(valid), dpi=340)
+    with fitz.open(low) as low_doc, fitz.open(valid) as valid_doc:
+        low_pix = low_doc[0].get_pixmap(dpi=150)
+        valid_pix = valid_doc[0].get_pixmap(dpi=340)
+        assert low_pix.width == round(297 / 25.4 * 150)
+        assert valid_pix.width == round(297 / 25.4 * 340)
+        assert low_doc[0].rect == valid_doc[0].rect

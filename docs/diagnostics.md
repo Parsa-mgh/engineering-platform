@@ -142,7 +142,7 @@ from the 340-DPI fixture**, which meets the configured minimum.
 
 The diagnostic maps each expected tag to the nearest detected bubble centre
 relative to the fixture's known six tag centres, scaled from the generator's
-150-DPI coordinate system. The mapping tolerance is 1.5 times the designed
+150-DPI coordinate system. The mapping tolerance is 0.75 times the designed
 28-pixel bubble radius at the requested DPI. If multiple expected tags
 independently select the same nearest candidate, the mapping is reported as a
 conflict and all tags in that conflict are counted unmatched. A candidate is
