@@ -89,6 +89,22 @@ def startup():
     ratelimit.reset()
 
 
+class ProjectCreate(BaseModel):
+    name: str
+class AuthPayload(BaseModel):
+    email: str
+    password: str
+def require_user(authorization: str | None = Header(default=None), x_api_key: str | None = Header(default=None)):
+    user = auth.read_token(authorization[7:].strip()) if authorization and authorization.startswith("Bearer ") else (auth.authenticate(x_api_key.strip()) if x_api_key else None)
+    if not user: raise HTTPException(status_code=401, detail="Invalid or missing credentials")
+    return user
+def _require_project_owner(project_id: str, user: dict):
+    if not store.project_belongs_to(project_id,user["user_id"]): raise HTTPException(status_code=404,detail="Project not found")
+def _require_revision_owner(revision_id: str, user: dict):
+    revisions=store.list_revisions_for_revision(revision_id)
+    if not revisions or revisions[0]["owner_id"]!=user["user_id"]: raise HTTPException(status_code=404,detail="Revision not found")
+    return revisions[0]
+
 from core import document_catalogue, document_register as project_document_register
 from core.config import DOC_CATALOGUE
 class DocumentSeedPayload(BaseModel): sections: list[str] | None = None
@@ -129,21 +145,6 @@ def api_document_status(project_id:str,family_code:str,payload:DocumentStatusPay
 def api_clear_documents(project_id:str,user:dict=Depends(require_user)):
     _require_project_owner(project_id,user); return {"deleted":project_document_register.clear_project(project_id)}
 
-class ProjectCreate(BaseModel):
-    name: str
-class AuthPayload(BaseModel):
-    email: str
-    password: str
-def require_user(authorization: str | None = Header(default=None), x_api_key: str | None = Header(default=None)):
-    user = auth.read_token(authorization[7:].strip()) if authorization and authorization.startswith("Bearer ") else (auth.authenticate(x_api_key.strip()) if x_api_key else None)
-    if not user: raise HTTPException(status_code=401, detail="Invalid or missing credentials")
-    return user
-def _require_project_owner(project_id: str, user: dict):
-    if not store.project_belongs_to(project_id,user["user_id"]): raise HTTPException(status_code=404,detail="Project not found")
-def _require_revision_owner(revision_id: str, user: dict):
-    revisions=store.list_revisions_for_revision(revision_id)
-    if not revisions or revisions[0]["owner_id"]!=user["user_id"]: raise HTTPException(status_code=404,detail="Revision not found")
-    return revisions[0]
 
 async def _store_upload(upload: UploadFile, extension: str, content_type: str, signature: bytes) -> bytes:
     filename = upload.filename or ""
