@@ -94,6 +94,16 @@ class Config:
 
 DEFAULT = Config()
 
+# Vector PDF extraction geometry; additive and independent of RULES/RENDER.
+VECTOR = {
+    "bubble_min_pt": 29.0, "bubble_max_pt": 37.0,
+    "bubble_square_delta_pt": 2.0, "merge_tolerance_pt": 2.0,
+    "glyph_height_min_pt": 5.5, "glyph_height_max_pt": 9.5,
+    "glyph_width_min_pt": 0.2, "glyph_width_max_pt": 7.5,
+    "row_y_tolerance_pt": 2.5, "feature_tolerance": 0.12,
+    "feature_bar_min": 0.25,
+}
+
 # Engineering rule parameters are centralized here so rule behavior is auditable.
 RULES = {
     "signal_inference": {
