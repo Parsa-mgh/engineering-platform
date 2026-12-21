@@ -104,6 +104,70 @@ VECTOR = {
     "feature_bar_min": 0.25,
 }
 
+
+# Document title taxonomy. Ordered patterns use first-match semantics.
+TAXONOMY = {
+    "SECTIONS": [
+        {"code": "TEL", "name_en": "Telecom", "name_fa": "مخابرات", "order": 1},
+        {"code": "ELE", "name_en": "Electrical", "name_fa": "برق", "order": 2},
+        {"code": "INS", "name_en": "Instrumentation", "name_fa": "ابزار دقیق", "order": 3},
+        {"code": "FG", "name_en": "Fire & Gas", "name_fa": "آتش و گاز", "order": 4},
+        {"code": "PID", "name_en": "P&ID-UFD Inputs", "name_fa": "ورودی P&ID-UFD", "order": 5},
+        {"code": "HVAC", "name_en": "HVAC", "name_fa": "HVAC", "order": 6},
+        {"code": "CIV", "name_en": "Civil", "name_fa": "عمران", "order": 7},
+        {"code": "PROC", "name_en": "Procurement-MTO", "name_fa": "تدارکات و MTO", "order": 8},
+        {"code": "GEN", "name_en": "General", "name_fa": "عمومی", "order": 9},
+    ],
+    "DISCIPLINE_PATTERNS": [
+        {"code": "TEL", "regex": r"telecom|telephone|pa\s*/?\s*ga|public address|cctv|\blan\b|fiber|optic|network|paging|intercom|radio|structured cabling"},
+        {"code": "FG", "regex": r"fire|gas detection|ig-?55|spray|deluge|hydrant|smoke|heat detector|flame|mimic|evacuation|f&g|fgs|firefighting|fire water"},
+        {"code": "INS", "regex": r"instrument|loop sketch|hook-?up|junction box|\bjb\b|orifice|transmitter|analyzer|positioner|\bdcs\b|\besd\b|control system|logic diagram|cause (and|&) effect|alarm and trip|rotameter|local indicator|on-?off valve|solenoid|tank gauging|metering|\bio\b|i/o|interconnection|instrument air"},
+        {"code": "ELE", "regex": r"electrical|single line|lighting|lightning|earthing|grounding|power layout|load list|cable list|\bups\b|distribution panel|motor|switchgear|transformer|small power|substation|battery|cathodic|heat tracing|power cable|panel schedule|generator"},
+        {"code": "HVAC", "regex": r"hvac|air condition|ventilation|chiller|duct"},
+        {"code": "CIV", "regex": r"civil|foundation|structural|architect|building|road|drainage|sewer|furniture|ceiling|floor plan|plot plan|earthwork|concrete|steel structure"},
+        {"code": "PID", "regex": r"p&id|p and id|utility flow|auxiliary flow|process flow|\bpfd\b|\bufd\b|\bafd\b|flow diagram"},
+        {"code": "PROC", "regex": r"\bmto\b|material requisition|^\s*mr\b|\bmr for\b|bulk material|piping material|valve list|line list|equipment list"},
+    ],
+    "PREPARABLE": [
+        {"class": "Instrument Index", "regex": r"^instrument list"},
+        {"class": "IO List", "regex": r"\bio list|i/o list"},
+        {"class": "Cable Schedule", "regex": r"cable schedule"},
+        {"class": "Cause & Effect", "regex": r"cause (and|&) effect"},
+        {"class": "Alarm & Trip List", "regex": r"alarm and trip"},
+        {"class": "Line/Equipment List", "regex": r"line list|equipment list|valve list"},
+        {"class": "MTO", "regex": r"\bmto\b"},
+        {"class": "Device List", "regex": r"device list"},
+        {"class": "Cable List", "regex": r"cable list"},
+        {"class": "Load List", "regex": r"load list"},
+        {"class": "Cable Drum Allocation", "regex": r"drum allocation"},
+        {"class": "Loop Sketch", "regex": r"loop sketch"},
+        {"class": "Hook-Up", "regex": r"hook-?up"},
+    ],
+    "PRECEDENCE": {
+        "Cause & Effect": "L2 Functional",
+        "Instrument Index": "L3 Detailed Design",
+        "IO List": "L3 Detailed Design",
+        "Cable Schedule": "L3 Detailed Design",
+        "Alarm & Trip List": "L3 Detailed Design",
+        "Device List": "L3 Detailed Design",
+        "Cable List": "L3 Detailed Design",
+        "Line/Equipment List": "L3 Detailed Design",
+        "Load List": "L3 Detailed Design",
+        "Loop Sketch": "L3 Detailed Design",
+        "Hook-Up": "L3 Detailed Design",
+        "MTO": "L5 Procurement",
+        "Cable Drum Allocation": "L5 Procurement",
+    },
+    "SCOPE_STRIP": [
+        r"\bfor\s+(unit|sub|pib|ccb|c1c2|fs|bd|process units?)[^,;]*",
+        r"\b(unit|sub|pib|ccb)\s*[- ]?\d+[a-z0-9/\-]*",
+        r"\b(unit|sub|pib|ccb)\b",
+    ],
+    "UNIT_PATTERN": r"\b(Unit\s*\d+[A-Za-z0-9/\-]*|SUB-\d+|PIB-\d+|CCB-?\d*|C1C2)\b",
+    "CLEAN_TITLE_PATTERN": r"[^a-z0-9&/ ]",
+    "WHITESPACE_PATTERN": r"\s+",
+}
+
 # Engineering rule parameters are centralized here so rule behavior is auditable.
 RULES = {
     "signal_inference": {

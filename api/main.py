@@ -541,6 +541,89 @@ def _docgraph_limit(user):
  key="docgraph:"+str(user["user_id"])
  if not ratelimit.allow(key,DOCGRAPH_RATE_LIMIT,DOCGRAPH_RATE_WINDOW_SEC):
   raise HTTPException(status_code=429,detail="Too many document graph requests",headers={"Retry-After":str(ratelimit.retry_after(key,DOCGRAPH_RATE_WINDOW_SEC))})
+
+from core.config import TAXONOMY
+from core.doc_taxonomy import classify_many, summarise, families as taxonomy_families
+
+@app.get("/api/taxonomy/sections")
+def api_taxonomy_sections(user: dict = Depends(require_user)):
+    return TAXONOMY["SECTIONS"]
+
+
+@app.get("/api/taxonomy/rules")
+def api_taxonomy_rules(user: dict = Depends(require_user)):
+    return {
+        "DISCIPLINE_PATTERNS": TAXONOMY["DISCIPLINE_PATTERNS"],
+        "PREPARABLE": TAXONOMY["PREPARABLE"],
+        "PRECEDENCE": TAXONOMY["PRECEDENCE"],
+    }
+
+
+@app.post("/api/taxonomy/classify")
+async def api_taxonomy_classify(request: Request, user: dict = Depends(require_user)):
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type == "application/json":
+        try:
+            payload = await request.json()
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise HTTPException(status_code=400, detail="Invalid JSON body")
+        if not isinstance(payload, dict) or not isinstance(payload.get("titles"), list):
+            raise HTTPException(status_code=422, detail='Expected JSON object with a "titles" list')
+        titles = payload["titles"]
+        if any(not isinstance(title, str) for title in titles):
+            raise HTTPException(status_code=422, detail="Every title must be a string")
+    elif content_type == "multipart/form-data":
+        form = await request.form()
+        upload = form.get("file") or form.get("xlsx") or form.get("upload")
+        if upload is None or not hasattr(upload, "read") or not hasattr(upload, "filename"):
+            raise HTTPException(status_code=422, detail="Upload one .xlsx file in the 'file' field")
+        if not (upload.filename or "").lower().endswith(".xlsx"):
+            raise HTTPException(status_code=400, detail="Expected an .xlsx file")
+        if (upload.content_type or "").split(";", 1)[0].strip().lower() != XLSX_CONTENT_TYPE:
+            raise HTTPException(status_code=400, detail="Expected an XLSX upload")
+        data = await upload.read(MAX_FILE_SIZE + 1)
+        if len(data) > MAX_FILE_SIZE:
+            raise HTTPException(status_code=413, detail="File exceeds 50 MB limit")
+        if not data.startswith(b"PK"):
+            raise HTTPException(status_code=400, detail="File content does not match XLSX format")
+        from io import BytesIO
+        from openpyxl import load_workbook
+        try:
+            workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
+            try:
+                titles = []
+                for worksheet in workbook.worksheets:
+                    iterator = worksheet.iter_rows(values_only=True)
+                    first = next(iterator, ())
+                    headers = [str(value or "").strip().casefold() for value in first]
+                    title_column = next((index for index, value in enumerate(headers)
+                                         if value in {"title", "document title", "document name"}), None)
+                    if title_column is None:
+                        if first and first[0] not in (None, ""):
+                            titles.append(str(first[0]).strip())
+                        titles.extend(str(row[0]).strip() for row in iterator if row and row[0] not in (None, ""))
+                    else:
+                        titles.extend(str(row[title_column]).strip() for row in iterator
+                                      if len(row) > title_column and row[title_column] not in (None, ""))
+            finally:
+                workbook.close()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Could not read XLSX: {exc}")
+    else:
+        raise HTTPException(status_code=415, detail="Use application/json or multipart/form-data with an .xlsx upload")
+
+    rows = classify_many(titles)
+    summary = summarise(rows)
+    grouped_families = {
+        section["code"]: [
+            {"family": family, "count": count, "preparable_class": preparable, "layer": layer}
+            for family, count, preparable, layer in taxonomy_families(rows, section["code"])
+        ]
+        for section in TAXONOMY["SECTIONS"]
+    }
+    return {"rows": rows, "summary": summary, "families": grouped_families}
+
+
 @app.get("/api/docgraph")
 def api_docgraph(user:dict=Depends(require_user)):_docgraph_limit(user);return docgraph.load_graph()
 @app.delete("/api/docgraph")
