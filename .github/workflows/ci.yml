@@ -24,6 +24,20 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: .
+      - name: Decode vector-PDF tags (report only)
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
+        continue-on-error: true
+        run: python scripts/decode_vector_tags.py samples/1902-05-ED-PR-PID-0110-B0.pdf --page 0 --out out/
+      - name: Upload vector tag deliverables
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: vector-tag-decoder
+          path: |
+            out/vector_tags.json
+            out/vector_tags.xlsx
+          if-no-files-found: warn
   diagnostics:
     # Fast, diagnostic-only job; it never runs the calibration sweep.
     if: github.actor != 'github-actions[bot]'
