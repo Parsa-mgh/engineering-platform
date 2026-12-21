@@ -893,8 +893,7 @@ def deliverable_workbook(
             project_summary = project_document_register.summary(project_id)
             render_workbook(model, output_path, doc_id=doc_id,
                             document_register_rows=project_rows,
-                            document_register_summary=project_summary,
-                            document_register_note="No document register seeded for this project.")
+                            document_register_summary=project_summary)
         else:
             render_workbook(model, output_path, doc_id=doc_id)
     except Exception:
