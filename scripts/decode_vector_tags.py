@@ -5,7 +5,9 @@ from openpyxl import load_workbook
 from core.vector_tags import extract_tags
 from core.templates_engine.excel_renderer import render_workbook
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument("pdf");p.add_argument("--page",type=int,default=0);p.add_argument("--out",default="out/");a=p.parse_args();out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True);data=extract_tags(a.pdf,a.page)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument("pdf");p.add_argument("--page",type=int,default=0);p.add_argument("--out",default="out/");a=p.parse_args();root=Path(__file__).resolve().parents[1]/"out";out=Path(a.out).resolve()
+ if out!=root and root not in out.parents:raise ValueError("--out must resolve inside the repository out/ directory")
+ out.mkdir(parents=True,exist_ok=True);data=extract_tags(a.pdf,a.page)
  (out/"vector_tags.json").write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding="utf-8")
  model={"instruments":[{"tag":z["tag"],"instrument_type":z["prefix"],"variable":"","service":"","subsystem":""} for z in data["tags"]],"signals":[{"tag":z["tag"],"kind":"","protocol":"","subsystem":"","channels":""} for z in data["tags"]]}
  x=out/"vector_tags.xlsx";render_workbook(model,str(x),sheets=["Instrument Index","IO List"]);wb=load_workbook(x)
