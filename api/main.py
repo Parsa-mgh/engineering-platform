@@ -888,8 +888,11 @@ def deliverable_workbook(
     output_path = os.path.join(temp_dir, "deliverable.xlsx")
     try:
         project_rows=project_document_register.list_documents(project_id)
-        project_summary=project_document_register.summary(project_id)
-        render_workbook(model, output_path, doc_id=doc_id, project_documents=project_rows, project_document_summary=project_summary)
+        if project_rows:
+            project_summary=project_document_register.summary(project_id)
+            render_workbook(model, output_path, doc_id=doc_id, project_documents=project_rows, project_document_summary=project_summary)
+        else:
+            render_workbook(model, output_path, doc_id=doc_id)
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise
