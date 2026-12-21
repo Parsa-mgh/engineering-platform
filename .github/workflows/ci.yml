@@ -2,6 +2,10 @@ name: ci
 
 on: [push, pull_request, workflow_dispatch]
 
+env:
+  FIXTURE_ASSET_NAME: 1902-05-ED-PR-PID-0110-B0.pdf
+  FIXTURE_RELEASE_TAG: fixture-pid
+
 jobs:
   test:
     runs-on: ubuntu-latest
