@@ -9,6 +9,9 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # GitHub disallows secrets directly in an if expression; gate through the env context.
+      FIXTURE_TOKEN: ${{ secrets.FIXTURE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +31,56 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: .
+      - name: Fetch fixture from release asset
+        if: ${{ env.FIXTURE_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          asset_name="${FIXTURE_ASSET_NAME:-1902-05-ED-PR-PID-0110-B0.pdf}"
+          release_tag="${FIXTURE_RELEASE_TAG:-fixture-pid}"
+          case "$asset_name" in
+            ""|*/*)
+              echo "FIXTURE ERROR: FIXTURE_ASSET_NAME must be a plain filename" >&2
+              exit 1
+              ;;
+          esac
+          mkdir -p samples
+          api_root="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          release_json="$(mktemp)"
+          trap 'rm -f "$release_json"' EXIT
+          if ! curl --silent --show-error --fail \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $FIXTURE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$api_root/releases?per_page=100" -o "$release_json"; then
+            echo "FIXTURE ERROR: unable to list repository releases; check FIXTURE_TOKEN permissions" >&2
+            exit 1
+          fi
+          release_id="$(jq -r --arg tag "$release_tag" '.[] | select(.tag_name == $tag) | .id' "$release_json" | head -n 1)"
+          if [ -z "$release_id" ]; then
+            echo "FIXTURE ERROR: release tag '$release_tag' was not found" >&2
+            exit 1
+          fi
+          asset_id="$(jq -r --arg name "$asset_name" --argjson id "$release_id" '.[] | select(.id == $id) | .assets[]? | select(.name == $name) | .id' "$release_json" | head -n 1)"
+          if [ -z "$asset_id" ]; then
+            echo "FIXTURE ERROR: asset '$asset_name' was not found in release '$release_tag'" >&2
+            exit 1
+          fi
+          destination="samples/$asset_name"
+          if ! curl --silent --show-error --fail --location \
+            -H "Accept: application/octet-stream" \
+            -H "Authorization: Bearer $FIXTURE_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$api_root/releases/assets/$asset_id" -o "$destination"; then
+            rm -f "$destination"
+            echo "FIXTURE ERROR: download failed for asset '$asset_name'" >&2
+            exit 1
+          fi
+          if [ ! -s "$destination" ]; then
+            rm -f "$destination"
+            echo "FIXTURE ERROR: downloaded asset '$asset_name' is empty" >&2
+            exit 1
+          fi
+          echo "Fixture asset fetched to $destination"
       - name: Decode vector-PDF tags (report only)
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
         continue-on-error: true
@@ -54,6 +107,10 @@ jobs:
             out/vector_tags.json
             out/vector_tags.xlsx
           if-no-files-found: warn
+      - name: Remove confidential PDF fixtures
+        if: always()
+        run: |
+          find samples -maxdepth 1 -type f -name '*.pdf' -delete
   diagnostics:
     # Fast, diagnostic-only job; it never runs the calibration sweep.
     if: github.actor != 'github-actions[bot]'
