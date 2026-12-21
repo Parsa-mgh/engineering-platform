@@ -56,7 +56,7 @@ def classify_glyph(glyph,row_index)->str:
  if f is None:return "?"
  n,ar,ds=f["n"],f["ar"],f["ds"]
  if n==3 and ar<.35:c="1"
- elif n==2 and f["top"] and ds:c="7"
+ elif n==2 and f["top"] and (ds or f["left"]):c="7"
  elif n==2 and len(ds)==2:
   a,b=ds
   # A V has a shared lower endpoint; an X crosses through both segment interiors.
@@ -74,7 +74,7 @@ def classify_glyph(glyph,row_index)->str:
  elif n==28:c="8"
  elif n==12 and not f["closed"]:c="C"
  else:c="?"
- return c if c in (set("APV7LGTXH") if row_index==0 else set("01729BPC")) else "?"
+ return c if c in (set("APV7LGTXH") if row_index==0 else set("012789BPC")) else "?"
 def decode_bubble(rows):
  if len(rows)<2:return None
  prefix="".join(classify_glyph(g,0) for g in rows[0]);body="".join(classify_glyph(g,1) for g in rows[1])
