@@ -58,5 +58,5 @@ def test_summarise_totals_equal_input_length():
 
 def test_families_counts_and_sort_order():
     rows = classify_many(["Cable Schedule for PIB-2", "Cable Schedule for PIB-3", "Loop Sketch for PIB-2"])
-    found = families(rows, "INS")
+    found = families(rows, "GEN")
     assert found[0][1] == 2 and found[0][2] == "Cable Schedule"
