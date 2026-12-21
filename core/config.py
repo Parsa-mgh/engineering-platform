@@ -168,6 +168,542 @@ TAXONOMY = {
     "WHITESPACE_PATTERN": r"\s+",
 }
 
+# Generic platform-authored document families; section semantics are shared with TAXONOMY.
+_DOC_FAMILY_SPECS = [
+  [
+    "TEL",
+    "Telecom Layout",
+    "جانمایی مخابرات",
+    "",
+    "Design basis, plot plan"
+  ],
+  [
+    "TEL",
+    "Telecom Cable Routing Layout",
+    "مسیرگذاری کابل مخابرات",
+    "Cable List",
+    "Plot plan, cable list"
+  ],
+  [
+    "TEL",
+    "PA/GA System Layout",
+    "جانمایی سیستم پیجینگ و آژیر عمومی",
+    "",
+    "Plot plan, PA/GA philosophy"
+  ],
+  [
+    "TEL",
+    "CCTV System Layout",
+    "جانمایی دوربین مداربسته",
+    "",
+    "Plot plan, security philosophy"
+  ],
+  [
+    "TEL",
+    "Telephone System Layout",
+    "جانمایی سیستم تلفن",
+    "",
+    "Plot plan, telecom philosophy"
+  ],
+  [
+    "TEL",
+    "LAN/Structured Cabling Layout",
+    "جانمایی شبکه و کابل‌کشی ساخت‌یافته",
+    "",
+    "Plot plan, network architecture"
+  ],
+  [
+    "TEL",
+    "Telecom Load List",
+    "فهرست بار مخابرات",
+    "Load List",
+    "Equipment list, datasheets"
+  ],
+  [
+    "TEL",
+    "Telecom Cable Schedule",
+    "لیست کابل مخابرات",
+    "Cable Schedule",
+    "Cable list, routing layout"
+  ],
+  [
+    "TEL",
+    "Telecom Cable Drum Allocation",
+    "تخصیص درام کابل مخابرات",
+    "Cable Drum Allocation",
+    "Cable schedule, drum data"
+  ],
+  [
+    "TEL",
+    "Telecom Device List",
+    "فهرست تجهیزات مخابرات",
+    "Device List",
+    "Layouts, datasheets"
+  ],
+  [
+    "TEL",
+    "MTO for Telecom Cable",
+    "مقادیر مصالح کابل مخابرات",
+    "MTO",
+    "Cable schedule, routing layout"
+  ],
+  [
+    "TEL",
+    "MTO for Telecom Equipment",
+    "مقادیر مصالح تجهیزات مخابرات",
+    "MTO",
+    "Device list, datasheets"
+  ],
+  [
+    "ELE",
+    "Single Line Diagram",
+    "نقشه تک‌خطی",
+    "",
+    "Load list, design criteria"
+  ],
+  [
+    "ELE",
+    "Power Layout",
+    "جانمایی برق",
+    "",
+    "Plot plan, SLD"
+  ],
+  [
+    "ELE",
+    "Lighting Layout",
+    "جانمایی روشنایی",
+    "",
+    "Plot plan, lighting criteria"
+  ],
+  [
+    "ELE",
+    "Earthing/Lightning Layout",
+    "جانمایی ارت و صاعقه‌گیر",
+    "",
+    "Plot plan, soil resistivity"
+  ],
+  [
+    "ELE",
+    "Cable Routing Layout",
+    "جانمایی مسیر کابل برق",
+    "Cable List",
+    "Plot plan, cable schedule"
+  ],
+  [
+    "ELE",
+    "Load List",
+    "فهرست بار برق",
+    "Load List",
+    "Equipment list, motor datasheets"
+  ],
+  [
+    "ELE",
+    "Cable Schedule",
+    "لیست کابل برق",
+    "Cable Schedule",
+    "SLD, load list"
+  ],
+  [
+    "ELE",
+    "Cable Drum Allocation",
+    "تخصیص درام کابل برق",
+    "Cable Drum Allocation",
+    "Cable schedule, drum data"
+  ],
+  [
+    "ELE",
+    "Motor List",
+    "فهرست موتورها",
+    "",
+    "Equipment list, datasheets"
+  ],
+  [
+    "ELE",
+    "Panel Schedule",
+    "برنامه تابلوها",
+    "",
+    "SLD, load list"
+  ],
+  [
+    "ELE",
+    "Heat Tracing Layout",
+    "جانمایی هیت‌تریسینگ",
+    "",
+    "P&ID, line list"
+  ],
+  [
+    "ELE",
+    "MTO for Electrical Bulk",
+    "مقادیر مصالح برق",
+    "MTO",
+    "Layouts, cable schedule"
+  ],
+  [
+    "INS",
+    "P&ID",
+    "نقشه لوله‌کشی و ابزار دقیق",
+    "",
+    "Process basis, PFD"
+  ],
+  [
+    "INS",
+    "Instrument Index",
+    "فهرست ابزار دقیق",
+    "Instrument Index",
+    "P&ID, datasheets"
+  ],
+  [
+    "INS",
+    "IO List",
+    "فهرست ورودی و خروجی",
+    "IO List",
+    "Instrument index, control narrative"
+  ],
+  [
+    "INS",
+    "Instrument Cable Schedule",
+    "لیست کابل ابزار دقیق",
+    "Cable Schedule",
+    "I/O list, instrument index"
+  ],
+  [
+    "INS",
+    "Cause & Effect",
+    "ماتریس علت و معلول",
+    "Cause & Effect",
+    "Control narrative, safety requirements"
+  ],
+  [
+    "INS",
+    "Alarm & Trip Set Point List",
+    "فهرست نقاط تنظیم آلارم و تریپ",
+    "Alarm & Trip List",
+    "P&ID, process data"
+  ],
+  [
+    "INS",
+    "Loop Sketch",
+    "اسکچ لوپ",
+    "Loop Sketch",
+    "Instrument index, I/O list"
+  ],
+  [
+    "INS",
+    "Instrument Hook-Up",
+    "نقشه نصب ابزار دقیق",
+    "Hook-Up",
+    "Datasheets, piping details"
+  ],
+  [
+    "INS",
+    "Junction Box Schedule",
+    "لیست ترمینال‌باکس",
+    "",
+    "I/O list, cable schedule"
+  ],
+  [
+    "INS",
+    "Instrument Cable Drum Allocation",
+    "تخصیص درام کابل ابزار دقیق",
+    "Cable Drum Allocation",
+    "Cable schedule, drum data"
+  ],
+  [
+    "INS",
+    "Instrument Device List",
+    "فهرست تجهیزات ابزار دقیق",
+    "Device List",
+    "Instrument index, datasheets"
+  ],
+  [
+    "INS",
+    "MTO for Instrument Bulk",
+    "مقادیر مصالح ابزار دقیق",
+    "MTO",
+    "Layouts, hook-ups"
+  ],
+  [
+    "FG",
+    "Fire & Gas Detection Layout",
+    "جانمایی آشکارسازی حریق و گاز",
+    "",
+    "Plot plan, F&G philosophy"
+  ],
+  [
+    "FG",
+    "F&G Cause & Effect",
+    "ماتریس علت و معلول حریق و گاز",
+    "Cause & Effect",
+    "F&G philosophy, hazard study"
+  ],
+  [
+    "FG",
+    "F&G IO List",
+    "فهرست ورودی و خروجی حریق و گاز",
+    "IO List",
+    "Device list, cause and effect"
+  ],
+  [
+    "FG",
+    "F&G Device List",
+    "فهرست تجهیزات حریق و گاز",
+    "Device List",
+    "Layouts, detector datasheets"
+  ],
+  [
+    "FG",
+    "F&G Cable Schedule",
+    "لیست کابل حریق و گاز",
+    "Cable Schedule",
+    "F&G I/O list, routing"
+  ],
+  [
+    "FG",
+    "Firefighting Equipment Layout",
+    "جانمایی تجهیزات آتش‌نشانی",
+    "",
+    "Plot plan, firewater study"
+  ],
+  [
+    "FG",
+    "Fire Alarm Layout",
+    "جانمایی اعلام حریق",
+    "",
+    "Building layout, fire alarm philosophy"
+  ],
+  [
+    "FG",
+    "MTO for F&G Bulk",
+    "مقادیر مصالح حریق و گاز",
+    "MTO",
+    "F&G layouts, device list"
+  ],
+  [
+    "FG",
+    "F&G Cable Drum Allocation",
+    "تخصیص درام کابل حریق و گاز",
+    "Cable Drum Allocation",
+    "F&G cable schedule, drum data"
+  ],
+  [
+    "PID",
+    "P&ID",
+    "نقشه لوله‌کشی و ابزار دقیق",
+    "",
+    "Process basis, PFD"
+  ],
+  [
+    "PID",
+    "Utility Flow Diagram (UFD)",
+    "نمودار جریان یوتیلیتی",
+    "",
+    "Utility balance, process basis"
+  ],
+  [
+    "PID",
+    "Process Flow Diagram (PFD)",
+    "نمودار جریان فرآیند",
+    "",
+    "Process simulation, process basis"
+  ],
+  [
+    "PID",
+    "Auxiliary Flow Diagram (AFD)",
+    "نمودار جریان جانبی",
+    "",
+    "Process basis, utility data"
+  ],
+  [
+    "PID",
+    "P&ID Legend & General Notes",
+    "راهنما و یادداشت‌های عمومی P&ID",
+    "",
+    "Drafting standard, design criteria"
+  ],
+  [
+    "HVAC",
+    "HVAC Layout",
+    "جانمایی تهویه مطبوع",
+    "",
+    "Building layout, design criteria"
+  ],
+  [
+    "HVAC",
+    "HVAC Duct Layout",
+    "جانمایی کانال HVAC",
+    "",
+    "HVAC layout, airflow calculations"
+  ],
+  [
+    "HVAC",
+    "HVAC Equipment Schedule",
+    "فهرست تجهیزات HVAC",
+    "",
+    "Load calculation, datasheets"
+  ],
+  [
+    "HVAC",
+    "HVAC Load Calculation",
+    "محاسبات بار HVAC",
+    "",
+    "Building data, climatic criteria"
+  ],
+  [
+    "CIV",
+    "Plot Plan",
+    "پلان جانمایی سایت",
+    "",
+    "Site survey, design basis"
+  ],
+  [
+    "CIV",
+    "Foundation Plan & Details",
+    "پلان و جزئیات فونداسیون",
+    "",
+    "Geotechnical report, equipment loads"
+  ],
+  [
+    "CIV",
+    "Structural Layout",
+    "جانمایی سازه",
+    "",
+    "Plot plan, structural criteria"
+  ],
+  [
+    "CIV",
+    "Architectural Layout",
+    "نقشه معماری",
+    "",
+    "Building requirements, design criteria"
+  ],
+  [
+    "CIV",
+    "Road & Drainage Layout",
+    "جانمایی راه و زهکشی",
+    "",
+    "Topographic survey, hydrology study"
+  ],
+  [
+    "CIV",
+    "Building Layout",
+    "پلان ساختمان",
+    "",
+    "User requirements, architectural criteria"
+  ],
+  [
+    "PROC",
+    "Material Requisition (MR)",
+    "درخواست خرید کالا",
+    "",
+    "Approved datasheets, specifications"
+  ],
+  [
+    "PROC",
+    "MTO",
+    "مقادیر مصالح",
+    "MTO",
+    "Approved layouts, schedules"
+  ],
+  [
+    "PROC",
+    "Bulk Material List",
+    "فهرست مصالح عمده",
+    "",
+    "MTO, material specifications"
+  ],
+  [
+    "PROC",
+    "Valve List",
+    "فهرست شیرآلات",
+    "Line/Equipment List",
+    "P&ID, line list, datasheets"
+  ],
+  [
+    "PROC",
+    "Line List",
+    "فهرست خطوط",
+    "Line/Equipment List",
+    "P&ID, process data"
+  ],
+  [
+    "PROC",
+    "Equipment List",
+    "فهرست تجهیزات",
+    "Line/Equipment List",
+    "PFD, equipment datasheets"
+  ],
+  [
+    "GEN",
+    "Master Document List (MDL)",
+    "فهرست مادر مدارک",
+    "",
+    "Contract deliverables, project scope"
+  ],
+  [
+    "GEN",
+    "Document Control Procedure",
+    "روش اجرایی کنترل مدارک",
+    "",
+    "Project procedures, document numbering"
+  ],
+  [
+    "GEN",
+    "Project Quality Plan",
+    "برنامه کیفیت پروژه",
+    "",
+    "Contract requirements, quality standards"
+  ],
+  [
+    "GEN",
+    "HSE Plan",
+    "برنامه ایمنی و محیط زیست",
+    "",
+    "HSE requirements, risk register"
+  ],
+  [
+    "GEN",
+    "Project Schedule",
+    "برنامه زمان‌بندی پروژه",
+    "",
+    "Scope, milestones, resource plan"
+  ],
+  [
+    "GEN",
+    "Site Survey Report",
+    "گزارش برداشت سایت",
+    "",
+    "Survey scope, site data"
+  ],
+  [
+    "GEN",
+    "Design Criteria",
+    "مبانی طراحی",
+    "",
+    "Contract, codes and standards"
+  ],
+  [
+    "GEN",
+    "Calculation Report",
+    "گزارش محاسبات",
+    "",
+    "Design inputs, methodology"
+  ]
+]
+
+def _catalogue_family(code, family_en, family_fa, discipline, preparable_class, typical_inputs):
+    return {"code": code, "family_en": family_en, "family_fa": family_fa,
+            "discipline": discipline, "preparable_class": preparable_class,
+            "layer": TAXONOMY["PRECEDENCE"].get(preparable_class, "L1 Input / Manual"),
+            "typical_inputs": typical_inputs}
+
+DOC_CATALOGUE = {
+    "SECTIONS": TAXONOMY["SECTIONS"],
+    "FAMILIES": [_catalogue_family(f"{section}-{i:03d}", name, fa, section, prep, inputs)
+        for section in (s["code"] for s in TAXONOMY["SECTIONS"])
+        for i, (sec, name, fa, prep, inputs) in enumerate((x for x in _DOC_FAMILY_SPECS if x[0] == section), 1)],
+    "STATUSES": ["Not Started", "In Progress", "Issued For Review", "Issued For Design", "As-Built", "Cancelled"],
+}
+
 # Engineering rule parameters are centralized here so rule behavior is auditable.
 RULES = {
     "signal_inference": {
