@@ -41,3 +41,40 @@ def test_project_register_workbook_and_no_revision(tmp_path):
     wb=load_workbook(output); values=list(wb["Document Register"].values); wb.close()
     assert any(row[1]=="TEL" for row in values if len(row)>1)
     assert store.get_changes(revision)==before and len(store.list_revisions(pid))==1
+
+
+def test_catalogue_api_workbook_endpoint_seeded_and_empty(tmp_path, monkeypatch):
+    import io
+    from fastapi.testclient import TestClient
+    from openpyxl import load_workbook
+    from api.main import app
+
+    store.init_db(tmp_path / "api-workbook.db")
+    monkeypatch.setenv("PID_SECRET_KEY", "catalogue-workbook-test-secret")
+    with TestClient(app) as client:
+        user = client.post("/api/auth/register", json={"email": "catalogue@example.com", "password": "catalogue-password"}).json()
+        client.headers.update({"X-API-Key": user["api_key"]})
+        sections_response = client.get("/api/catalogue/sections")
+        assert sections_response.status_code == 200 and len(sections_response.json()) == 9
+        project_id = client.post("/api/projects", json={"name": "Catalogue workbook"}).json()["project_id"]
+        revision_id = store.add_revision(project_id, "A", "catalogue-sha", [], status="approved")
+        before = store.get_changes(revision_id)
+        seeded = client.post(f"/api/projects/{project_id}/documents/seed", json={"sections": ["TEL"]})
+        assert seeded.status_code == 200 and seeded.json()["inserted"] > 0
+        response = client.get("/api/deliverable/workbook", params={"project_id": project_id, "revision_id": revision_id, "doc_id": "HOOKUP", "record": "false"})
+        assert response.status_code == 200
+        workbook = load_workbook(io.BytesIO(response.content))
+        assert "Document Register" in workbook.sheetnames
+        values = list(workbook["Document Register"].values)
+        assert any(len(row) > 1 and row[1] == "TEL" for row in values)
+        workbook.close()
+        assert store.get_changes(revision_id) == before
+        assert len(store.list_revisions(project_id)) == 1
+
+        empty_project = client.post("/api/projects", json={"name": "Empty catalogue workbook"}).json()["project_id"]
+        empty_revision = store.add_revision(empty_project, "A", "empty-sha", [], status="approved")
+        empty_response = client.get("/api/deliverable/workbook", params={"project_id": empty_project, "revision_id": empty_revision, "doc_id": "HOOKUP", "record": "false"})
+        assert empty_response.status_code == 200
+        empty_book = load_workbook(io.BytesIO(empty_response.content))
+        assert empty_book["Document Register"]["A1"].value == "No document register seeded for this project."
+        empty_book.close()

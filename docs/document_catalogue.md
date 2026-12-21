@@ -1,19 +1,23 @@
 # Standard document catalogue
 
-The built-in catalogue is a generic industry-standard master list authored by this platform. It is not derived from or populated from any customer file.
+The built-in catalogue is a generic industry-standard master list authored by this platform. It is not derived from, parsed from, or populated using any customer file.
 
-## Sections
+## Sections and Telecom
 
-The catalogue reuses the nine ordered sections in TAXONOMY. Telecom (TEL) is an independent first-class section, not part of Electrical (ELE).
+The catalogue reuses the nine ordered sections in TAXONOMY. Telecom (TEL) is an independent first-class section and is not nested under Electrical (ELE).
 
 ## Status workflow
 
-Project documents move through Not Started, In Progress, Issued For Review, Issued For Design, As-Built, and Cancelled. Seeding is idempotent and preserves existing statuses and notes. No project progress or document counts are fabricated.
+Each seeded project document starts at Not Started. Supported statuses are Not Started, In Progress, Issued For Review, Issued For Design, As-Built, and Cancelled. Seeding is idempotent and preserves existing status and notes.
 
 ## Classification and review
 
-Preparable classes and precedence layers reuse the existing taxonomy semantics. They are inferred metadata, not approval. GEN documents need manual review.
+Preparable class and precedence layer are inferred from the platform's existing taxonomy semantics. They are guidance, not approval. GEN documents require manual review.
 
 ## Extending the catalogue
 
-Edit family specifications in core/config.py only. Use existing section codes and preparable classes from TAXONOMY; precedence comes from TAXONOMY[PRECEDENCE], with its existing manual-input fallback. Do not duplicate taxonomy regexes.
+Add or edit family specifications in core/config.py only. Use existing section codes, preparable classes, and precedence layers from TAXONOMY. The document catalogue module contains only pure accessors and instantiation helpers; do not duplicate taxonomy rules.
+
+## Relationship to uploaded registers
+
+The catalogue-backed project document register is stored separately from the upload-based title register. Seeding adds standard families to a project; uploading titles to the existing register remains an independent workflow and its API contract is unchanged.

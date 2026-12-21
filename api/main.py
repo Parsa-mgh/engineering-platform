@@ -110,18 +110,20 @@ from core.config import DOC_CATALOGUE
 class DocumentSeedPayload(BaseModel): sections: list[str] | None = None
 class DocumentStatusPayload(BaseModel): status: str; notes: str | None = None
 @app.get("/api/catalogue/sections")
-def api_catalogue_sections(user: dict = Depends(require_user)): return DOC_CATALOGUE["SECTIONS"]
+def api_catalogue_sections(user: dict = Depends(require_user)): return document_catalogue.sections()
 @app.get("/api/catalogue/families")
 def api_catalogue_families(section: str, user: dict = Depends(require_user)):
-    try: return document_catalogue.families_by_section(section)
-    except ValueError: raise HTTPException(status_code=404, detail="Unknown section code")
+    rows = document_catalogue.families_by_section(section)
+    if rows is None: raise HTTPException(status_code=404, detail="Unknown section code")
+    return rows
 @app.post("/api/projects/{project_id}/documents/seed")
 def api_seed_documents(project_id: str, payload: DocumentSeedPayload | None = None, user: dict = Depends(require_user)):
     _require_project_owner(project_id,user)
     try:
-        inserted=project_document_register.seed_project(project_id,payload.sections if payload else None)
-        return {"inserted":inserted,"total":len(project_document_register.list_documents(project_id))}
-    except ValueError as exc: raise HTTPException(status_code=404 if str(exc)=="Project not found" else 400,detail=str(exc))
+        return project_document_register.seed_from_catalogue(project_id,payload.sections if payload else None)
+    except ValueError as exc:
+        if str(exc) in {"Project not found", "Unknown section code"}: raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc))
 @app.get("/api/projects/{project_id}/documents")
 def api_documents(project_id: str,user:dict=Depends(require_user)):
     _require_project_owner(project_id,user); rows=project_document_register.list_documents(project_id)
@@ -129,8 +131,7 @@ def api_documents(project_id: str,user:dict=Depends(require_user)):
 @app.get("/api/projects/{project_id}/documents/section/{code}")
 def api_documents_section(project_id:str,code:str,user:dict=Depends(require_user)):
     _require_project_owner(project_id,user)
-    try: document_catalogue.families_by_section(code)
-    except ValueError: raise HTTPException(status_code=404,detail="Unknown section code")
+    if document_catalogue.families_by_section(code) is None: raise HTTPException(status_code=404,detail="Unknown section code")
     rows=[r for r in project_document_register.list_documents(project_id) if r["discipline"]==code]
     return {"section":code,"total":len(rows),"documents":rows}
 @app.patch("/api/projects/{project_id}/documents/{family_code}")
@@ -887,12 +888,11 @@ def deliverable_workbook(
     temp_dir = tempfile.mkdtemp(prefix="scan2cad_workbook_")
     output_path = os.path.join(temp_dir, "deliverable.xlsx")
     try:
-        project_rows=project_document_register.list_documents(project_id)
-        if project_rows:
-            project_summary=project_document_register.summary(project_id)
-            render_workbook(model, output_path, doc_id=doc_id, project_documents=project_rows, project_document_summary=project_summary)
-        else:
-            render_workbook(model, output_path, doc_id=doc_id)
+        project_rows = project_document_register.list_documents(project_id)
+        project_summary = project_document_register.summary(project_id)
+        render_workbook(model, output_path, doc_id=doc_id,
+                        document_register_rows=project_rows,
+                        document_register_summary=project_summary)
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise

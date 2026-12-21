@@ -693,8 +693,7 @@ _DOC_FAMILY_SPECS = [
 def _catalogue_family(code, family_en, family_fa, discipline, preparable_class, typical_inputs):
     return {"code": code, "family_en": family_en, "family_fa": family_fa,
             "discipline": discipline, "preparable_class": preparable_class,
-            "layer": TAXONOMY["PRECEDENCE"].get(preparable_class, "L1 Input / Manual"),
-            "typical_inputs": typical_inputs}
+            "layer": TAXONOMY["PRECEDENCE"].get(preparable_class, "L1 Input / Manual")}
 
 DOC_CATALOGUE = {
     "SECTIONS": TAXONOMY["SECTIONS"],
