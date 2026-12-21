@@ -4,12 +4,16 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from core.config import DOC_CATALOGUE
 from core.deliverable_generator import generate, supported_families
 from core.templates_engine.excel_renderer import render_workbook
 
-ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "out"
 DEMO_MARKER = "DEMO — SYNTHETIC DATA, NOT PROJECT DATA"
 
