@@ -105,6 +105,32 @@ VECTOR = {
 }
 
 
+# PDF extraction bridge policy. Patterns and limits live here, not in the bridge.
+EXTRACTION = {
+    "SOURCE_KINDS": {"vector": "vector", "raster": "raster", "none": "none"},
+    "MIN_TAG_LENGTH": 4,
+    "MAX_TAG_LENGTH": 32,
+    "TAG_PATTERN": r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,5})(?P<suffix>[A-Z])?$",
+    "SERVICE_KEYWORDS": {
+        "pressure": "Pressure",
+        "flow": "Flow",
+        "temperature": "Temperature",
+        "level": "Level",
+        "vibration": "Vibration",
+        "density": "Density",
+        "conductivity": "Conductivity",
+        "ph": "pH",
+        "speed": "Speed",
+        "power": "Power",
+        "differential pressure": "Differential Pressure",
+    },
+    "EQUIPMENT_PREFIXES": ("P", "PU", "V", "XV", "TK", "M", "E", "C", "K"),
+    "LINE_PREFIXES": ("P", "CW", "FW", "IA", "PA", "FG", "N2", "STEAM"),
+    "EQUIPMENT_PATTERN": r"\b(?P<prefix>[A-Z]{1,3})-\d{2,5}[A-Z]?\b",
+    "LINE_PATTERN": r"\b\d{1,3}\s*\"?-?(?P<prefix>[A-Z]{1,5})-\d{2,5}(?:-[A-Z0-9]+){0,3}\b",
+    "MAX_TAGS_PER_DOCUMENT": 5000,
+}
+
 # Document title taxonomy. Ordered patterns use first-match semantics.
 TAXONOMY = {
     "SECTIONS": [

@@ -28,6 +28,18 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
         continue-on-error: true
         run: python scripts/decode_vector_tags.py samples/1902-05-ED-PR-PID-0110-B0.pdf --page 0 --out out/
+      - name: Run real extraction and deliverable pipeline
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
+        run: python scripts/run_real_pipeline.py
+      - name: Upload real extraction pipeline artifacts
+        if: always() && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-extraction-pipeline
+          path: |
+            out/real_extraction.json
+            out/real_deliverables.json
+          if-no-files-found: warn
       - name: Upload vector tag deliverables
         if: always()
         continue-on-error: true

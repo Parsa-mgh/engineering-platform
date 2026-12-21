@@ -797,32 +797,49 @@ class DeliverableGeneratePayload(BaseModel):
     family_code: str
     revision_id: str
     source_document: str | None = None
+    extracted: dict | None = None
 
 class DeliverableWorkbookPayload(BaseModel):
     family_codes: list[str]
     revision_id: str
+    extracted: dict | None = None
+
+class DeliverableExtractPayload(BaseModel):
+    revision_id: str
 
 def _extract_revision_payload(revision_id: str, source_document: str | None = None) -> dict:
-    pdf_path = store.get_pdf_path(revision_id)
-    if not pdf_path or not os.path.isfile(pdf_path):
-        raise HTTPException(status_code=404, detail="Revision source PDF not found")
-    from dataclasses import asdict, is_dataclass
-    with tempfile.TemporaryDirectory(prefix="scan2cad_deliverable_extract_") as extract_dir:
-        from scan2cad import run as extract_pdf
-        pages, records = extract_pdf(pdf_path, extract_dir)
-    tags = [asdict(item) if is_dataclass(item) else dict(item) for item in records]
-    return {
-        "tags": tags,
-        "lines": [],
-        "equipment": [],
-        "source_document": source_document or os.path.basename(pdf_path),
-        "pages": pages,
-    }
+    revision = store.get_revision(revision_id)
+    if revision is None:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    from core.extraction_bridge import extract_for_revision
+    try:
+        extracted = extract_for_revision(revision["project_id"], revision_id)
+    except (LookupError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if source_document:
+        extracted["source_document"] = source_document
+    return extracted
 
 @app.get("/api/deliverable/supported")
 def deliverable_supported(user: dict = Depends(require_user)):
     from core.deliverable_generator import supported_families
     return supported_families()
+
+@app.post("/api/projects/{project_id}/deliverables/extract")
+def extract_project_revision(project_id: str, payload: DeliverableExtractPayload,
+                              user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    from core.extraction_bridge import extract_for_revision
+    try:
+        extracted = extract_for_revision(project_id, payload.revision_id)
+    except (LookupError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {
+        **extracted,
+        "tag_count": len(extracted.get("tags", [])),
+        "line_count": len(extracted.get("lines", [])),
+        "equipment_count": len(extracted.get("equipment", [])),
+    }
 
 @app.post("/api/projects/{project_id}/deliverables/generate")
 def generate_project_deliverable(project_id: str, payload: DeliverableGeneratePayload,
@@ -832,7 +849,9 @@ def generate_project_deliverable(project_id: str, payload: DeliverableGeneratePa
     if revision is None or revision["project_id"] != project_id:
         raise HTTPException(status_code=404, detail="Revision not found")
     from core.deliverable_generator import generate
-    extracted = _extract_revision_payload(payload.revision_id, payload.source_document)
+    extracted = payload.extracted if payload.extracted is not None else _extract_revision_payload(
+        payload.revision_id, payload.source_document
+    )
     result = generate(payload.family_code, extracted)
     if result is None:
         raise HTTPException(status_code=404, detail="Unknown or unsupported document family")
@@ -850,7 +869,7 @@ def generate_project_deliverables_workbook(project_id: str, payload: Deliverable
     from core.deliverable_generator import generate
     from core.document_catalogue import family as catalogue_family
     from core.templates_engine.excel_renderer import render_workbook
-    extracted = _extract_revision_payload(payload.revision_id)
+    extracted = payload.extracted if payload.extracted is not None else _extract_revision_payload(payload.revision_id)
     generated_sheets = []
     for family_code in payload.family_codes:
         item = catalogue_family(family_code)
