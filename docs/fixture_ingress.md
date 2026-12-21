@@ -23,9 +23,13 @@ end of the job. The generated JSON files are published only as workflow artifact
    log prints the compact summary: total tags, followed by each supported family
    with its row count and `needs_review` count.
 
-Optional repository Actions variables can override the defaults:
-- `FIXTURE_ASSET_NAME`: defaults to `1902-05-ED-PR-PID-0110-B0.pdf`.
-- `FIXTURE_RELEASE_TAG`: defaults to `fixture-pid`.
+The workflow-level environment currently sets these defaults:
+- `FIXTURE_ASSET_NAME=1902-05-ED-PR-PID-0110-B0.pdf`
+- `FIXTURE_RELEASE_TAG=fixture-pid`
+
+If the release tag needs to change, update `FIXTURE_RELEASE_TAG` in the workflow
+environment. Keep the asset name at the stated PDF filename because the existing
+decode and real-pipeline steps intentionally continue to use that exact path.
 
 The fetch step resolves the Release by tag (including draft Releases), locates the
 asset by exact name, and downloads it into `samples/`. Missing Releases or assets
