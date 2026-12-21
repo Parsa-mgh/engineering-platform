@@ -129,6 +129,16 @@ def _write_document_register_sheet(workbook: Workbook, rows: list[dict], summary
     if not rows:
         worksheet.append([empty_note])
         return
+    if summary_rows is None:
+        grouped = {}
+        for row in rows:
+            code = row.get("discipline", "")
+            grouped.setdefault(code, []).append(row)
+        summary_rows = [{"code": code, "name_en": RENDER["document_register"]["section_names"].get(code, code),
+                         "families": len(items),
+                         "preparable": sum(bool(item.get("preparable_class")) for item in items),
+                         "manual": sum(not item.get("preparable_class") for item in items)}
+                        for code, items in grouped.items()]
     worksheet.append(["Section", "Code", "Families", "Preparable", "Manual"])
     for item in summary_rows or []:
         worksheet.append([item.get("name_en"), item.get("code"), item.get("families", 0),
@@ -136,8 +146,8 @@ def _write_document_register_sheet(workbook: Workbook, rows: list[dict], summary
     worksheet.append([])
     worksheet.append(["Family (EN)", "Family (FA)", "Preparable Class", "Precedence Layer", "Status"])
     for row in rows:
-        worksheet.append([row.get("family_en"), row.get("family_fa"), row.get("preparable_class"),
-                          row.get("layer"), row.get("status")])
+        worksheet.append([row.get("family_en") or row.get("title"), row.get("family_fa", ""), row.get("preparable_class"),
+                          row.get("layer"), row.get("status", "Not Started")])
     for header_row in (1, worksheet.max_row - len(rows)):
         for cell in worksheet[header_row]:
             cell.font = Font(bold=True, color=RENDER["header_font_color"])

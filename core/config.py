@@ -825,6 +825,7 @@ RENDER = {
         "widths": (28, 12, 12, 14, 14, 12),
         "family_widths": (48, 12, 24, 24),
         "no_register_note": "No document register uploaded for this project.",
+        "section_names": {section["code"]: section["name_en"] for section in TAXONOMY["SECTIONS"]},
     },
     "columns": {
         "Cover": ("Field", "Value"),
