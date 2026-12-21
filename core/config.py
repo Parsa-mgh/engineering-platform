@@ -280,12 +280,20 @@ RENDER = {
         "title_block_origin_y_mm": 0.0, "note_line_spacing_mm": 5.0,
         "geometry_layers": {"line": "PIPING_PROCESS", "circle": "INSTRUMENT_BUBBLES", "rectangle": "EQUIPMENT", "text": "ANNOTATIONS"}},
     "sheet_names": (
-        "Cover", "Instrument Index", "IO List", "Cause & Effect",
+        "Cover", "Document Register", "Instrument Index", "IO List", "Cause & Effect",
         "Cable Schedule", "Hook-up", "Alarm & Trip", "Line List",
         "Equipment List", "Document Graph", "Decisions", "Revision Log", "Guide",
     ),
+    "document_register": {
+        "columns": ("Section", "Code", "Rows", "Families", "Preparable", "Manual"),
+        "family_columns": ("Family", "Count", "Preparable Class", "Precedence Layer"),
+        "widths": (28, 12, 12, 14, 14, 12),
+        "family_widths": (48, 12, 24, 24),
+        "no_register_note": "No document register uploaded for this project.",
+    },
     "columns": {
         "Cover": ("Field", "Value"),
+        "Document Register": ("Section", "Code", "Rows", "Families", "Preparable", "Manual"),
         "Instrument Index": ("tag", "instrument_type", "variable", "service", "subsystem"),
         "IO List": ("tag", "kind", "protocol", "subsystem", "channels"),
         "Cause & Effect": ("cause_tag", "cause_type", "effect", "logic", "sil", "needs_review"),
@@ -301,6 +309,7 @@ RENDER = {
     },
     "column_widths": {
         "Cover": (22, 42),
+        "Document Register": (28, 12, 12, 14, 14, 12),
         "Instrument Index": (20, 18, 22, 24, 16),
         "IO List": (20, 14, 22, 16, 20),
         "Cause & Effect": (20, 16, 22, 14, 10, 16),

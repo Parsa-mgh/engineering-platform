@@ -230,6 +230,81 @@ def create_project(payload: ProjectCreate, user: dict = Depends(require_user)):
     if not name: raise HTTPException(status_code=400,detail="Project name is required")
     return {"project_id":store.create_project(name,user["user_id"])}
 
+
+from core import document_register
+from core.config import TAXONOMY
+
+
+@app.post("/api/projects/{project_id}/document-register")
+async def upload_document_register(project_id: str, request: Request, user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
+    if content_type == "application/json":
+        payload = await request.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("titles"), list) or any(not isinstance(x, str) for x in payload["titles"]):
+            raise HTTPException(status_code=422, detail='Expected {"titles": [...]}')
+        titles = [x.strip() for x in payload["titles"] if x.strip()]
+    elif content_type == "multipart/form-data":
+        form = await request.form()
+        upload = form.get("file")
+        if not isinstance(upload, UploadFile):
+            raise HTTPException(status_code=422, detail="Upload an .xlsx file in field 'file'")
+        data = await _store_upload(upload, ".xlsx", XLSX_CONTENT_TYPE, b"PK")
+        from io import BytesIO
+        from openpyxl import load_workbook
+        try:
+            workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
+            try:
+                sheet = workbook.active
+                titles = [str(row[1]).strip() for row in sheet.iter_rows(min_row=2, min_col=2, max_col=2, values_only=True)
+                          if row and row[0] not in (None, "")]
+            finally:
+                workbook.close()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Could not read XLSX: {exc}")
+    else:
+        raise HTTPException(status_code=415, detail="Use JSON or multipart XLSX upload")
+    if not titles:
+        raise HTTPException(status_code=400, detail="Document title list is empty")
+    try:
+        summary = document_register.replace_register(project_id, titles)
+    except ValueError as exc:
+        if str(exc) == "Project not found":
+            raise HTTPException(status_code=404, detail="Project not found")
+        raise
+    return {"rows": document_register.get_register(project_id), "summary": summary}
+
+
+@app.get("/api/projects/{project_id}/document-register")
+def read_document_register(project_id: str, user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    rows = document_register.get_register(project_id)
+    summary = document_register.register_summary(project_id)
+    return {"total": len(rows), "summary": summary,
+            "families": {s["code"]: [
+                {"family": f, "count": n, "preparable_class": p, "layer": layer}
+                for f, n, p, layer in document_register.register_families(project_id, s["code"])
+            ] for s in TAXONOMY["SECTIONS"]}}
+
+
+@app.get("/api/projects/{project_id}/document-register/section/{code}")
+def read_document_register_section(project_id: str, code: str, user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    section = next((s for s in TAXONOMY["SECTIONS"] if s["code"] == code.upper()), None)
+    if section is None:
+        raise HTTPException(status_code=404, detail="Unknown taxonomy section")
+    rows = [r for r in document_register.get_register(project_id) if r["discipline"] == section["code"]]
+    return {"section": section, "rows": rows,
+            "families": [{"family": f, "count": n, "preparable_class": p, "layer": layer}
+                         for f, n, p, layer in document_register.register_families(project_id, section["code"])]}
+
+
+@app.delete("/api/projects/{project_id}/document-register")
+def delete_document_register(project_id: str, user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    return {"deleted": document_register.clear_register(project_id)}
+
+
 @app.post("/api/projects/{project_id}/references")
 async def upload_project_reference(
     project_id: str,

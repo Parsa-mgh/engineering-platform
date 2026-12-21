@@ -68,6 +68,14 @@ def init_db(path=None):
         );
         CREATE INDEX IF NOT EXISTS idx_generated_documents_project_doc
           ON generated_documents(project_id,doc_id,created_at DESC,id DESC);
+        CREATE TABLE IF NOT EXISTS document_register(
+          id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, seq INTEGER,
+          title TEXT NOT NULL, discipline TEXT, normalised_title TEXT,
+          preparable_class TEXT, layer TEXT, unit TEXT, created_at TEXT NOT NULL,
+          FOREIGN KEY(project_id) REFERENCES projects(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_document_register_project_discipline
+          ON document_register(project_id, discipline);
         CREATE TABLE IF NOT EXISTS project_references(
           id TEXT PRIMARY KEY,
           project_id TEXT NOT NULL,

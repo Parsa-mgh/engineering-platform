@@ -85,6 +85,8 @@ def _worksheet_rows(model: dict, sheet_name: str) -> list[dict]:
     if sheet_name == "Cover":
         metadata = _plain(model.get("metadata") or {})
         return [{"Field": key, "Value": value} for key, value in metadata.items()] if isinstance(metadata, dict) else []
+    if sheet_name == "Document Register":
+        return _records(model.get("document_register_rows"))
     if sheet_name == "Guide":
         return [{"Topic": topic, "Note": note} for topic, note in RENDER["guide_rows"]]
     if sheet_name == "Decisions":
@@ -120,6 +122,33 @@ def _write_sheet(workbook: Workbook, sheet_name: str, rows: list[dict]) -> None:
         worksheet.auto_filter.ref = worksheet.dimensions
     for index, width in enumerate(RENDER["column_widths"][sheet_name], start=1):
         worksheet.column_dimensions[worksheet.cell(RENDER["header_row"], index).column_letter].width = width
+
+
+def _write_document_register_sheet(workbook: Workbook, rows: list[dict]) -> None:
+    from core.config import TAXONOMY
+    from core.doc_taxonomy import summarise, families
+    worksheet = workbook.create_sheet("Document Register")
+    if not rows:
+        worksheet.append([RENDER["document_register"]["no_register_note"]])
+        return
+    summary = summarise(rows)
+    worksheet.append(list(RENDER["document_register"]["columns"]))
+    for item in summary:
+        section = next(s for s in TAXONOMY["SECTIONS"] if s["code"] == item["code"])
+        worksheet.append([section["name_en"], item["code"], item["rows"], item["families"],
+                          item["preparable"], item["manual"]])
+    for section in TAXONOMY["SECTIONS"]:
+        worksheet.append([])
+        worksheet.append([section["name_en"], section["code"]])
+        worksheet.append(list(RENDER["document_register"]["family_columns"]))
+        for family, count, preparable, layer in families(rows, section["code"]):
+            worksheet.append([family, count, preparable, layer])
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color=RENDER["header_font_color"])
+        cell.fill = PatternFill(fill_type="solid", fgColor=RENDER["header_fill"])
+    for index, width in enumerate(RENDER["document_register"]["widths"], start=1):
+        worksheet.column_dimensions[worksheet.cell(1, index).column_letter].width = width
+    worksheet.freeze_panes = "A2"
 
 
 def _fill_legacy_template(template_path: str, out_path: str, context: dict, rows: list[dict]) -> None:
@@ -209,6 +238,7 @@ def render_workbook(
     template_path: str | None = None,
     sheets: list[str] | tuple[str, ...] | None = None,
     doc_id: str | None = None,
+    document_register_rows: list[dict] | None = None,
 ) -> str:
     """Render supplied model values, optionally selecting sheets by document ID."""
     if sheets is None and doc_id is not None:
@@ -243,8 +273,14 @@ def render_workbook(
         return str(out_path)
     workbook = Workbook()
     workbook.remove(workbook.active)
+    render_model = dict(model)
+    if document_register_rows is not None:
+        render_model["document_register_rows"] = document_register_rows
     for sheet_name in selected_sheets:
-        _write_sheet(workbook, sheet_name, _worksheet_rows(model, sheet_name))
+        if sheet_name == "Document Register":
+            _write_document_register_sheet(workbook, document_register_rows or [])
+        else:
+            _write_sheet(workbook, sheet_name, _worksheet_rows(render_model, sheet_name))
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     workbook.save(out_path)
     workbook.close()
