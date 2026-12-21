@@ -247,11 +247,13 @@ def render_workbook(
         selected_sheets = list(RENDER["doc_sheets"][doc_id])
     else:
         selected_sheets = list(RENDER["sheet_names"] if sheets is None else sheets)
+    if document_register_rows is not None and "Document Register" not in selected_sheets:
+        selected_sheets.insert(1 if selected_sheets and selected_sheets[0] == "Cover" else 0, "Document Register")
     if not selected_sheets:
         raise ValueError("At least one worksheet must be selected")
     if len(selected_sheets) != len(set(selected_sheets)):
         raise ValueError("Worksheet selection contains duplicates")
-    unknown = [name for name in selected_sheets if name not in RENDER["sheet_names"]]
+    unknown = [name for name in selected_sheets if name not in RENDER["sheet_names"] and name != "Document Register"]
     if unknown:
         raise ValueError(f"Unknown renderer worksheet(s): {', '.join(unknown)}")
     if template_path is not None and sheets is None and doc_id is None:
