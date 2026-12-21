@@ -31,6 +31,18 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: .
+      - name: Run synthetic demo deliverable pipeline
+        if: always()
+        run: python scripts/run_demo_pipeline.py
+      - name: Upload demo deliverables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-deliverables
+          path: |
+            out/demo_deliverables.json
+            out/demo_workbook.xlsx
+          if-no-files-found: error
       - name: Fetch fixture from release asset
         if: ${{ env.FIXTURE_TOKEN != '' }}
         run: |
