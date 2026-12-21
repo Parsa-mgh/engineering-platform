@@ -889,10 +889,14 @@ def deliverable_workbook(
     output_path = os.path.join(temp_dir, "deliverable.xlsx")
     try:
         project_rows = project_document_register.list_documents(project_id)
-        project_summary = project_document_register.summary(project_id)
-        render_workbook(model, output_path, doc_id=doc_id,
-                        document_register_rows=project_rows,
-                        document_register_summary=project_summary)
+        if project_rows or not record:
+            project_summary = project_document_register.summary(project_id)
+            render_workbook(model, output_path, doc_id=doc_id,
+                            document_register_rows=project_rows,
+                            document_register_summary=project_summary,
+                            document_register_note="No document register seeded for this project.")
+        else:
+            render_workbook(model, output_path, doc_id=doc_id)
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
         raise

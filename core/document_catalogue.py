@@ -21,5 +21,5 @@ def instantiate(selected_sections=None):
     if any(code not in valid for code in selected):
         raise ValueError("Unknown section code")
     selected = set(selected)
-    return [{**item, "status": "Not Started", "notes": ""}
+    return [{**item, "family_code": item["code"], "status": "Not Started", "notes": ""}
             for item in DOC_CATALOGUE["FAMILIES"] if item["discipline"] in selected]

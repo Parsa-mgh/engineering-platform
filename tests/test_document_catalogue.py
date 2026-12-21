@@ -9,6 +9,9 @@ def test_catalogue_sections_and_families_are_consistent():
     assert all(f["discipline"]!="TEL" for f in document_catalogue.families_by_section("ELE"))
     valid={s["code"] for s in TAXONOMY["SECTIONS"]}; layers=set(TAXONOMY["PRECEDENCE"].values())|{"L1 Input / Manual"}
     assert all(f["discipline"] in valid and f["layer"] in layers for f in DOC_CATALOGUE["FAMILIES"])
+    assert len({f["code"] for f in DOC_CATALOGUE["FAMILIES"]}) == len(DOC_CATALOGUE["FAMILIES"])
+    preparable = {item["class"] for item in TAXONOMY["PREPARABLE"]}
+    assert all(f["preparable_class"] == "" or f["preparable_class"] in preparable for f in DOC_CATALOGUE["FAMILIES"])
 
 def test_seed_is_idempotent_and_preserves_status_and_notes(tmp_path):
     store.init_db(tmp_path/"seed.db"); pid=store.create_project("seed")

@@ -124,10 +124,10 @@ def _write_sheet(workbook: Workbook, sheet_name: str, rows: list[dict]) -> None:
         worksheet.column_dimensions[worksheet.cell(RENDER["header_row"], index).column_letter].width = width
 
 
-def _write_document_register_sheet(workbook: Workbook, rows: list[dict], summary_rows: list[dict] | None = None) -> None:
+def _write_document_register_sheet(workbook: Workbook, rows: list[dict], summary_rows: list[dict] | None = None, empty_note: str = "No document register uploaded for this project.") -> None:
     worksheet = workbook.create_sheet("Document Register")
     if not rows:
-        worksheet.append(["No document register seeded for this project."])
+        worksheet.append([empty_note])
         return
     worksheet.append(["Section", "Code", "Families", "Preparable", "Manual"])
     for item in summary_rows or []:
@@ -282,7 +282,8 @@ def render_workbook(
         if sheet_name == "Document Register":
             rows = document_register_rows if document_register_rows is not None else (project_documents or [])
             summary_rows = document_register_summary if document_register_summary is not None else project_document_summary
-            _write_document_register_sheet(workbook, rows, summary_rows)
+            empty_note = "No document register seeded for this project." if project_documents is not None or document_register_summary is not None else "No document register uploaded for this project."
+            _write_document_register_sheet(workbook, rows, summary_rows, empty_note)
         else:
             _write_sheet(workbook, sheet_name, _worksheet_rows(render_model, sheet_name))
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
