@@ -239,6 +239,32 @@ def _fill_custom_template(model: dict, template_path: str, out_path: str) -> str
     return out_path
 
 
+
+def _write_generated_sheet(workbook: Workbook, spec: dict) -> None:
+    """Write pre-generated rows verbatim; this layer performs presentation only."""
+    title = str(spec.get("title") or "Deliverable")[:31]
+    if title in workbook.sheetnames:
+        raise ValueError(f"Duplicate generated worksheet title: {title}")
+    columns = list(spec.get("columns") or [])
+    rows = spec.get("rows") or []
+    if not columns:
+        raise ValueError("Generated worksheet requires columns")
+    worksheet = workbook.create_sheet(title)
+    worksheet.append(columns)
+    for record in rows:
+        worksheet.append([_cell_value(record, column) for column in columns])
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True, color=RENDER["header_font_color"])
+        cell.fill = PatternFill(fill_type="solid", fgColor=RENDER["header_fill"])
+        cell.alignment = Alignment(vertical="center")
+    worksheet.freeze_panes = RENDER["freeze_panes"]
+    if RENDER["autofilter"]:
+        worksheet.auto_filter.ref = worksheet.dimensions
+    for index, column in enumerate(columns, start=1):
+        worksheet.column_dimensions[worksheet.cell(1, index).column_letter].width = min(
+            max(14, len(str(column)) + 4), 32
+        )
+
 def render_workbook(
     model: dict,
     out_path: str,
@@ -249,6 +275,7 @@ def render_workbook(
     document_register_summary: list[dict] | None = None,
     project_documents: list[dict] | None = None,
     project_document_summary: list[dict] | None = None,
+    generated_sheets: list[dict] | None = None,
 ) -> str:
     """Render supplied model values, optionally selecting sheets by document ID."""
     if sheets is None and doc_id is not None:
@@ -259,7 +286,7 @@ def render_workbook(
         selected_sheets = list(RENDER["sheet_names"] if sheets is None else sheets)
     if (document_register_rows is not None or project_documents is not None) and "Document Register" not in selected_sheets:
         selected_sheets.insert(1 if selected_sheets and selected_sheets[0] == "Cover" else 0, "Document Register")
-    if not selected_sheets:
+    if not selected_sheets and not generated_sheets:
         raise ValueError("At least one worksheet must be selected")
     if len(selected_sheets) != len(set(selected_sheets)):
         raise ValueError("Worksheet selection contains duplicates")
@@ -296,6 +323,10 @@ def render_workbook(
             _write_document_register_sheet(workbook, rows, summary_rows, empty_note)
         else:
             _write_sheet(workbook, sheet_name, _worksheet_rows(render_model, sheet_name))
+    for generated_spec in generated_sheets or []:
+        _write_generated_sheet(workbook, generated_spec)
+    if not workbook.sheetnames:
+        raise ValueError("At least one worksheet must be rendered")
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     workbook.save(out_path)
     workbook.close()

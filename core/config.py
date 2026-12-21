@@ -703,6 +703,86 @@ DOC_CATALOGUE = {
     "STATUSES": ["Not Started", "In Progress", "Issued For Review", "Issued For Design", "As-Built", "Cancelled"],
 }
 
+
+# Deliverable generation contracts. Family codes are resolved from the catalogue by exact
+# family title so this table cannot introduce catalogue codes of its own.
+_GENERATOR_FAMILIES = {
+    "Instrument Index": "instrument_index",
+    "IO List": "io_list",
+    "Instrument Cable Schedule": "cable_schedule",
+    "Cause & Effect": "cause_effect",
+    "Alarm & Trip Set Point List": "alarm_trip",
+    "Loop Sketch": "loop_sketch",
+    "Instrument Hook-Up": "hookup",
+    "F&G Cause & Effect": "fg_cause_effect",
+    "F&G IO List": "fg_io_list",
+    "F&G Cable Schedule": "fg_cable_schedule",
+    "Telecom Cable Schedule": "telecom_cable_schedule",
+    "Telecom Load List": "telecom_load_list",
+    "Telecom Device List": "telecom_device_list",
+    "Load List": "load_list",
+    "Cable Schedule": "electrical_cable_schedule",
+    "Motor List": "motor_list",
+    "Line List": "line_list",
+    "Equipment List": "equipment_list",
+    "Valve List": "valve_list",
+    "MTO": "mto",
+}
+_DOC_CODES_BY_TITLE = {item["family_en"]: item["code"] for item in DOC_CATALOGUE["FAMILIES"]}
+GENERATION = {
+    "DELIVERABLE_FAMILIES": {
+        _DOC_CODES_BY_TITLE[title]: generator
+        for title, generator in _GENERATOR_FAMILIES.items()
+        if title in _DOC_CODES_BY_TITLE
+    },
+    "REQUIRED_INPUTS": {
+        "instrument_index": ("tag", "type", "service"),
+        "io_list": ("tag", "signal_kind"),
+        "cable_schedule": ("tag", "signal_kind", "from_tag", "to_tag"),
+        "cause_effect": ("cause_tag", "effect_tag"),
+        "alarm_trip": ("tag", "alarm_type", "setpoint"),
+        "loop_sketch": ("tag", "type"),
+        "hookup": ("tag", "type", "service"),
+        "fg_cause_effect": ("cause_tag", "effect_tag"),
+        "fg_io_list": ("tag", "signal_kind"),
+        "fg_cable_schedule": ("tag", "signal_kind", "from_tag", "to_tag"),
+        "telecom_cable_schedule": ("tag", "signal_kind", "from_tag", "to_tag"),
+        "telecom_load_list": ("tag", "load"),
+        "telecom_device_list": ("tag", "type"),
+        "load_list": ("tag", "load"),
+        "electrical_cable_schedule": ("tag", "from_tag", "to_tag", "cable_type", "size"),
+        "motor_list": ("tag", "power_kw", "voltage"),
+        "line_list": ("tag", "service", "size", "from_equipment", "to_equipment"),
+        "equipment_list": ("tag", "type", "service"),
+        "valve_list": ("tag", "type", "size", "rating"),
+        "mto": ("item", "quantity", "unit"),
+    },
+    "COLUMNS": {
+        "instrument_index": ("tag", "type", "service", "unit", "subsystem", "source"),
+        "io_list": ("tag", "signal_kind", "protocol", "subsystem", "channels", "source"),
+        "cable_schedule": ("tag", "signal_kind", "cable_type", "cores", "shielding", "from_tag", "to_tag", "length_m", "size", "source"),
+        "cause_effect": ("cause_tag", "cause_type", "effect_tag", "effect", "logic", "sil", "source"),
+        "alarm_trip": ("tag", "alarm_type", "setpoint", "unit", "source"),
+        "loop_sketch": ("tag", "type", "service", "signal_kind", "source"),
+        "hookup": ("tag", "type", "service", "hookup_type", "mounting_type", "tapping_orientation", "source"),
+        "fg_cause_effect": ("cause_tag", "cause_type", "effect_tag", "effect", "logic", "sil", "source"),
+        "fg_io_list": ("tag", "signal_kind", "protocol", "subsystem", "channels", "source"),
+        "fg_cable_schedule": ("tag", "signal_kind", "cable_type", "cores", "shielding", "from_tag", "to_tag", "length_m", "size", "source"),
+        "telecom_cable_schedule": ("tag", "signal_kind", "cable_type", "from_tag", "to_tag", "length_m", "size", "source"),
+        "telecom_load_list": ("tag", "load", "unit", "source"),
+        "telecom_device_list": ("tag", "type", "description", "service", "source"),
+        "load_list": ("tag", "load", "unit", "voltage", "source"),
+        "electrical_cable_schedule": ("tag", "cable_type", "size", "from_tag", "to_tag", "length_m", "source"),
+        "motor_list": ("tag", "power_kw", "voltage", "service", "source"),
+        "line_list": ("tag", "service", "size", "rating", "material", "from_equipment", "to_equipment", "source"),
+        "equipment_list": ("tag", "type", "description", "service", "source"),
+        "valve_list": ("tag", "type", "size", "rating", "service", "source"),
+        "mto": ("item", "quantity", "unit", "description", "source"),
+    },
+    "UNKNOWN_MARKER": "NEEDS REVIEW",
+    "MAX_ROWS_PER_SHEET": 500,
+}
+
 # Engineering rule parameters are centralized here so rule behavior is auditable.
 RULES = {
     "signal_inference": {

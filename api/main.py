@@ -792,6 +792,88 @@ def _safe_filename_part(value: str) -> str:
     return cleaned or "unknown"
 
 
+
+class DeliverableGeneratePayload(BaseModel):
+    family_code: str
+    revision_id: str
+    source_document: str | None = None
+
+class DeliverableWorkbookPayload(BaseModel):
+    family_codes: list[str]
+    revision_id: str
+
+def _extract_revision_payload(revision_id: str, source_document: str | None = None) -> dict:
+    pdf_path = store.get_pdf_path(revision_id)
+    if not pdf_path or not os.path.isfile(pdf_path):
+        raise HTTPException(status_code=404, detail="Revision source PDF not found")
+    from dataclasses import asdict, is_dataclass
+    with tempfile.TemporaryDirectory(prefix="scan2cad_deliverable_extract_") as extract_dir:
+        from scan2cad import run as extract_pdf
+        pages, records = extract_pdf(pdf_path, extract_dir)
+    tags = [asdict(item) if is_dataclass(item) else dict(item) for item in records]
+    return {
+        "tags": tags,
+        "lines": [],
+        "equipment": [],
+        "source_document": source_document or os.path.basename(pdf_path),
+        "pages": pages,
+    }
+
+@app.get("/api/deliverable/supported")
+def deliverable_supported(user: dict = Depends(require_user)):
+    from core.deliverable_generator import supported_families
+    return supported_families()
+
+@app.post("/api/projects/{project_id}/deliverables/generate")
+def generate_project_deliverable(project_id: str, payload: DeliverableGeneratePayload,
+                                 user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    revision = store.get_revision(payload.revision_id)
+    if revision is None or revision["project_id"] != project_id:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    from core.deliverable_generator import generate
+    extracted = _extract_revision_payload(payload.revision_id, payload.source_document)
+    result = generate(payload.family_code, extracted)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Unknown or unsupported document family")
+    return result
+
+@app.post("/api/projects/{project_id}/deliverables/generate-workbook")
+def generate_project_deliverables_workbook(project_id: str, payload: DeliverableWorkbookPayload,
+                                           user: dict = Depends(require_user)):
+    _require_project_owner(project_id, user)
+    revision = store.get_revision(payload.revision_id)
+    if revision is None or revision["project_id"] != project_id:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    if not payload.family_codes or len(payload.family_codes) != len(set(payload.family_codes)):
+        raise HTTPException(status_code=400, detail="Provide unique family_codes")
+    from core.deliverable_generator import generate
+    from core.document_catalogue import family as catalogue_family
+    from core.templates_engine.excel_renderer import render_workbook
+    extracted = _extract_revision_payload(payload.revision_id)
+    generated_sheets = []
+    for family_code in payload.family_codes:
+        item = catalogue_family(family_code)
+        result = generate(family_code, extracted)
+        if item is None or result is None:
+            raise HTTPException(status_code=404, detail=f"Unknown or unsupported family: {family_code}")
+        generated_sheets.append({
+            "title": item["family_en"],
+            "columns": result["columns"],
+            "rows": result["rows"],
+        })
+    temp_dir = tempfile.mkdtemp(prefix="scan2cad_generated_workbook_")
+    output_path = os.path.join(temp_dir, "deliverables.xlsx")
+    try:
+        render_workbook({}, output_path, sheets=[], generated_sheets=generated_sheets)
+    except Exception:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+        raise
+    filename = f"{_safe_filename_part(revision['project_name'])}_generated_deliverables.xlsx"
+    return FileResponse(output_path, media_type=XLSX_CONTENT_TYPE, filename=filename,
+                        background=BackgroundTask(shutil.rmtree, temp_dir, ignore_errors=True))
+
+
 @app.get("/api/deliverable/workbook")
 def deliverable_workbook(
     project_id: str,
