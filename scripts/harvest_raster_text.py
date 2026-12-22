@@ -163,7 +163,10 @@ def _category_report(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def build_report(pdf_paths: Iterable[str | Path]) -> dict[str, Any]:
+def build_report(pdf_paths: Iterable[str | Path] | str | Path) -> dict[str, Any]:
+    """Build complete per-document/per-page coverage, including pages with no candidates."""
+    if isinstance(pdf_paths, (str, Path)):
+        pdf_paths = [pdf_paths]
     """Build complete per-document/per-page coverage, including pages with no candidates."""
     documents = []
     for pdf_path in pdf_paths:
@@ -256,6 +259,8 @@ def _expand_inputs(values: list[Path]) -> list[Path]:
             expanded.extend(sorted(value.rglob("*.pdf")))
         else:
             expanded.append(value)
+    if not expanded:
+        expanded.append(FIXTURE)
     # Stable de-duplication preserves caller order.
     result = []
     seen = set()
