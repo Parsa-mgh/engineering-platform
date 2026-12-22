@@ -172,3 +172,18 @@ def test_close_but_different_setpoints_are_not_merged_and_bad_size_is_rejected()
     }
     assert len(found["setpoints"]) == 2
     assert found["sizes"][0]["status"] == "rejected"
+
+
+
+def test_harvest_pdf_visits_every_page_with_zero_based_indices(tmp_path, monkeypatch):
+    pdf = tmp_path / "two-pages.pdf"
+    _blank_pdf(pdf, page_count=2)
+    monkeypatch.setattr(
+        raster_text.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(stdout=_tsv(), stderr=b"", returncode=0),
+    )
+    harvest = raster_text.harvest_pdf(pdf)
+    assert harvest["page_count"] == 2
+    assert {tile["page_index"] for tile in harvest["tiles"]} == {0, 1}
+    assert len(harvest["tiles"]) == 2 * RASTER_TEXT["TILE_GRID_ROWS"] * RASTER_TEXT["TILE_GRID_COLUMNS"]
