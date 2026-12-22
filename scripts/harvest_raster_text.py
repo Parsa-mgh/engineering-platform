@@ -5,7 +5,6 @@ import argparse
 import json
 import re
 import sys
-from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -124,7 +123,7 @@ def classify_candidates(harvest: dict[str, Any]) -> dict[int, dict[str, list[dic
                         "tile": tile["tile"],
                         "tile_row": tile["tile_row"],
                         "tile_col": tile["tile_col"],
-                        "ocr_pass": OCR_PASS,
+                        "ocr_pass": int(tile.get("ocr_pass", OCR_PASS)),
                         "raw": raw,
                         "raw_ocr_line": raw_line,
                         "bbox_page": _candidate_bbox(match, line, tile),
