@@ -12,10 +12,12 @@ from core.config import RASTER_TEXT
 from scripts import harvest_raster_text
 
 
-def _blank_pdf(path: Path) -> None:
+def _blank_pdf(path: Path, page_count: int = 1) -> None:
     document = fitz.open()
-    document.new_page(width=120, height=80)
+    for _ in range(page_count):
+        document.new_page(width=120, height=80)
     document.save(path)
+    document.close()
     document.close()
 
 
@@ -49,7 +51,11 @@ def test_empty_synthetic_pdf_yields_zero_candidates(tmp_path, monkeypatch):
     )
     report = harvest_raster_text.build_report(pdf)
     assert report["status"] == "measured"
-    assert report["documents"][0]["page_count"] == 1\n    assert all(\n        data["counts"]["all"] == 0\n        for data in report["documents"][0]["pages"][0]["categories"].values()\n    )
+    assert report["documents"][0]["page_count"] == 1
+    assert all(
+        data["counts"]["all"] == 0
+        for data in report["documents"][0]["pages"][0]["categories"].values()
+    )
 
 
 def test_config_values_drive_grid_render_psm_and_confidence(tmp_path, monkeypatch):
