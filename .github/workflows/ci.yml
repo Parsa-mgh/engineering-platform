@@ -81,7 +81,7 @@ jobs:
           os.makedirs("out", exist_ok=True)
           with open("out/fixture_fetch.json", "w", encoding="utf-8") as stream:
               json.dump(report, stream, indent=2)
-              stream.write("\\n")
+              stream.write("\n")
           PY
           }
           mkdir -p out
@@ -174,7 +174,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: raster-harvest
-          path: |\n            out/raster_harvest.json\n            out/fixture_fetch.json
+          path: |
+            out/raster_harvest.json
+            out/fixture_fetch.json
           if-no-files-found: warn
       - name: Run real extraction and deliverable pipeline
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
