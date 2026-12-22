@@ -22,7 +22,7 @@ OCR_PASS = 1
 # Discovery is deliberately broader than validation so rejected OCR candidates remain auditable.
 CANDIDATE_PATTERNS = {
     "tags": r"(?<![A-Z0-9])[A-Z]{1,5}\s*[-_ ]?\s*\d{1,6}[A-Z]?(?![A-Z0-9])",
-    "line_numbers": r"(?<![A-Z0-9])(?:\d{1,3}-\d{1,3}[A-Z]-\d{1,5}(?:-[A-Z0-9]+){0,3}|\d{1,3}\s*\"?-?[A-Z]{1,5}-\d{1,5}(?:-[A-Z0-9]+){0,4})(?![A-Z0-9])",
+    "line_numbers": r"(?<![A-Z0-9])(?:\d{1,3}-\d{1,3}[A-Z]-\d{1,5}(?:-[A-Z0-9]+){0,3}|\d{1,3}\s*\"?-?[A-Z]{1,5}-\d{1,5}(?:-[A-Z0-9]+){0,4})\"?(?![A-Z0-9])",
     "sizes": r"(?<![A-Z0-9])\d+(?:/\d*)?\s*\"",
     "setpoints": r"(?<![A-Z0-9])\d+(?:\.\d+)?\s*(?:bar|PSIG)\b",
     "equipment": r"(?<![A-Z0-9])[A-Z]{1,3}-\d{1,5}[A-Z]?(?![A-Z0-9])",
