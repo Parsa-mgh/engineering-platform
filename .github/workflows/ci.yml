@@ -157,7 +157,7 @@ jobs:
           }
           with open("out/fixture_fetch.json", "w", encoding="utf-8") as stream:
               json.dump(report, stream, indent=2)
-              stream.write("\\n")
+              stream.write("\n")
           PY
       - name: Decode vector-PDF tags (report only)
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
