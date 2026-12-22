@@ -110,7 +110,7 @@ EXTRACTION = {
     "SOURCE_KINDS": {"vector": "vector", "raster": "raster", "none": "none"},
     "MIN_TAG_LENGTH": 4,
     "MAX_TAG_LENGTH": 32,
-    "TAG_PATTERN": r"\b(?:[A-Z]{1,5}\s*[- ]?\s*\d{6}[A-Z]?|LSHH|TT|FT|PG)\b",
+    "TAG_PATTERN": r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,5})(?P<suffix>[A-Z])?$",
     "SERVICE_KEYWORDS": {
         "pressure": "Pressure",
         "flow": "Flow",
@@ -126,7 +126,7 @@ EXTRACTION = {
     },
     "EQUIPMENT_PREFIXES": ("P", "PU", "V", "XV", "TK", "M", "E", "C", "K"),
     "LINE_PREFIXES": ("P", "CW", "FW", "IA", "PA", "FG", "N2", "STEAM"),
-    "EQUIPMENT_PATTERN": r"\b(?:C|V|F)-\d{3}\b",
+    "EQUIPMENT_PATTERN": r"\b(?P<prefix>[A-Z]{1,3})-\d{2,5}[A-Z]?\b",
     "LINE_PATTERN": r"\b\d{1,3}\s*\"?-?(?P<prefix>[A-Z]{1,5})-\d{2,5}(?:-[A-Z0-9]+){0,3}\b",
     "MAX_TAGS_PER_DOCUMENT": 5000,
 }
@@ -1099,10 +1099,10 @@ RASTER_TEXT = {
     "MAX_TILES": 6,
     "MAX_IMAGE_PIXELS": 80000000,
     "TESSERACT_COMMAND": "tesseract",
-    "TAG_PATTERN": r"\\b(?:[A-Z]{1,5}\\s*[- ]?\\s*\\d{6}[A-Z]?|LSHH|TT|FT|PG)\\b",
+    "TAG_PATTERN": r"\b(?:[A-Z]{1,5}\s*[- ]?\s*\d{6}[A-Z]?|LSHH|TT|FT|PG)\b",
     "LINE_NUMBER_PATTERN": r"\b\d{2}-\d{2}[A-Z]-\d(?:\s+\d/\d)?\s*\"?-?[A-Z]{0,3}(?=$|[\s,;])",
     "SIZE_PATTERN": r"(?<![A-Z0-9])\d+(?:/\d+)?\s*\"",
     "SETPOINT_PATTERN": r"\b\d+(?:\.\d+)?\s*(?:bar|PSIG)\b",
-    "EQUIPMENT_PATTERN": r"\\b(?:C|V|F)-\\d{3}\\b",
+    "EQUIPMENT_PATTERN": r"\b(?:C|V|F)-\d{3}\b",
     "LINK_PATTERN": r"\b(?:FROM|TO)\s+[^\n;]+|\bLOCATE\s+NEAR\s+[^\n;]+",
 }
