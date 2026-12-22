@@ -50,21 +50,17 @@ def _render_tile(page: fitz.Page, rect: tuple[float, float, float, float]) -> by
     return png
 
 
-def _ocr_tsv(png: bytes) -> tuple[str, str, list[dict[str, Any]]]:
+def _ocr_tsv(png: bytes) -> tuple[str, str, list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return all TSV words and line groupings, including low-confidence OCR."""
     command = [
-        str(RASTER_TEXT["TESSERACT_COMMAND"]),
-        "stdin",
-        "stdout",
-        "--psm",
-        str(RASTER_TEXT["PSM"]),
-        "tsv",
+        str(RASTER_TEXT["TESSERACT_COMMAND"]), "stdin", "stdout",
+        "--psm", str(RASTER_TEXT["PSM"]), "tsv",
     ]
     completed = subprocess.run(command, input=png, capture_output=True, check=True)
     decoded = completed.stdout.decode("utf-8", errors="replace")
     records = list(csv.DictReader(io.StringIO(decoded), delimiter="\t"))
-    raw_lines: dict[tuple[str, ...], list[str]] = {}
-    accepted_lines: dict[tuple[str, ...], list[str]] = {}
-    words = []
+    grouped: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+    words: list[dict[str, Any]] = []
     minimum = float(RASTER_TEXT["MIN_CONFIDENCE"])
     for record in records:
         token = (record.get("text") or "").strip()
@@ -74,30 +70,52 @@ def _ocr_tsv(png: bytes) -> tuple[str, str, list[dict[str, Any]]]:
             confidence = float(record.get("conf") or "-1")
         except ValueError:
             confidence = -1.0
-        line_key = tuple(record.get(key, "") for key in ("page_num", "block_num", "par_num", "line_num"))
-        raw_lines.setdefault(line_key, []).append(token)
-        if confidence >= minimum:
-            accepted_lines.setdefault(line_key, []).append(token)
-        words.append({"text": token, "confidence": confidence})
-    raw_text = "\n".join(" ".join(tokens) for tokens in raw_lines.values())
-    filtered_text = "\n".join(" ".join(tokens) for tokens in accepted_lines.values())
-    return raw_text, filtered_text, words
+        key = tuple(record.get(name, "") for name in ("page_num", "block_num", "par_num", "line_num"))
+        word = {
+            "text": token,
+            "confidence": confidence,
+            "left": int(float(record.get("left") or 0)),
+            "top": int(float(record.get("top") or 0)),
+            "width": int(float(record.get("width") or 0)),
+            "height": int(float(record.get("height") or 0)),
+            "line_key": list(key),
+        }
+        grouped.setdefault(key, []).append(word)
+        words.append(word)
+
+    lines: list[dict[str, Any]] = []
+    filtered_lines: list[str] = []
+    for key, line_words in grouped.items():
+        raw_line = " ".join(word["text"] for word in line_words)
+        lines.append({"line_key": list(key), "raw_text": raw_line, "words": line_words})
+        accepted = [word["text"] for word in line_words if word["confidence"] >= minimum]
+        if accepted:
+            filtered_lines.append(" ".join(accepted))
+    raw_text = "\n".join(line["raw_text"] for line in lines)
+    filtered_text = "\n".join(filtered_lines)
+    return raw_text, filtered_text, words, lines
 
 
-def harvest_page(page: fitz.Page, page_number: int) -> list[dict[str, Any]]:
-    """Render and OCR each configured tile, preserving raw and confidence-filtered text."""
+def harvest_page(page: fitz.Page, page_index: int) -> list[dict[str, Any]]:
+    """Render every tile on a zero-based PDF page index and retain OCR geometry."""
     rects = tile_page_rects(float(page.rect.width), float(page.rect.height))
+    columns = int(RASTER_TEXT["TILE_GRID_COLUMNS"])
+    dpi_factor = float(RASTER_TEXT["POINTS_PER_INCH"]) / float(RASTER_TEXT["DPI"])
     tiles = []
-    for tile_number, rect in enumerate(rects, start=1):
+    for tile_number, rect in enumerate(rects):
         png = _render_tile(page, rect)
-        raw_text, filtered_text, words = _ocr_tsv(png)
+        raw_text, filtered_text, words, lines = _ocr_tsv(png)
         tiles.append({
-            "page": page_number,
-            "tile": tile_number,
+            "page_index": page_index,
+            "tile": tile_number + 1,
+            "tile_row": tile_number // columns,
+            "tile_col": tile_number % columns,
             "rect": {"x0": rect[0], "y0": rect[1], "x1": rect[2], "y1": rect[3]},
+            "pixel_to_page_factor": dpi_factor,
             "raw_text": raw_text,
             "filtered_text": filtered_text,
             "words": words,
+            "lines": lines,
         })
     return tiles
 
@@ -109,10 +127,11 @@ def harvest_pdf(pdf_path: str | Path) -> dict[str, Any]:
         raise FileNotFoundError(source)
     tiles = []
     with fitz.open(str(source)) as document:
-        for page_index, page in enumerate(document):
-            tiles.extend(harvest_page(page, page_index + 1))
+        page_count = document.page_count
+        for page_index in range(page_count):
+            tiles.extend(harvest_page(document[page_index], page_index))
     return {
         "source_document": source.name,
-        "page_count": len({tile["page"] for tile in tiles}),
+        "page_count": page_count,
         "tiles": tiles,
     }
