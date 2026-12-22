@@ -192,3 +192,16 @@ def test_harvest_pdf_visits_every_page_with_zero_based_indices(tmp_path, monkeyp
     assert harvest["page_count"] == 2
     assert {tile["page_index"] for tile in harvest["tiles"]} == {0, 1}
     assert len(harvest["tiles"]) == 2 * RASTER_TEXT["TILE_GRID_ROWS"] * RASTER_TEXT["TILE_GRID_COLUMNS"]
+
+
+
+def test_different_ocr_passes_are_independent_within_same_tile():
+    first = _tile(1, "17.4 bar", [_word("17.4"), _word("bar", 155)])
+    second = _tile(1, "17.4 bar", [_word("17.4"), _word("bar", 155)])
+    first["ocr_pass"] = 1
+    second["ocr_pass"] = 2
+    harvest = {"source_document": "drawing.pdf", "tiles": [first, second]}
+    candidate = harvest_raster_text.classify_candidates(harvest)[0]["setpoints"][0]
+    assert candidate["independent_observation_count"] == 2
+    assert {item["ocr_pass"] for item in candidate["observations"]} == {1, 2}
+    assert candidate["status"] == "valid"
