@@ -18,7 +18,6 @@ def _blank_pdf(path: Path, page_count: int = 1) -> None:
         document.new_page(width=120, height=80)
     document.save(path)
     document.close()
-    document.close()
 
 
 def _tsv(rows: tuple[tuple[str, str], ...] = ()) -> bytes:
