@@ -107,6 +107,16 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
         continue-on-error: true
         run: python scripts/decode_vector_tags.py samples/1902-05-ED-PR-PID-0110-B0.pdf --page 0 --out out/
+      - name: Harvest raster text candidates (measurement only)
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
+        run: python scripts/harvest_raster_text.py samples/1902-05-ED-PR-PID-0110-B0.pdf
+      - name: Upload raster text candidates
+        if: always() && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: raster-text
+          path: out/raster_text.json
+          if-no-files-found: warn
       - name: Run real extraction and deliverable pipeline
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
         run: python scripts/run_real_pipeline.py
