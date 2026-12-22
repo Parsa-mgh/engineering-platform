@@ -49,7 +49,7 @@ def test_empty_synthetic_pdf_yields_zero_candidates(tmp_path, monkeypatch):
     )
     report = harvest_raster_text.build_report(pdf)
     assert report["status"] == "measured"
-    assert all(count == 0 for count in report["counts"].values())
+    assert report["documents"][0]["page_count"] == 1\n    assert all(\n        data["counts"]["all"] == 0\n        for data in report["documents"][0]["pages"][0]["categories"].values()\n    )
 
 
 def test_config_values_drive_grid_render_psm_and_confidence(tmp_path, monkeypatch):
@@ -88,3 +88,87 @@ def test_config_values_drive_grid_render_psm_and_confidence(tmp_path, monkeypatc
     assert all(call[0][call[0].index("--psm") + 1] == str(settings["PSM"]) for call in calls)
     assert all(tile["filtered_text"] == "HIGH" for tile in tiles)
     assert all(tile["raw_text"] == "HIGH LOW" for tile in tiles)
+
+
+
+def _tile(tile_number: int, line_text: str, words: list[dict]) -> dict:
+    return {
+        "page_index": 0,
+        "tile": tile_number,
+        "tile_row": 0,
+        "tile_col": tile_number - 1,
+        "rect": {"x0": 10.0, "y0": 20.0, "x1": 100.0, "y1": 80.0},
+        "pixel_to_page_factor": 0.24,
+        "lines": [{"raw_text": line_text, "words": words}],
+    }
+
+
+def _word(text: str, left: int = 100) -> dict:
+    return {"text": text, "left": left, "top": 200, "width": 50, "height": 20}
+
+
+def test_pid_document_identifier_is_pattern_match_not_semantic_tag():
+    harvest = {
+        "source_document": "0110-B0.pdf",
+        "tiles": [_tile(1, "PID-0110", [_word("PID-0110")])],
+    }
+    candidate = harvest_raster_text.classify_candidates(harvest)[0]["tags"][0]
+    assert candidate["validation"] == "pattern_match"
+    assert candidate["status"] == "needs_review"
+    assert candidate["normalised_text"] == "PID-0110"
+
+
+def test_repeated_match_in_same_tile_is_not_independent():
+    harvest = {
+        "source_document": "drawing.pdf",
+        "tiles": [_tile(
+            1, "17.4 bar 17.4 bar",
+            [
+                _word("17.4", 100), _word("bar", 155),
+                _word("17.4", 220), _word("bar", 275),
+            ],
+        )],
+    }
+    candidate = harvest_raster_text.classify_candidates(harvest)[0]["setpoints"][0]
+    assert len(candidate["observations"]) == 2
+    assert candidate["independent_observation_count"] == 1
+    assert candidate["status"] == "needs_review"
+
+
+def test_different_tiles_confirm_identical_numeric_candidate_and_preserve_bbox():
+    harvest = {
+        "source_document": "drawing.pdf",
+        "tiles": [
+            _tile(1, "17.4 bar", [_word("17.4"), _word("bar", 155)]),
+            _tile(2, "17.4 bar", [_word("17.4"), _word("bar", 155)]),
+        ],
+    }
+    candidate = harvest_raster_text.classify_candidates(harvest)[0]["setpoints"][0]
+    assert candidate["independent_observation_count"] == 2
+    assert candidate["status"] == "valid"
+    assert candidate["observations"][0]["raw_ocr_line"] == "17.4 bar"
+    assert candidate["observations"][0]["tile_row"] == 0
+    assert candidate["observations"][0]["tile_col"] == 0
+    assert candidate["observations"][0]["bbox_page"] == {
+        "x0": 34.0, "y0": 68.0, "x1": 59.2, "y1": 72.8,
+    }
+
+
+def test_close_but_different_setpoints_are_not_merged_and_bad_size_is_rejected():
+    harvest = {
+        "source_document": "drawing.pdf",
+        "tiles": [_tile(
+            1, '17.4 bar 17.45 bar 3/"',
+            [
+                _word("17.4"), _word("bar", 155),
+                _word("17.45", 220), _word("bar", 280),
+                _word('3/"', 340),
+            ],
+        )],
+    }
+    found = harvest_raster_text.classify_candidates(harvest)[0]
+    assert {item["normalised_text"] for item in found["setpoints"]} == {
+        "17.4 BAR", "17.45 BAR",
+    }
+    assert len(found["setpoints"]) == 2
+    assert found["sizes"][0]["status"] == "rejected"
