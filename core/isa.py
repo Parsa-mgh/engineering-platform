@@ -4,9 +4,9 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-TAG_RE = re.compile(
-    r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,5})(?P<suffix>[A-Z])?$"
-)
+from core.config import EXTRACTION
+
+TAG_RE = re.compile(EXTRACTION["TAG_PATTERN"])
 
 ISA_FIRST = {
     "P": "Pressure", "F": "Flow", "T": "Temperature", "L": "Level",
