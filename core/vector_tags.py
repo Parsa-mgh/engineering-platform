@@ -3,8 +3,8 @@ from __future__ import annotations
 import re
 from statistics import median
 import fitz
-from core.config import VECTOR
-TAG_RE=re.compile(r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,5})(?P<suffix>[A-Z])?$")
+from core.config import EXTRACTION, VECTOR
+TAG_RE=re.compile(EXTRACTION["TAG_PATTERN"])
 def _segs(d):
  out=[]
  for i in d.get("items",[]):
