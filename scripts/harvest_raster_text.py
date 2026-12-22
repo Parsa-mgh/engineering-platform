@@ -167,7 +167,6 @@ def build_report(pdf_paths: Iterable[str | Path] | str | Path) -> dict[str, Any]
     """Build complete per-document/per-page coverage, including pages with no candidates."""
     if isinstance(pdf_paths, (str, Path)):
         pdf_paths = [pdf_paths]
-    """Build complete per-document/per-page coverage, including pages with no candidates."""
     documents = []
     for pdf_path in pdf_paths:
         source = Path(pdf_path)
