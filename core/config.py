@@ -110,7 +110,7 @@ EXTRACTION = {
     "SOURCE_KINDS": {"vector": "vector", "raster": "raster", "none": "none"},
     "MIN_TAG_LENGTH": 4,
     "MAX_TAG_LENGTH": 32,
-    "TAG_PATTERN": r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,5})(?P<suffix>[A-Z])?$",
+    "TAG_PATTERN": r"^(?:(?P<unit>\d{1,3})-)?(?P<letters>[A-Z]{2,5})[-_ ]?(?P<loop>\d{2,6})(?P<suffix>[A-Z])?$",
     "SERVICE_KEYWORDS": {
         "pressure": "Pressure",
         "flow": "Flow",
