@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import pytest
 
 from core.config import EXTRACTION
+from core import isa, vector_tags
 from scripts.diagnose_hard import HARD_BASELINE_TAGS
 
 
@@ -64,3 +66,36 @@ def test_existing_340_dpi_baseline_tags_still_validate(tag_pattern):
         "PT-1001", "FT-2005", "LSHH-401", "FCV-120", "TT-3002", "PDT-900"
     )
     assert all(tag_pattern.fullmatch(tag) for tag in HARD_BASELINE_TAGS)
+
+
+
+def test_all_tag_validation_paths_use_the_authoritative_pattern():
+    authoritative = EXTRACTION["TAG_PATTERN"]
+    assert isa.TAG_RE.pattern == authoritative
+    assert vector_tags.TAG_RE.pattern == authoritative
+
+
+@pytest.mark.parametrize("tag", ["FV-050069", "PIC 050069", "05-FV-050069"])
+def test_six_digit_tags_validate_identically_in_all_paths(tag):
+    patterns = (
+        re.compile(EXTRACTION["TAG_PATTERN"]),
+        isa.TAG_RE,
+        vector_tags.TAG_RE,
+    )
+    results = [pattern.fullmatch(tag) is not None for pattern in patterns]
+    assert results == [True, True, True]
+
+
+def test_no_additional_literal_tag_pattern_copies_exist_in_repo_source():
+    root = Path(__file__).resolve().parents[1]
+    authoritative = EXTRACTION["TAG_PATTERN"]
+    copies = []
+    for path in root.rglob("*.py"):
+        relative = path.relative_to(root)
+        if "tests" in relative.parts or relative.name == "scan2cad.py":
+            continue
+        if ".git" in relative.parts or ".venv" in relative.parts or "venv" in relative.parts:
+            continue
+        if authoritative in path.read_text(encoding="utf-8"):
+            copies.append(relative.as_posix())
+    assert copies == ["core/config.py"]
