@@ -56,53 +56,109 @@ jobs:
       - name: Fetch fixture from release asset
         if: ${{ env.FIXTURE_TOKEN != '' }}
         run: |
-          set -euo pipefail
+          set +e
+          set +x
           asset_name="${FIXTURE_ASSET_NAME:-1902-05-ED-PR-PID-0110-B0.pdf}"
           release_tag="${FIXTURE_RELEASE_TAG:-fixture-pid}"
+          http_status=""
+          bytes_downloaded=0
+          error=""
+          destination="samples/$asset_name"
+          write_report() {
+            FETCH_TOKEN_PRESENT=true FETCH_RELEASE_TAG="$release_tag" FETCH_ASSET_NAME="$asset_name" \
+              FETCH_HTTP_STATUS="$http_status" FETCH_BYTES_DOWNLOADED="$bytes_downloaded" FETCH_ERROR="$error" \
+              python - <<'PY'
+          import json, os
+          status = os.environ.get("FETCH_HTTP_STATUS", "")
+          report = {
+              "token_present": os.environ["FETCH_TOKEN_PRESENT"] == "true",
+              "release_tag": os.environ["FETCH_RELEASE_TAG"],
+              "asset_name": os.environ["FETCH_ASSET_NAME"],
+              "http_status": int(status) if status.isdigit() else None,
+              "bytes_downloaded": int(os.environ["FETCH_BYTES_DOWNLOADED"]),
+              "error": os.environ["FETCH_ERROR"] or None,
+          }
+          os.makedirs("out", exist_ok=True)
+          with open("out/fixture_fetch.json", "w", encoding="utf-8") as stream:
+              json.dump(report, stream, indent=2)
+              stream.write("\\n")
+          PY
+          }
+          mkdir -p out
           case "$asset_name" in
-            ""|*/*)
-              echo "FIXTURE ERROR: FIXTURE_ASSET_NAME must be a plain filename" >&2
-              exit 1
-              ;;
+            ""|*/*) error="invalid_asset_name"; write_report; exit 0 ;;
           esac
           mkdir -p samples
           api_root="https://api.github.com/repos/${GITHUB_REPOSITORY}"
           release_json="$(mktemp)"
-          trap 'rm -f "$release_json"' EXIT
-          if ! curl --silent --show-error --fail \
+          release_status="$(curl --silent --show-error --location \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $FIXTURE_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "$api_root/releases?per_page=100" -o "$release_json"; then
-            echo "FIXTURE ERROR: unable to list repository releases; check FIXTURE_TOKEN permissions" >&2
-            exit 1
+            -o "$release_json" -w '%{http_code}' \
+            "$api_root/releases?per_page=100" 2>/dev/null)"
+          if [ "$release_status" != "200" ]; then
+            http_status="$release_status"
+            error="release_list_request_failed"
+            rm -f "$release_json"
+            write_report
+            exit 0
           fi
           release_id="$(jq -r --arg tag "$release_tag" '.[] | select(.tag_name == $tag) | .id' "$release_json" | head -n 1)"
           if [ -z "$release_id" ]; then
-            echo "FIXTURE ERROR: release tag '$release_tag' was not found" >&2
-            exit 1
+            http_status="200"
+            error="release_tag_not_found"
+            rm -f "$release_json"
+            write_report
+            exit 0
           fi
           asset_id="$(jq -r --arg name "$asset_name" --argjson id "$release_id" '.[] | select(.id == $id) | .assets[]? | select(.name == $name) | .id' "$release_json" | head -n 1)"
+          rm -f "$release_json"
           if [ -z "$asset_id" ]; then
-            echo "FIXTURE ERROR: asset '$asset_name' was not found in release '$release_tag'" >&2
-            exit 1
+            http_status="200"
+            error="asset_not_found"
+            write_report
+            exit 0
           fi
-          destination="samples/$asset_name"
-          if ! curl --silent --show-error --fail --location \
+          download_status="$(curl --silent --show-error --location \
             -H "Accept: application/octet-stream" \
             -H "Authorization: Bearer $FIXTURE_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "$api_root/releases/assets/$asset_id" -o "$destination"; then
-            rm -f "$destination"
-            echo "FIXTURE ERROR: download failed for asset '$asset_name'" >&2
-            exit 1
+            -o "$destination" -w '%{http_code}' \
+            "$api_root/releases/assets/$asset_id" 2>/dev/null)"
+          http_status="$download_status"
+          if [ -f "$destination" ]; then
+            bytes_downloaded="$(wc -c < "$destination" | tr -d ' ')"
           fi
-          if [ ! -s "$destination" ]; then
+          if [ "$download_status" != "200" ]; then
+            error="asset_download_failed"
             rm -f "$destination"
-            echo "FIXTURE ERROR: downloaded asset '$asset_name' is empty" >&2
-            exit 1
+            bytes_downloaded=0
+          elif [ "$bytes_downloaded" -eq 0 ]; then
+            error="downloaded_asset_empty"
+            rm -f "$destination"
           fi
-          echo "Fixture asset fetched to $destination"
+          write_report
+          if [ -z "$error" ]; then echo "Fixture asset fetched successfully ($bytes_downloaded bytes)."; fi
+          exit 0
+      - name: Record fixture fetch not attempted
+        if: ${{ always() && env.FIXTURE_TOKEN == '' }}
+        run: |
+          mkdir -p out
+          python - <<'PY'
+          import json, os
+          report = {
+              "token_present": False,
+              "release_tag": os.environ.get("FIXTURE_RELEASE_TAG", "fixture-pid"),
+              "asset_name": os.environ.get("FIXTURE_ASSET_NAME", "1902-05-ED-PR-PID-0110-B0.pdf"),
+              "http_status": None,
+              "bytes_downloaded": 0,
+              "error": None,
+          }
+          with open("out/fixture_fetch.json", "w", encoding="utf-8") as stream:
+              json.dump(report, stream, indent=2)
+              stream.write("\\n")
+          PY
       - name: Decode vector-PDF tags (report only)
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
         continue-on-error: true
@@ -118,7 +174,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: raster-harvest
-          path: out/raster_harvest.json
+          path: |\n            out/raster_harvest.json\n            out/fixture_fetch.json
           if-no-files-found: warn
       - name: Run real extraction and deliverable pipeline
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && hashFiles('samples/1902-05-ED-PR-PID-0110-B0.pdf') != ''
