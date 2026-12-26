@@ -6,7 +6,7 @@ from typing import Any
 
 import fitz
 
-from core.config import EXTRACTION, P2ID
+from core.config import P2ID
 from core.vector_tags import TAG_RE, decode_bubble, detect_bubbles, glyphs_in, split_rows
 
 
