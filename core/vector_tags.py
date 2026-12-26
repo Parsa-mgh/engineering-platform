@@ -56,7 +56,7 @@ def _f(g,settings=None):
  return dict(n=len(s),ar=w/h,hs=hs,vs=vs,ds=ds,closed=closed,top=any(min(z[1],z[3])<2*t for z in hs),mid=any(abs((z[1]+z[3])/2-.5)<2*t for z in hs),bottom=any(max(z[1],z[3])>1-2*t for z in hs),left=any(min(z[0],z[2])<2*t for z in vs),centre=any(abs((z[0]+z[2])/2-.5)<2*t for z in vs))
 def classify_glyph(glyph,row_index,settings=None)->str:
  cfg=VECTOR if settings is None else settings
- f=_f(glyph,cfg)
+ f=_f(glyph) if settings is None else _f(glyph,settings)
  if f is None:return "?"
  n,ar,ds=f["n"],f["ar"],f["ds"]
  if n==3 and ar<.35:c="1"
@@ -80,9 +80,11 @@ def classify_glyph(glyph,row_index,settings=None)->str:
  else:c="?"
  return c if c in (set("APV7LGTXH") if row_index==0 else set("012789BPC")) else "?"
 def decode_bubble(rows,settings=None):
- cfg=VECTOR if settings is None else settings
  if len(rows)<2:return None
- prefix="".join(classify_glyph(g,0,cfg) for g in rows[0]);body="".join(classify_glyph(g,1,cfg) for g in rows[1])
+ if settings is None:
+  prefix="".join(classify_glyph(g,0) for g in rows[0]);body="".join(classify_glyph(g,1) for g in rows[1])
+ else:
+  prefix="".join(classify_glyph(g,0,settings) for g in rows[0]);body="".join(classify_glyph(g,1,settings) for g in rows[1])
  if body.startswith("0B"):body="PB"+body[2:]
  tag=f"{body}-{prefix}" if prefix else body;chars=prefix+body
  return dict(prefix=prefix,body=body,tag=tag,confidence=sum(c!="?" for c in chars)/len(chars) if chars else 0.0)
