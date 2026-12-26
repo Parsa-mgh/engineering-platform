@@ -47,6 +47,7 @@ def _bubble_record(
     }
     return {
         "tag": tag,
+        "bubble_index": bubble_index,
         "valid": valid,
         "confidence": confidence,
         "page_index": page_index,
