@@ -1128,8 +1128,9 @@ P2ID = {
     "instrument_index_family_code": "INS-002",
     "io_list_family_code": "INS-003",
     # Oracle parsing is confined to scripts/score_pid_only.py.
-    "pid_document_id_pattern": r"\bPID-(?P<drawing>\\d{4})\\b",
-    "pid_page_suffix_pattern": r"(?:\bPAGE\\s*(?P<page>\\d{1,2})|[/#-]P(?P<page_suffix>\\d{1,2}))$",
+    "pid_document_id_pattern": r"\bPID-(?P<drawing>\d{4})\b",
+    "pid_page_suffix_pattern": r"(?:\bPAGE\s*(?P<page>\d{1,2})|[/#-]P(?P<page_suffix>\d{1,2}))$",
+    "page_number_base": 1,
     "instrument_tag_headers": (
         "instrument tag", "instrument tag no", "tag", "tag no",
         "tag number", "instrument tag number",
