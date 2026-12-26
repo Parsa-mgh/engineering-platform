@@ -1106,3 +1106,33 @@ RASTER_TEXT = {
     "EQUIPMENT_PATTERN": r"\b(?:C|V|F)-\d{3}\b",
     "LINK_PATTERN": r"\b(?:FROM|TO)\s+[^\n;]+|\bLOCATE\s+NEAR\s+[^\n;]+",
 }
+
+
+# P&ID-only extraction and scoring policy. The instrument list is an external oracle.
+P2ID = {
+    # Mirror the established Phase 21 vector geometry values; no threshold tuning.
+    "bubble_min_pt": 29.0,
+    "bubble_max_pt": 37.0,
+    "bubble_square_delta_pt": 2.0,
+    "merge_tolerance_pt": 2.0,
+    "glyph_height_min_pt": 5.5,
+    "glyph_height_max_pt": 9.5,
+    "glyph_width_min_pt": 0.2,
+    "glyph_width_max_pt": 7.5,
+    "row_y_tolerance_pt": 2.5,
+    "feature_tolerance": 0.12,
+    "feature_bar_min": 0.25,
+    "min_glyph_rows": 2,
+    "review_confidence_below": 1.0,
+    "empty_confidence": 0.0,
+    "instrument_index_family_code": "INS-002",
+    "io_list_family_code": "INS-003",
+    # Oracle parsing is confined to scripts/score_pid_only.py.
+    "pid_document_id_pattern": r"\\bPID-(?P<drawing>\\d{4})\\b",
+    "pid_page_suffix_pattern": r"(?:\\bPAGE\\s*(?P<page>\\d{1,2})|[/#-]P(?P<page_suffix>\\d{1,2}))$",
+    "instrument_tag_headers": (
+        "instrument tag", "instrument tag no", "tag", "tag no",
+        "tag number", "instrument tag number",
+    ),
+    "pid_number_headers": ("p&id no", "pid no", "p&id number", "pid number"),
+}
