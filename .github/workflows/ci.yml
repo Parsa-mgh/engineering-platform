@@ -200,6 +200,22 @@ jobs:
             out/vector_tags.json
             out/vector_tags.xlsx
           if-no-files-found: warn
+      - name: Run P&ID-only deliverable pipeline
+        if: always()
+        run: |
+          mapfile -t pdfs < <(find samples -maxdepth 1 -type f -iname '*.pdf' -print | sort)
+          args=()
+          for pdf in "${pdfs[@]}"; do
+            args+=(--pdf "$pdf")
+          done
+          python scripts/run_pid_only_pipeline.py "${args[@]}" --out out/pid_only
+      - name: Upload P&ID-only deliverables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pid-only
+          path: out/pid_only/
+          if-no-files-found: error
       - name: Remove confidential PDF fixtures
         if: always()
         run: |
