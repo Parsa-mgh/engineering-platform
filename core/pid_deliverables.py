@@ -31,6 +31,7 @@ def build_extracted(pid_records: dict[str, Any] | list[dict[str, Any]]) -> dict[
                     "page_index": record.get("page_index", page.get("page_index")),
                     "valid": bool(record.get("valid", False)),
                     "needs_review": list(record.get("needs_review") or []),
+                    "_pid_only_source": True,
                 })
     return {
         "tags": tags,
