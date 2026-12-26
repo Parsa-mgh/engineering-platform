@@ -29,6 +29,8 @@ def build_extracted(pid_records: dict[str, Any] | list[dict[str, Any]]) -> dict[
                     "tag": record.get("tag") or "",
                     "source_document": source_document,
                     "page_index": record.get("page_index", page.get("page_index")),
+                    "bubble_index": record.get("bubble_index"),
+                    "bubble_bbox": dict(record.get("bubble_bbox") or {}),
                     "valid": bool(record.get("valid", False)),
                     "needs_review": list(record.get("needs_review") or []),
                     "_pid_only_source": True,
