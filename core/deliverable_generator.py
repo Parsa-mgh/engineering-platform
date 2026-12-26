@@ -74,6 +74,10 @@ def _instrument(item: dict) -> Instrument | None:
 
 
 def _inferred(item: dict):
+    # P&ID-only records carry tags but no independently-derived instrument type.
+    # Do not let the generic signal rule recover a type from the tag prefix.
+    if item.get("_pid_only_source") and not _tag_value(item, "type"):
+        return None, None
     instrument = _instrument(item)
     if instrument is None:
         return None, None
