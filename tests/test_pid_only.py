@@ -8,7 +8,7 @@ import fitz
 from openpyxl import Workbook
 
 from core import store
-from core.config import GENERATION, P2ID
+from core.config import GENERATION, P2ID, VECTOR
 from core.deliverable_generator import generate
 from core.pid_deliverables import build_extracted
 from core.pid_extract import extract_pid
@@ -208,3 +208,13 @@ def test_scoring_script_reads_oracle_separately_and_scores_page_sets(tmp_path):
     assert page["matched"] == 1
     assert page["recall"] == 1.0
     assert page["precision"] == 1.0
+
+
+def test_pid_only_geometry_settings_match_the_frozen_vector_decoder():
+    keys = (
+        "bubble_min_pt", "bubble_max_pt", "bubble_square_delta_pt",
+        "merge_tolerance_pt", "glyph_height_min_pt", "glyph_height_max_pt",
+        "glyph_width_min_pt", "glyph_width_max_pt", "row_y_tolerance_pt",
+        "feature_tolerance", "feature_bar_min",
+    )
+    assert {key: P2ID[key] for key in keys} == {key: VECTOR[key] for key in keys}
