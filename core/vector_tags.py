@@ -50,7 +50,7 @@ def _f(g,settings=None):
  if not p:return None
  x0,x1=min(q[0] for q in p),max(q[0] for q in p);y0,y1=min(q[1] for q in p),max(q[1] for q in p);w,h=max(x1-x0,1e-8),max(y1-y0,1e-8);t=cfg["feature_tolerance"]
  n=[((a[0]-x0)/w,(a[1]-y0)/h,(b[0]-x0)/w,(b[1]-y0)/h) for a,b in s]
- hs=[z for z in n if abs(z[1]-z[3])<=t and abs(z[2]-z[0])>cfg["feature_bar_min"]];vs=[z for z in n if abs(z[0]-z[2])<=t and abs(z[3]-z[1])>VECTOR["feature_bar_min"]];ds=[z for z in n if abs(z[2]-z[0])>VECTOR["feature_bar_min"] and abs(z[3]-z[1])>VECTOR["feature_bar_min"]]
+ hs=[z for z in n if abs(z[1]-z[3])<=t and abs(z[2]-z[0])>cfg["feature_bar_min"]];vs=[z for z in n if abs(z[0]-z[2])<=t and abs(z[3]-z[1])>cfg["feature_bar_min"]];ds=[z for z in n if abs(z[2]-z[0])>cfg["feature_bar_min"] and abs(z[3]-z[1])>cfg["feature_bar_min"]]
  flat=[q for z in s for q in z];eps=max(w,h)*t
  closed=bool(s) and abs(s[0][0][0]-s[-1][1][0])<=eps and abs(s[0][0][1]-s[-1][1][1])<=eps
  return dict(n=len(s),ar=w/h,hs=hs,vs=vs,ds=ds,closed=closed,top=any(min(z[1],z[3])<2*t for z in hs),mid=any(abs((z[1]+z[3])/2-.5)<2*t for z in hs),bottom=any(max(z[1],z[3])>1-2*t for z in hs),left=any(min(z[0],z[2])<2*t for z in vs),centre=any(abs((z[0]+z[2])/2-.5)<2*t for z in vs))
@@ -64,7 +64,7 @@ def classify_glyph(glyph,row_index,settings=None)->str:
  elif n==2 and len(ds)==2:
   a,b=ds
   # A V has a shared lower endpoint; an X crosses through both segment interiors.
-  shared_bottom=any(abs(p[0]-q[0])<VECTOR["feature_tolerance"] and abs(p[1]-1)<VECTOR["feature_tolerance"] and abs(q[1]-1)<cfg["feature_tolerance"] for p in ((a[0],a[1]),(a[2],a[3])) for q in ((b[0],b[1]),(b[2],b[3])))
+  shared_bottom=any(abs(p[0]-q[0])<cfg["feature_tolerance"] and abs(p[1]-1)<cfg["feature_tolerance"] and abs(q[1]-1)<cfg["feature_tolerance"] for p in ((a[0],a[1]),(a[2],a[3])) for q in ((b[0],b[1]),(b[2],b[3])))
   c="V" if shared_bottom else "X"
  elif n==2 and f["left"] and f["bottom"]:c="L"
  elif n==2 and f["top"] and f["centre"]:c="T"
